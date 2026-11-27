@@ -5,7 +5,7 @@
 	},
 	"metadata": {
 		"createdAt": "2026-11-27T15:01:41.368Z",
-		"updatedAt": "2026-11-27T22:18:00.395Z"
+		"updatedAt": "2026-11-27T22:34:48.830Z"
 	},
 	"notes": {
 		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
@@ -117,6 +117,17 @@
 				"kind": "agent"
 			},
 			"title": "2026-11-27 round 8: switch site sans to Allo (ROND 72), retuned type scale"
+		},
+		"note_77ece737-c642-496d-9c1b-3598b570b24d": {
+			"noteId": "note_77ece737-c642-496d-9c1b-3598b570b24d",
+			"body": "Requested by Jeroen. The boards are in \"Blog · Diagrams\": Scrolly Section 1, 2 and 3, Static (no JS) and Compare.\n- Positions measured from the sketch: Sketch 0%, Figma 13.6%, Paper 51.5% (with its properties), Trickroom 69.2%, Auto-UI 100%. Figma and Trickroom sit on an upper label row, Sketch, Paper and Auto-UI on a lower row. Never equalise them into columns.\n- Track: 41 `spectrum-cell` squares, 10px with a 4px gap from `sm` up, fluid (about 6px with a 2px gap) on phones. Station markers are cells 0, 5, 21, 28 and 40, computed as round(p × 40). Unlit cells use cell-1. Lit cells use cell-3 for indices 0–13, cell-4 for 14–27 and cell-5 for 28–40. Markers: the current section's stations are `link-hover`, passed stations `headline`, stations still to come hollow with a `rule` border.\n- Fill stops: section 1 fills to cell 5 (Figma), section 2 to cell 28 (Trickroom), section 3 to cell 40.\n- Authoring: `::diagram{name=dom-spectrum scroll=h2}` followed by three `##` sections. It binds the next N h2s, where N is the number of stages. With fewer headings, the last one maps to the final stage. Without `scroll`, the old inline behaviour applies.\n- Sticky band: on desktop a column-wide band with a rule underneath, about 150px. On phones a full-bleed band of about 118px, with the properties collapsed to one line for the current section. Below 560px of viewport height, no sticky. The stage is derived from scroll position every time. Reduced motion jumps between stages without tweening. Without JS the figure is complete, inline and captioned.",
+			"category": "decision",
+			"createdAt": "2026-11-27T22:34:48.830Z",
+			"updatedAt": "2026-11-27T22:34:48.830Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 round 8: dom-spectrum rework (sketch positions, cell track, sticky through 3 h2s)"
 		}
 	}
 }

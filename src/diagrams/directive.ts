@@ -1,6 +1,9 @@
+export type DiagramScrollMode = "h2";
+
 export interface ParsedDiagramDirective {
   name: string;
   caption?: string;
+  scroll?: DiagramScrollMode;
 }
 
 const DIAGRAM_LINE_RE = /^[ \t]*::diagram\{([^}\r\n]+)\}[ \t]*(?:\r?\n|$)/;
@@ -33,8 +36,19 @@ export function parseDiagramDirective(rawLine: string): ParsedDiagramDirective |
     return null;
   }
 
+  const result: ParsedDiagramDirective = { name };
+
   const caption = attrs.caption?.trim();
-  return caption ? { name, caption } : { name };
+  if (caption) {
+    result.caption = caption;
+  }
+
+  const scroll = attrs.scroll?.trim();
+  if (scroll === "h2") {
+    result.scroll = "h2";
+  }
+
+  return result;
 }
 
 export function matchDiagramDirectiveAtStart(

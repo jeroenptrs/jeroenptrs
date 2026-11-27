@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { getDiagram } from "../diagrams/registry";
+import { ScrollyDiagramRegion } from "../diagrams/ScrollyDiagramRegion";
 import { loadTwitterWidgets, resolvePageTheme } from "../lib/embeds/twitterWidgets";
 
 interface MarkdownProseProps {
@@ -9,9 +10,11 @@ interface MarkdownProseProps {
 
 type ProseSegment =
   | { kind: "html"; html: string }
-  | { kind: "diagram"; name: string; caption?: string };
+  | { kind: "diagram"; name: string; caption?: string }
+  | { kind: "scrolly"; name: string; caption?: string; stages: number; sectionsHtml: string };
 
-const DIAGRAM_FIGURE_RE = /<figure\b([^>]*\bdata-diagram="([^"]+)"[^>]*)>[\s\S]*?<\/figure>\n?/g;
+const SEGMENT_RE =
+  /<div\s+data-diagram-scrolly="([^"]+)"\s+data-diagram-stages="(\d+)"\s+class="diagram-scrolly">(<figure\b([^>]*)>[\s\S]*?<\/figure>\n?)([\s\S]*?)<\/div><!-- \/diagram-scrolly -->\n?|<figure\b([^>]*\bdata-diagram="([^"]+)"[^>]*)>[\s\S]*?<\/figure>\n?/g;
 const CAPTION_ATTR_RE = /\bdata-diagram-caption="([^"]*)"/;
 
 function unescapeHtmlAttribute(value: string): string {
@@ -22,25 +25,56 @@ function unescapeHtmlAttribute(value: string): string {
     .replace(/&amp;/g, "&");
 }
 
+function extractCaption(attrs: string | undefined): string | undefined {
+  if (!attrs) return undefined;
+  const captionMatch = CAPTION_ATTR_RE.exec(attrs);
+  return captionMatch ? unescapeHtmlAttribute(captionMatch[1]) : undefined;
+}
+
 function splitHtmlIntoSegments(html: string): ProseSegment[] {
   const segments: ProseSegment[] = [];
-  DIAGRAM_FIGURE_RE.lastIndex = 0;
+  SEGMENT_RE.lastIndex = 0;
 
   let lastIndex = 0;
-  let match = DIAGRAM_FIGURE_RE.exec(html);
+  let match = SEGMENT_RE.exec(html);
 
   while (match !== null) {
-    const [fullMatch, attrs, name] = match;
-    if (getDiagram(name)) {
+    const [
+      fullMatch,
+      scrollyName,
+      scrollyStages,
+      ,
+      scrollyFigureAttrs,
+      scrollyBody,
+      inlineAttrs,
+      inlineName,
+    ] = match;
+
+    if (scrollyName && getDiagram(scrollyName)) {
       if (match.index > lastIndex) {
         segments.push({ kind: "html", html: html.slice(lastIndex, match.index) });
       }
-      const captionMatch = CAPTION_ATTR_RE.exec(attrs);
-      const caption = captionMatch ? unescapeHtmlAttribute(captionMatch[1]) : undefined;
-      segments.push({ kind: "diagram", name, caption });
+      segments.push({
+        kind: "scrolly",
+        name: scrollyName,
+        caption: extractCaption(scrollyFigureAttrs),
+        stages: Number(scrollyStages) || (getDiagram(scrollyName)?.stages ?? 1),
+        sectionsHtml: scrollyBody ?? "",
+      });
+      lastIndex = match.index + fullMatch.length;
+    } else if (inlineName && getDiagram(inlineName)) {
+      if (match.index > lastIndex) {
+        segments.push({ kind: "html", html: html.slice(lastIndex, match.index) });
+      }
+      segments.push({
+        kind: "diagram",
+        name: inlineName,
+        caption: extractCaption(inlineAttrs),
+      });
       lastIndex = match.index + fullMatch.length;
     }
-    match = DIAGRAM_FIGURE_RE.exec(html);
+
+    match = SEGMENT_RE.exec(html);
   }
 
   if (lastIndex < html.length) {
@@ -131,6 +165,18 @@ export function MarkdownProse({ html, className }: MarkdownProseProps) {
   return (
     <div ref={containerRef} className={className ? `article-prose ${className}` : "article-prose"}>
       {segments.map((segment, index) => {
+        if (segment.kind === "scrolly") {
+          return (
+            <ScrollyDiagramRegion
+              key={`scrolly-${segment.name}-${index}`}
+              name={segment.name}
+              caption={segment.caption}
+              stages={segment.stages}
+              sectionsHtml={segment.sectionsHtml}
+            />
+          );
+        }
+
         if (segment.kind === "diagram") {
           const entry = getDiagram(segment.name);
           if (!entry) return null;

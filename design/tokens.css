@@ -420,3 +420,35 @@ html {
   --diagram-step: 1200ms;      /* time between stages when a diagram reveals itself */
   --diagram-fade: 600ms;       /* fade/ink-in of one stage */
 }
+
+/*
+ * dom-spectrum, round 8: a fluid scale drawn with activity-grid cells.
+ * Positions are measured from Jeroen's sketch (0% = left end of the line,
+ * 100% = right end). Labels sit at these positions; the track lights cells
+ * up to the current section's stop. Not a 3-column layout.
+ */
+:root {
+  --spectrum-sketch: 0%;
+  --spectrum-figma: 13.6%;
+  --spectrum-paper: 51.5%;       /* Paper and its "Real DOM / Fake app" */
+  --spectrum-trickroom: 69.2%;
+  --spectrum-auto-ui: 100%;
+  --spectrum-cells: 41;          /* 41 x 10px + 40 x 4px = 570px, fits the 576px column */
+  --spectrum-stop-1: var(--spectrum-figma);      /* section 1 fills through the left cluster */
+  --spectrum-stop-2: var(--spectrum-trickroom);  /* section 2 through Paper and Trickroom */
+  --spectrum-stop-3: var(--spectrum-auto-ui);    /* section 3 complete */
+  --diagram-cell-stagger: 18ms;  /* per-cell delay when the fill grows or shrinks */
+}
+
+/* One track cell: activity-grid square, fluid on phones (about 6px), 10px from sm up. */
+@utility spectrum-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  transition: background-color var(--life-fade) ease-out;
+  @media (width >= 40rem) {
+    border-radius: var(--radius-cell);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

@@ -1,0 +1,1177 @@
+{
+	"version": 2,
+	"order": "z",
+	"board": {
+		"id": "f6f72180-5335-44d3-a6cf-c3f11b481e84",
+		"props": {
+			"data-trickroom-name": "Compare · Label positions, current vs proposed",
+			"data-trickroom-library": "trickroom",
+			"data-trickroom-component": "container",
+			"data-trickroom-role": "branch",
+			"className": "flex w-full justify-center bg-page px-gutter py-16 font-sans text-body text-ink antialiased"
+		},
+		"children": [
+			{
+				"id": "0f99b064-326c-4e8e-9554-d3f83670b383",
+				"props": {
+					"data-trickroom-name": "Container",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "flex w-full max-w-content flex-col gap-12"
+				},
+				"children": [
+					{
+						"id": "9e907d59-dd1b-47b0-a359-5d2d72a1e435",
+						"props": {
+							"data-trickroom-name": "Container",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex flex-col gap-4"
+						},
+						"children": [
+							{
+								"id": "92bf0ee5-dc09-4bee-b3e0-b153f9610bf3",
+								"props": {
+									"data-trickroom-name": "Text",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "font-mono text-small text-headline"
+								},
+								"children": "Current (round 7): three equal columns, dots on a hairline"
+							},
+							{
+								"id": "3f12ab4f-5975-470e-a091-e80fa377f900",
+								"props": {
+									"data-trickroom-name": "Old figure slot",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": ""
+								},
+								"children": [
+									{
+										"id": "735cf165-a0d8-4ecd-a69b-2d8354c2f73a",
+										"props": {
+											"data-trickroom-name": "Diagram dom-spectrum (figure) Copy Copy",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "flex flex-col gap-6"
+										},
+										"children": [
+											{
+												"id": "fb7bb026-b2b3-46f8-a5d5-57c0032e9907",
+												"props": {
+													"data-trickroom-name": "Spectrum (ol)",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "container",
+													"data-trickroom-role": "branch",
+													"className": "grid grid-cols-3"
+												},
+												"children": [
+													{
+														"id": "5c1ab84f-aa43-4bb4-9860-61527fef8256",
+														"props": {
+															"data-trickroom-name": "Station 1: Sketch, Figma",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "flex flex-col items-center text-center"
+														},
+														"children": [
+															{
+																"id": "3027f5fa-b71f-4285-99eb-21abe3e7f105",
+																"props": {
+																	"data-trickroom-name": "Tools",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "flex h-14 flex-col items-center justify-end font-medium leading-snug"
+																},
+																"children": [
+																	{
+																		"id": "1d0fea94-f8b1-4952-844a-c050d65b2d50",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Figma"
+																	},
+																	{
+																		"id": "4e471894-4c3f-4fd1-8279-0095ba0e0a10",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Sketch"
+																	}
+																]
+															},
+															{
+																"id": "2942a4f5-40aa-4c48-815b-7fc76704d5b7",
+																"props": {
+																	"data-trickroom-name": "Marker (decorative, aria-hidden)",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "relative mt-3 flex h-4 w-full items-center justify-center"
+																},
+																"children": [
+																	{
+																		"id": "4fd501dc-d4b8-43eb-8ab8-77836a588042",
+																		"props": {
+																			"data-trickroom-name": "Track, right half",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "absolute left-1/2 right-0 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																		},
+																		"children": []
+																	},
+																	{
+																		"id": "1063f861-5ff7-4d4e-af28-912f33cf310f",
+																		"props": {
+																			"data-trickroom-name": "Station dot",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "relative size-3 rounded-full bg-ink"
+																		},
+																		"children": []
+																	}
+																]
+															},
+															{
+																"id": "efdf1268-9165-4d04-b65f-c79cfb6f5d0d",
+																"props": {
+																	"data-trickroom-name": "Properties",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "mt-3 flex flex-col text-small"
+																},
+																"children": [
+																	{
+																		"id": "66cb02f2-1222-42cd-add3-8e85ead700ed",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Fake DOM"
+																	},
+																	{
+																		"id": "d01f670f-ceed-40e6-bfc8-6fda4ffd9d0c",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Fake app"
+																	}
+																]
+															}
+														]
+													},
+													{
+														"id": "88345548-2c03-47a8-a99d-cb7e91fcfa49",
+														"props": {
+															"data-trickroom-name": "Station 2: Paper, Trickroom",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "flex flex-col items-center text-center"
+														},
+														"children": [
+															{
+																"id": "cf66b172-7177-4504-ad52-cec60aa75e9e",
+																"props": {
+																	"data-trickroom-name": "Tools",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "flex h-14 flex-col items-center justify-end font-medium leading-snug"
+																},
+																"children": [
+																	{
+																		"id": "8c816135-20b4-4987-8d99-5038f9f03cba",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Trickroom"
+																	},
+																	{
+																		"id": "20d40591-7041-4f4d-899d-5d6af43a5b8e",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Paper"
+																	}
+																]
+															},
+															{
+																"id": "eb04f509-9692-47f2-a782-a1f92ed82281",
+																"props": {
+																	"data-trickroom-name": "Marker (decorative, aria-hidden)",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "relative mt-3 flex h-4 w-full items-center justify-center"
+																},
+																"children": [
+																	{
+																		"id": "ce937cd3-c2ea-4885-8e21-b45ee97ff675",
+																		"props": {
+																			"data-trickroom-name": "Track, left half",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "absolute left-0 right-1/2 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																		},
+																		"children": []
+																	},
+																	{
+																		"id": "28b81a79-fd11-462a-ad16-5b34c8c38022",
+																		"props": {
+																			"data-trickroom-name": "Track, right half",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "absolute left-1/2 right-0 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																		},
+																		"children": []
+																	},
+																	{
+																		"id": "bf877c74-3f78-44a2-a93a-16fe4a41f5ea",
+																		"props": {
+																			"data-trickroom-name": "Station dot",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "relative size-3 rounded-full bg-ink"
+																		},
+																		"children": []
+																	}
+																]
+															},
+															{
+																"id": "83021c92-4060-43ad-99ce-eb54268b0038",
+																"props": {
+																	"data-trickroom-name": "Properties",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "mt-3 flex flex-col text-small"
+																},
+																"children": [
+																	{
+																		"id": "e36f6000-37e6-44e3-b438-0a6967886955",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": "font-medium text-headline"
+																		},
+																		"children": "Real DOM"
+																	},
+																	{
+																		"id": "166f94b5-5170-49bc-b6a6-1a57438530fc",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Fake app"
+																	}
+																]
+															}
+														]
+													},
+													{
+														"id": "129773ef-af58-47ac-8069-358bd3766d60",
+														"props": {
+															"data-trickroom-name": "Station 3: Auto-UI",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "flex flex-col items-center text-center"
+														},
+														"children": [
+															{
+																"id": "33d8257a-dc57-4e1e-86ad-c2b051c40ade",
+																"props": {
+																	"data-trickroom-name": "Tools",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "flex h-14 flex-col items-center justify-end font-medium leading-snug"
+																},
+																"children": [
+																	{
+																		"id": "a906071c-3919-414f-a70d-2ca5898ceaa2",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": ""
+																		},
+																		"children": "Auto-UI"
+																	}
+																]
+															},
+															{
+																"id": "a147bfb1-5b11-453f-9ef8-f4e9194083e8",
+																"props": {
+																	"data-trickroom-name": "Marker (decorative, aria-hidden)",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "relative mt-3 flex h-4 w-full items-center justify-center"
+																},
+																"children": [
+																	{
+																		"id": "50c11f1c-951e-4ee4-8023-8d2e99f8bef1",
+																		"props": {
+																			"data-trickroom-name": "Track, left half",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "absolute left-0 right-1/2 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																		},
+																		"children": []
+																	},
+																	{
+																		"id": "06974783-d891-49c1-aff0-68db84e7c23e",
+																		"props": {
+																			"data-trickroom-name": "Station dot",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "relative size-3 rounded-full bg-link-hover"
+																		},
+																		"children": []
+																	}
+																]
+															},
+															{
+																"id": "ffaa7ab0-3e2d-42af-b1bd-cad6176becf6",
+																"props": {
+																	"data-trickroom-name": "Properties",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "mt-3 flex flex-col text-small"
+																},
+																"children": [
+																	{
+																		"id": "c7ef0070-acda-4026-ad1e-af7935ca4045",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": "font-medium text-headline"
+																		},
+																		"children": "Real DOM"
+																	},
+																	{
+																		"id": "ae938e3a-b207-4a29-9774-98acbaf60de3",
+																		"props": {
+																			"data-trickroom-name": "Text",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "text",
+																			"data-trickroom-role": "text",
+																			"className": "font-medium text-headline"
+																		},
+																		"children": "Real app"
+																	}
+																]
+															}
+														]
+													}
+												]
+											},
+											{
+												"id": "04f5c6ab-3583-4d3f-a806-cc595f01ff52",
+												"props": {
+													"data-trickroom-name": "Caption (figcaption)",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "text-small"
+												},
+												"children": "Design tools on a spectrum, from a fake DOM in a fake app to the real DOM in the real app."
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "af3f4a73-cc1f-4c37-be24-0b6339ce7a25",
+						"props": {
+							"data-trickroom-name": "Container",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex flex-col gap-4"
+						},
+						"children": [
+							{
+								"id": "e20a70ef-487b-4464-a36c-fabe4124dc90",
+								"props": {
+									"data-trickroom-name": "Text",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "font-mono text-small text-headline"
+								},
+								"children": "Proposed: sketch positions, activity-grid cells"
+							},
+							{
+								"id": "6da64ad2-d4f8-4453-ae48-07c3c9479dd5",
+								"props": {
+									"data-trickroom-name": "New figure slot",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": ""
+								},
+								"children": [
+									{
+										"id": "c11c6f97-bcf5-45ba-867b-4ad84b1ec422",
+										"props": {
+											"data-trickroom-name": "Spectrum Copy",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "flex flex-col"
+										},
+										"children": [
+											{
+												"id": "af93f64a-dd05-46dc-9014-8b67706da2a4",
+												"props": {
+													"data-trickroom-name": "Tools, upper row",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "container",
+													"data-trickroom-role": "branch",
+													"className": "relative h-6"
+												},
+												"children": [
+													{
+														"id": "1e6c4f72-58df-4f27-98c6-5ad06f4d2cd0",
+														"props": {
+															"data-trickroom-name": "Figma @ 13.6%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "absolute top-0 whitespace-nowrap text-small font-medium left-[13.6%] -translate-x-1/2"
+														},
+														"children": "Figma"
+													},
+													{
+														"id": "8322f767-6dec-4fe6-a12c-7ac5b42529af",
+														"props": {
+															"data-trickroom-name": "Trickroom @ 69.2%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "absolute top-0 whitespace-nowrap text-small font-medium left-[69.2%] -translate-x-1/2"
+														},
+														"children": "Trickroom"
+													}
+												]
+											},
+											{
+												"id": "e58454af-dc45-405c-a934-a8ad0bd31ce0",
+												"props": {
+													"data-trickroom-name": "Tools, lower row",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "container",
+													"data-trickroom-role": "branch",
+													"className": "relative h-6"
+												},
+												"children": [
+													{
+														"id": "b7d137bf-ce08-49d1-bcd9-b5e39b062919",
+														"props": {
+															"data-trickroom-name": "Sketch @ 0%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "absolute top-0 whitespace-nowrap text-small font-medium left-0"
+														},
+														"children": "Sketch"
+													},
+													{
+														"id": "b51a6c03-b0bb-4fe6-aa4f-62580d1573e5",
+														"props": {
+															"data-trickroom-name": "Paper @ 51.5%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "absolute top-0 whitespace-nowrap text-small font-medium left-[51.5%] -translate-x-1/2"
+														},
+														"children": "Paper"
+													},
+													{
+														"id": "172511f6-fadc-484f-845e-c3386060bc49",
+														"props": {
+															"data-trickroom-name": "Auto-UI @ 100%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "absolute top-0 whitespace-nowrap text-small font-medium right-0"
+														},
+														"children": "Auto-UI"
+													}
+												]
+											},
+											{
+												"id": "540e2fbc-30ce-44a1-bf92-d76fdfe32365",
+												"props": {
+													"data-trickroom-name": "Track, 41 cells (aria-hidden)",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "container",
+													"data-trickroom-role": "branch",
+													"className": "mt-1.5 grid grid-cols-[repeat(41,minmax(0,1fr))] gap-[2px] sm:gap-cell-gap"
+												},
+												"children": [
+													{
+														"id": "b6f91fd4-da36-46aa-8ca2-41bb2aba5afb",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-headline"
+														},
+														"children": []
+													},
+													{
+														"id": "a8331196-3616-42cd-8cd7-4f63984c3250",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "04dc7a63-729d-4b8e-aaa5-ce90c2c6aba9",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "e7581221-22ca-4b41-b5b7-630881b9a8ef",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "c358b6a7-1d78-46a4-9cfe-104b13ffa8e9",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "c06fa0ec-f0b1-432f-aef7-d0340b058491",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-headline"
+														},
+														"children": []
+													},
+													{
+														"id": "774889aa-d610-4136-85cc-ba6f0048115f",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "72dc7332-890a-4a38-9953-257a337dc279",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "3a417eef-825b-45d3-bb95-33f68724c7a6",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "ed6d1a58-9c79-4fd3-9d84-e00553c829ff",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "47b93e70-5586-4672-8a7f-a2ca99605e36",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "ec707e6c-d571-491a-b556-6b1e74339163",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "54722cf2-bebc-49f7-a179-3adf3ad7f20e",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "940e2280-3fac-4752-8afc-bc45c7cb143d",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-3"
+														},
+														"children": []
+													},
+													{
+														"id": "3a9826c4-d157-478d-98f1-6c8522193105",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "6bf2ce0b-c4aa-4eff-a730-5254ba27e9b0",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "653e031a-5ac4-4048-bbbb-d98f8533e4d1",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "2fb15111-256d-467f-970f-8200b688f7b1",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "9b1784dc-a890-41ec-b0bd-7fb9ca35c69d",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "56c8aa04-5fdd-4435-bb1d-ee0847d54557",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "d339ab78-e025-4c4b-90e9-60c8f5f8d420",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "365dada3-5d81-4475-93ef-72a92f168441",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-headline"
+														},
+														"children": []
+													},
+													{
+														"id": "14b615c6-10af-4b6d-bdb9-6ab1cf2d633e",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "d9155bc2-9ccf-4239-a26f-08491524528c",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "977867be-3417-4066-93f9-3a72033dd41f",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "0a22e85a-45d5-4215-bf4e-c39dce378b51",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "a780dea3-f1bb-4376-aa2d-f121f207c8f0",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "54611ccb-e749-4a4a-ab70-de8ecd65733f",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-4"
+														},
+														"children": []
+													},
+													{
+														"id": "ae2a9cce-131b-4444-81dd-8cfa030a6ab2",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-headline"
+														},
+														"children": []
+													},
+													{
+														"id": "f4dcda24-de5b-47d7-b7aa-e262a04546e6",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "bf65e9b5-4ab2-4c37-b986-96f531bc1414",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "f3def8c6-c9c6-467a-9b66-99d72161b83e",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "c01db0ac-677d-42b4-9c14-384e1d1ceb92",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "9ccdded3-2b24-454e-8822-de2057a3bee8",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "14617f34-e196-4579-b900-ffeda8b14cc1",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "378c1dcb-1a89-4c7d-afca-5f657e9d2195",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "dcb5649e-5670-45d4-a8db-60c37d5da206",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "c38d4686-5e77-431d-b7e6-ccbb31cc4c57",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "047aac09-4a2a-452b-a99d-1ed1845bbc01",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "79887937-30e9-44b1-98d6-432c238b1ce5",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-cell-5"
+														},
+														"children": []
+													},
+													{
+														"id": "b77cf1e4-e298-4e2a-a874-a5f44fa60db3",
+														"props": {
+															"data-trickroom-name": "Container",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "spectrum-cell bg-link-hover"
+														},
+														"children": []
+													}
+												]
+											},
+											{
+												"id": "2affad09-89c6-41e6-b28d-6637a442f118",
+												"props": {
+													"data-trickroom-name": "Properties (sm and up)",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "container",
+													"data-trickroom-role": "branch",
+													"className": "relative mt-2.5 hidden h-12 sm:block"
+												},
+												"children": [
+													{
+														"id": "fdc6eae2-4e54-4b9d-a058-0e47064f8af7",
+														"props": {
+															"data-trickroom-name": "Properties @ 0%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "absolute top-0 flex flex-col text-small left-0 items-start"
+														},
+														"children": [
+															{
+																"id": "29a79311-ccd4-4e14-88b6-3e615880cdf7",
+																"props": {
+																	"data-trickroom-name": "Text",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "text",
+																	"data-trickroom-role": "text",
+																	"className": ""
+																},
+																"children": "Fake DOM"
+															},
+															{
+																"id": "61411dc8-e360-4acb-bced-d5cfc9e20a7b",
+																"props": {
+																	"data-trickroom-name": "Text",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "text",
+																	"data-trickroom-role": "text",
+																	"className": ""
+																},
+																"children": "Fake app"
+															}
+														]
+													},
+													{
+														"id": "663bf8a2-c1f3-4abd-b6bf-baa05ec27169",
+														"props": {
+															"data-trickroom-name": "Properties @ 51.5%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "absolute top-0 flex flex-col text-small left-[51.5%] -translate-x-1/2 items-center"
+														},
+														"children": [
+															{
+																"id": "6b1617a7-c1b0-4607-b28e-dc975da2dd6c",
+																"props": {
+																	"data-trickroom-name": "Text",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "text",
+																	"data-trickroom-role": "text",
+																	"className": "font-medium text-headline"
+																},
+																"children": "Real DOM"
+															},
+															{
+																"id": "8270b95f-9ea5-4630-90cd-cfd2ad3577d1",
+																"props": {
+																	"data-trickroom-name": "Text",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "text",
+																	"data-trickroom-role": "text",
+																	"className": ""
+																},
+																"children": "Fake app"
+															}
+														]
+													},
+													{
+														"id": "85599a6e-3f97-404d-a39d-889901efed65",
+														"props": {
+															"data-trickroom-name": "Properties @ 100%",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "absolute top-0 flex flex-col text-small right-0 items-end"
+														},
+														"children": [
+															{
+																"id": "6e7d693e-8bfe-44f3-8d3d-0a63fc6e4646",
+																"props": {
+																	"data-trickroom-name": "Text",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "text",
+																	"data-trickroom-role": "text",
+																	"className": "font-medium text-headline"
+																},
+																"children": "Real DOM"
+															},
+															{
+																"id": "dcd7325b-72de-47c2-b26d-bc1bfdeb5d98",
+																"props": {
+																	"data-trickroom-name": "Text",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "text",
+																	"data-trickroom-role": "text",
+																	"className": "font-medium text-headline"
+																},
+																"children": "Real app"
+															}
+														]
+													}
+												]
+											},
+											{
+												"id": "b0823b50-e4e5-4939-b336-c1b07b47ccf0",
+												"props": {
+													"data-trickroom-name": "Current properties (phone only)",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "container",
+													"data-trickroom-role": "branch",
+													"className": "mt-2 flex gap-3 text-small sm:hidden"
+												},
+												"children": [
+													{
+														"id": "16c484f5-d26c-4ba3-ab75-25a9f67002d0",
+														"props": {
+															"data-trickroom-name": "Text",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "font-medium text-headline"
+														},
+														"children": "Real DOM"
+													},
+													{
+														"id": "b5cfc043-0565-4fa9-b880-23dbbac6ff3b",
+														"props": {
+															"data-trickroom-name": "Text",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "font-medium text-headline"
+														},
+														"children": "Real app"
+													}
+												]
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}
