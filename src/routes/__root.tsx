@@ -11,7 +11,15 @@ export const Route = createRootRoute({
       { name: "color-scheme", content: "light dark" },
       { title: "Jeroen Peeters" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: "Jeroen Peeters",
+        href: "/rss.xml",
+      },
+    ],
   }),
   component: RootComponent,
   shellComponent: RootDocument,
