@@ -28,9 +28,901 @@
 							"data-trickroom-library": "trickroom",
 							"data-trickroom-component": "container",
 							"data-trickroom-role": "branch",
-							"className": "flex justify-end pt-8"
+							"className": "flex items-start justify-between gap-6 pt-8"
 						},
 						"children": [
+							{
+								"id": "d7c91915-d595-450b-b64f-6d4a5815b8df",
+								"props": {
+									"data-trickroom-name": "Activity grid (decorative, aria-hidden) Copy",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "grid grid-flow-col grid-rows-4 gap-cell-gap"
+								},
+								"children": [
+									{
+										"id": "fcc04c07-f3cb-4a5b-a970-36781ec74185",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-1"
+										},
+										"children": []
+									},
+									{
+										"id": "f32f77f2-75b2-4dc7-b77f-b0233dfb5849",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "651ab578-da7c-4ccf-9b08-a0e53b11d9b6",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-5 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "8d79ca12-747b-4ec1-8443-9c3e96c47e86",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-5"
+										},
+										"children": []
+									},
+									{
+										"id": "39535ea2-d253-4bea-bf3f-3fe2bc5e7a9b",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "c9dfd00d-ebe7-4569-b37e-58dceaf34fc7",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "01111161-7928-4840-b9f8-0a8d681f676d",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "98a78808-6b87-4caf-bbf8-c9243dfa2eb7",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "3e86c777-e1ab-49d2-97e1-ef66217e79b3",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "dd989ae9-f258-4771-89c6-9e6d8ebdc952",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-5 bg-cell-1"
+										},
+										"children": []
+									},
+									{
+										"id": "66710781-0e4a-4768-a5b8-1bf8c98f3d85",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "c8f05eae-0cf2-4dc5-ac9b-dd6e73470294",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "dd2dc44b-b744-427f-ac83-39073f3e7504",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "d4b250f5-a0a3-4745-8b3a-2e05bdef499a",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "63ccf945-2b25-40e2-b56f-4951986e98ff",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "fe02af78-c0ee-44ae-b134-2145739d3b0b",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-1"
+										},
+										"children": []
+									},
+									{
+										"id": "17f66750-fd80-4777-9518-96dd0e74b64c",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-1"
+										},
+										"children": []
+									},
+									{
+										"id": "c16bb054-418c-40d7-b084-568b6419085b",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "05299d5d-168d-494d-a09c-79c0d68500c6",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "3126f1b4-c4aa-4743-a96b-f06c932478bd",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-5"
+										},
+										"children": []
+									},
+									{
+										"id": "8db2f74f-c2da-408a-b411-0f81cacd1dcc",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-1"
+										},
+										"children": []
+									},
+									{
+										"id": "0da8a6b3-d60e-41b3-8ea6-df3eb9957bdd",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "be78143a-0386-48ba-ab48-65cb4d1d4971",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-5 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "674cb11a-4307-4205-a6e7-61e4550d23e2",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "00e2070f-189c-4982-8d1e-08d059bd5a6a",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "cc365d82-52cc-4c34-b944-d9078d02b354",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "11e12982-7bad-47c2-ba52-1ed953284710",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "103bd0e1-2191-4c8a-8e94-7272e30e8b4e",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-5 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "8b08f9be-2a48-401a-a39d-997e39978ba9",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "da19659a-b8cd-4c34-9d42-01c3de37ef06",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-5"
+										},
+										"children": []
+									},
+									{
+										"id": "ed40b590-f434-42d5-86e3-914cc75b8464",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "328e5d5b-2616-42dd-a3d5-9540728f7d21",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "17bf239c-d364-4646-948d-82c6ea9b4b88",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-1"
+										},
+										"children": []
+									},
+									{
+										"id": "e07f19e1-ff74-4f68-8ede-1018bac6251d",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "388ab740-5062-4633-9c03-26662056d807",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-5"
+										},
+										"children": []
+									},
+									{
+										"id": "af635b2f-6b80-4e86-971b-f7fe7f163a6c",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-1"
+										},
+										"children": []
+									},
+									{
+										"id": "fe508f2e-b518-42bf-b18c-070213f07d37",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-5"
+										},
+										"children": []
+									},
+									{
+										"id": "e44878c1-ff11-45da-a813-3779945eb499",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "93d57e9d-b7d5-4994-8932-87fbbc6ee80a",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "5c6db832-bd5d-4d94-835e-8256ea2e7fe2",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "4ed76483-b256-4a59-b4a0-cf42727678ab",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "5fc5e107-4eb2-4dbc-aad2-321de48c19ae",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "de02033c-bd75-439c-b4ff-073f3f738b19",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "75ca59e6-09f1-4e28-a92a-d94634364944",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-5 bg-cell-4"
+										},
+										"children": []
+									},
+									{
+										"id": "344a896a-7a3b-4d21-9354-13314adc78d7",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "fcb16352-e36c-41df-81b7-c34dc3087794",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "79a5a527-19ad-4d6b-98fd-70ceb53327e6",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-3"
+										},
+										"children": []
+									},
+									{
+										"id": "50243b63-cb7e-4529-bf2d-9335d69b05ff",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-2"
+										},
+										"children": []
+									},
+									{
+										"id": "f761f0ab-d759-4688-b2fc-d683d6da9bd9",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-4 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "2565c09b-3ca6-4e01-af20-daed9dc0b2fc",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "b1ef0a43-d227-4299-8658-ace90ae1c33e",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-4 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "111720bd-4b3f-4df6-95c5-5a8367df5530",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "1bd8e3f7-625a-409d-90f5-70ce60e8f3ac",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "21300698-eaa9-443d-a3ea-b88a5904b413",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "6ec75f17-dc14-4b28-9f0a-330fe9f77e6e",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "eb06ae01-c2ee-477c-852a-1ef83d706f85",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-3 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "7f85af00-2e64-4ce2-8eb5-4b075279d363",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-5 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "c871eda0-9618-465a-b50a-0f1e757ea76d",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-4 bg-cell-3 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "4d346b65-0db7-404c-85e4-4879a024af9e",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-5 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "572a333c-7a3f-45d0-a7bf-e1f22ae73096",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "9c1fa5db-cb13-4200-a5b6-73d476a35a3c",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "9af8d04d-2354-44e5-ac19-bb3482ce0232",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-4 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "15808192-5fc6-4f3d-901c-8e5e3f028223",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "8c73969f-cb20-4b59-bed1-875333ab52ff",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "8c7712cc-cbd5-441f-878b-c8ab37174d62",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "48091e9a-7df0-4c98-ad85-d2e31dae2405",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "534c3f0a-cc3f-4b16-808d-1fedbf4a2223",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-5 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "031dde59-e48a-4a02-9560-d55f152f8ac3",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "39d802c0-72d6-4c73-8cc0-82a7987edfff",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "d90e023b-175b-4cce-b90c-b58e7710b8ed",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "27773552-e977-4985-b4d4-f4a4bea295e2",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "f3619997-3c9f-40d4-ae94-fd2bb26f4b33",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "7f09b2f6-9b68-4e26-a1ce-ad73cd3560ab",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-1 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "af0d6a07-5a11-4ada-9343-1fa8100e7352",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-7 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "724bb788-a41e-4be8-be1a-9f2f300704ec",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-6 bg-cell-4 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "275d1386-a43e-4503-853b-5bb0d641515d",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "9f2a590c-73f3-451d-b831-a2489047bf38",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-3 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "d3a1c63e-7dfc-44c1-9f16-a1a0a80a44a8",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-8 bg-cell-1 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "9e4b3693-7f7a-4b4c-a5f6-d8cd330b4dfa",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-2 bg-cell-4 hidden sm:block"
+										},
+										"children": []
+									},
+									{
+										"id": "6b4e6ae7-2cd7-41b7-8d74-8612aca5d02d",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "cell cell-tempo-3 bg-cell-2 hidden sm:block"
+										},
+										"children": []
+									}
+								]
+							},
 							{
 								"id": "d097577e-7be7-4359-9b75-ea86feb12367",
 								"props": {

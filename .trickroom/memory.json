@@ -5,7 +5,7 @@
 	},
 	"metadata": {
 		"createdAt": "2026-11-27T15:01:41.368Z",
-		"updatedAt": "2026-11-27T18:05:32.178Z"
+		"updatedAt": "2026-11-27T20:17:03.375Z"
 	},
 	"notes": {
 		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
@@ -62,6 +62,17 @@
 				"kind": "agent"
 			},
 			"title": "2026-11-27 homepage round 3: link-hover is teal-11 in both modes"
+		},
+		"note_8599fe5c-eaf1-48cd-b87f-778b50d2baf7": {
+			"noteId": "note_8599fe5c-eaf1-48cd-b87f-778b50d2baf7",
+			"body": "Requested by Jeroen: soft, pulsing teal squares in the header, laid out like a GitHub activity chart.\n- Placement: in the header row, on the left at the column edge, opposite the Blog link. Above the title, never overlapping text. It is decorative and gets aria-hidden in code.\n- Grid: 4 rows, filled column by column. 12 columns below `sm`, 20 columns from `sm` up (cells 49 to 80 are `hidden sm:block`). Cells are 10px with a 4px gap and a 3px radius (tokens `spacing-cell`, `spacing-cell-gap`, `radius-cell`).\n- Colour: `bg-cell-1` to `bg-cell-5` map to teal-2 to teal-6 for the current mode.\n- Per-cell values are deterministic. For cell number n = 1..80, h = murmur3 fmix32(n). Level comes from h % 100: under 35 is 1, under 60 is 2, under 80 is 3, under 93 is 4, otherwise 5. Tempo is ((h >> 8) % 8) + 1.\n- Motion: the `cell` utility animates opacity between 0.3 (`--cell-dim`) and 1, ease-in-out, looping forever. `cell-tempo-1` to `cell-tempo-8` set the duration (5.5s to 11s) and a negative delay. With prefers-reduced-motion the animation stops at opacity 1. `cell-still` shows that static state on boards.",
+			"category": "decision",
+			"createdAt": "2026-11-27T20:17:03.375Z",
+			"updatedAt": "2026-11-27T20:17:03.375Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage round 4: header activity grid"
 		}
 	}
 }

@@ -195,6 +195,13 @@
   --color-headline: var(--teal-12);          /* page h1, article titles (also at rest when they are links) */
   --color-link-hover: var(--step-link-hover); /* hover and focus: teal-11 in both modes */
 
+  /* Header activity grid (decorative): low teal steps only, teal-2..6 per mode */
+  --color-cell-1: var(--teal-2);
+  --color-cell-2: var(--teal-3);
+  --color-cell-3: var(--teal-4);
+  --color-cell-4: var(--teal-5);
+  --color-cell-5: var(--teal-6);
+
   /* Fonts */
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-serif: "Newsreader", ui-serif, Georgia, Cambria, "Times New Roman", serif;
@@ -215,6 +222,11 @@
   --spacing-gutter: 1.5rem;     /* side margin on small screens */
   --spacing-section: 4rem;      /* gap between header, intro, list, footer */
   --spacing-item: 2rem;         /* gap between articles */
+
+  /* Header activity grid geometry */
+  --spacing-cell: 0.625rem;     /* 10px square */
+  --spacing-cell-gap: 0.25rem;  /* 4px between squares */
+  --radius-cell: 0.1875rem;     /* 3px soft corners */
 
   /* Motion */
   --duration-link: 300ms;
@@ -251,3 +263,44 @@
   color: var(--color-link-hover);
   background-size: 100% 1px;
 }
+
+/*
+ * Header activity grid. Each cell fades between --cell-dim and full opacity
+ * on its own slow tempo. Opacity only: no layout shift.
+ * Cells pick one of eight fixed tempos (cell-tempo-1..8), so the pattern looks
+ * random but renders the same on server and client.
+ */
+:root {
+  --cell-dim: 0.3;
+}
+
+@keyframes cell-pulse {
+  0%, 100% { opacity: var(--cell-dim); }
+  50% { opacity: 1; }
+}
+
+@utility cell {
+  width: var(--spacing-cell);
+  height: var(--spacing-cell);
+  border-radius: var(--radius-cell);
+  animation: cell-pulse var(--cell-duration, 7s) ease-in-out var(--cell-delay, 0s) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Static cell, for design boards that show the reduced-motion state. */
+@utility cell-still {
+  animation: none;
+  opacity: 1;
+}
+
+@utility cell-tempo-1 { --cell-duration: 6s;   --cell-delay: -0.7s; }
+@utility cell-tempo-2 { --cell-duration: 8.5s; --cell-delay: -4.1s; }
+@utility cell-tempo-3 { --cell-duration: 7s;   --cell-delay: -2.6s; }
+@utility cell-tempo-4 { --cell-duration: 10s;  --cell-delay: -7.3s; }
+@utility cell-tempo-5 { --cell-duration: 5.5s; --cell-delay: -3.9s; }
+@utility cell-tempo-6 { --cell-duration: 9s;   --cell-delay: -1.8s; }
+@utility cell-tempo-7 { --cell-duration: 11s;  --cell-delay: -5.5s; }
+@utility cell-tempo-8 { --cell-duration: 7.5s; --cell-delay: -6.2s; }

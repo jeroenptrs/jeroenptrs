@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { ActivityGrid } from "./ActivityGrid";
 
 interface SiteLayoutProps {
   children: ReactNode;
@@ -10,15 +11,14 @@ export function SiteLayout({ children, showHomeLink = false }: SiteLayoutProps) 
   return (
     <div className="flex min-h-screen w-full flex-col bg-page font-sans text-body text-ink antialiased">
       <div className="mx-gutter flex max-w-content flex-1 flex-col md:mx-auto md:w-full">
-        <header
-          className={`flex items-baseline pt-8 ${showHomeLink ? "justify-between" : "justify-end"}`}
-        >
-          {showHomeLink ? (
-            <Link to="/" className="link text-small">
-              About
-            </Link>
-          ) : null}
-          <nav aria-label="Primary">
+        <header className="flex items-start justify-between gap-6 pt-8">
+          <ActivityGrid />
+          <nav aria-label="Primary" className="flex items-baseline gap-6">
+            {showHomeLink ? (
+              <Link to="/" className="link text-small">
+                About
+              </Link>
+            ) : null}
             <Link to="/blog" className="link text-small">
               Blog
             </Link>
