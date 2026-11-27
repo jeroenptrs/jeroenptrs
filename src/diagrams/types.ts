@@ -5,7 +5,6 @@ export interface DiagramComponentProps {
   caption?: string;
   stage?: number;
   scrolly?: boolean;
-  instant?: boolean;
 }
 
 export interface DiagramRenderHtmlOptions {

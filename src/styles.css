@@ -141,14 +141,8 @@
   transition: opacity var(--diagram-fade) ease-out;
 }
 
-.diagram-dom-spectrum[data-instant="true"] .diagram-reveal,
-.diagram-dom-spectrum[data-instant="true"] .spectrum-cell {
-  transition: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .diagram-reveal,
-  .spectrum-cell {
+  .diagram-reveal {
     transition: none;
   }
 }

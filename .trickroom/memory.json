@@ -5,7 +5,7 @@
 	},
 	"metadata": {
 		"createdAt": "2026-11-27T15:01:41.368Z",
-		"updatedAt": "2026-11-27T22:34:48.830Z"
+		"updatedAt": "2026-11-27T22:56:08.032Z"
 	},
 	"notes": {
 		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
@@ -128,6 +128,17 @@
 				"kind": "agent"
 			},
 			"title": "2026-11-27 round 8: dom-spectrum rework (sketch positions, cell track, sticky through 3 h2s)"
+		},
+		"note_010d3f0e-21a3-451d-94db-16c0773fb6f6": {
+			"noteId": "note_010d3f0e-21a3-451d-94db-16c0773fb6f6",
+			"body": "Requested by Jeroen. This replaces the round 8 stage stops and the cell stagger. The boards are the \"Handle · …\" set in Blog · Diagrams.\n- A single custom property, `--p` from 0 to 1, drives everything in CSS (`design/tokens.css`): `spectrum-track`, `spectrum-cell-p`, `spectrum-checkpoint`, `spectrum-handle`, `spectrum-follow` and `spectrum-dom-*` / `spectrum-app-*`. There are no transitions; JS writes `--p` once per frame.\n- Checkpoints: Sketch 0, Figma 0.125, Paper 0.525, Trickroom 0.7, Auto-UI 1. Each is its marker cell's index divided by 40, while the labels stay at the measured percentages.\n- Scroll mapping in section-time t (section index plus fraction through it, from 0 to 3): Sketch at t 0, Figma at 0.5, Paper at 1.25, Trickroom at 1.75, Auto-UI at 2.5, linear in between, holding at the ends.\n- The property labels travel under the handle, using left = p × 100% and translate = −p × 100%. The DOM and app words roll like an odometer over 0.04 of the track and finish exactly at Paper and at Auto-UI.\n- With reduced motion, p snaps to the last checkpoint reached and the crossfade becomes a step. Without JS, p is 1.\n- Jeroen wrote \"ultimately trickroom\"; it was interpreted as ending at Auto-UI.",
+			"category": "decision",
+			"createdAt": "2026-11-27T22:56:08.032Z",
+			"updatedAt": "2026-11-27T22:56:08.032Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 round 9: dom-spectrum continuous handle, scroll-coupled"
 		}
 	}
 }

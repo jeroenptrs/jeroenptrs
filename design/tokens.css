@@ -422,10 +422,9 @@ html {
 }
 
 /*
- * dom-spectrum, round 8: a fluid scale drawn with activity-grid cells.
+ * dom-spectrum, round 8+: a fluid scale drawn with activity-grid cells.
  * Positions are measured from Jeroen's sketch (0% = left end of the line,
- * 100% = right end). Labels sit at these positions; the track lights cells
- * up to the current section's stop. Not a 3-column layout.
+ * 100% = right end). Labels sit at these positions. Not a 3-column layout.
  */
 :root {
   --spectrum-sketch: 0%;
@@ -434,21 +433,170 @@ html {
   --spectrum-trickroom: 69.2%;
   --spectrum-auto-ui: 100%;
   --spectrum-cells: 41;          /* 41 x 10px + 40 x 4px = 570px, fits the 576px column */
-  --spectrum-stop-1: var(--spectrum-figma);      /* section 1 fills through the left cluster */
-  --spectrum-stop-2: var(--spectrum-trickroom);  /* section 2 through Paper and Trickroom */
-  --spectrum-stop-3: var(--spectrum-auto-ui);    /* section 3 complete */
-  --diagram-cell-stagger: 18ms;  /* per-cell delay when the fill grows or shrinks */
 }
 
-/* One track cell: activity-grid square, fluid on phones (about 6px), 10px from sm up. */
-@utility spectrum-cell {
+/*
+ * dom-spectrum, round 9: continuous, scroll-coupled progress.
+ * JS writes one number, --p (0 = Sketch, 1 = Auto-UI), on the figure once per frame.
+ * Cells, the handle and the travelling property labels all derive from it in CSS:
+ * no transitions, no stagger, nothing plays back on its own.
+ * Without JS --p stays 1 (complete figure).
+ */
+:root {
+  --spectrum-handle-size: 0.875rem;   /* 14px squared handle on the 10px track (sm and up) */
+  --spectrum-handle-size-sm: 0.625rem; /* 10px on phones, where cells are about 6px */
+  --spectrum-crossfade: 0.04;         /* fraction of the track (about 23px) over which a property label crossfades */
+  /* Checkpoint values of --p: each tool's marker cell index / 40 (labels stay at the measured %). */
+  --spectrum-p-sketch: 0;             /* cell 0 */
+  --spectrum-p-figma: 0.125;          /* cell 5, label at 13.6% */
+  --spectrum-p-paper: 0.525;          /* cell 21, label at 51.5% */
+  --spectrum-p-trickroom: 0.7;        /* cell 28, label at 69.2% */
+  --spectrum-p-auto-ui: 1;            /* cell 40 */
+  --spectrum-dom-real-at: 0.525;      /* Real DOM is fully in at Paper */
+  --spectrum-app-real-at: 1;          /* Real app is fully in at Auto-UI */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spectrum-crossfade: 0.0001;
+  }
+}
+
+/* Track grid: indexes its cells and sets the lit colour band per index. Default --p: complete. */
+@utility spectrum-track {
+  --track-gap: 2px;
+  @media (width >= 40rem) {
+    --track-gap: var(--spacing-cell-gap);
+  }
+  & > :nth-child(1) { --i: 0; }
+  & > :nth-child(2) { --i: 1; }
+  & > :nth-child(3) { --i: 2; }
+  & > :nth-child(4) { --i: 3; }
+  & > :nth-child(5) { --i: 4; }
+  & > :nth-child(6) { --i: 5; }
+  & > :nth-child(7) { --i: 6; }
+  & > :nth-child(8) { --i: 7; }
+  & > :nth-child(9) { --i: 8; }
+  & > :nth-child(10) { --i: 9; }
+  & > :nth-child(11) { --i: 10; }
+  & > :nth-child(12) { --i: 11; }
+  & > :nth-child(13) { --i: 12; }
+  & > :nth-child(14) { --i: 13; }
+  & > :nth-child(15) { --i: 14; }
+  & > :nth-child(16) { --i: 15; }
+  & > :nth-child(17) { --i: 16; }
+  & > :nth-child(18) { --i: 17; }
+  & > :nth-child(19) { --i: 18; }
+  & > :nth-child(20) { --i: 19; }
+  & > :nth-child(21) { --i: 20; }
+  & > :nth-child(22) { --i: 21; }
+  & > :nth-child(23) { --i: 22; }
+  & > :nth-child(24) { --i: 23; }
+  & > :nth-child(25) { --i: 24; }
+  & > :nth-child(26) { --i: 25; }
+  & > :nth-child(27) { --i: 26; }
+  & > :nth-child(28) { --i: 27; }
+  & > :nth-child(29) { --i: 28; }
+  & > :nth-child(30) { --i: 29; }
+  & > :nth-child(31) { --i: 30; }
+  & > :nth-child(32) { --i: 31; }
+  & > :nth-child(33) { --i: 32; }
+  & > :nth-child(34) { --i: 33; }
+  & > :nth-child(35) { --i: 34; }
+  & > :nth-child(36) { --i: 35; }
+  & > :nth-child(37) { --i: 36; }
+  & > :nth-child(38) { --i: 37; }
+  & > :nth-child(39) { --i: 38; }
+  & > :nth-child(40) { --i: 39; }
+  & > :nth-child(41) { --i: 40; }
+  & > :nth-child(-n + 14) { --cell-lit: var(--color-cell-3); }
+  & > :nth-child(n + 15):nth-child(-n + 28) { --cell-lit: var(--color-cell-4); }
+  & > :nth-child(n + 29) { --cell-lit: var(--color-cell-5); }
+}
+
+/* A cell is lit when the handle has reached it; the leading cell fills fractionally. */
+@utility spectrum-cell-p {
+  --lit: clamp(0, calc(var(--p, 1) * 40 - var(--i) + 1), 1);
   aspect-ratio: 1;
   border-radius: 2px;
-  transition: background-color var(--life-fade) ease-out;
+  background-color: color-mix(in oklab, var(--cell-lit) calc(var(--lit) * 100%), var(--color-cell-1));
   @media (width >= 40rem) {
     border-radius: var(--radius-cell);
   }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+}
+
+/* Checkpoint cell (Sketch, Figma, Paper, Trickroom, Auto-UI): hollow until passed, then teal 12. */
+@utility spectrum-checkpoint {
+  background-color: color-mix(in oklab, var(--color-headline) calc(var(--lit) * 100%), var(--color-page));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-headline) calc(var(--lit) * 100%), var(--color-rule));
+}
+
+/* Current-position handle: a slightly larger teal square with a page-coloured ring, centred on cell p*40. */
+@utility spectrum-handle {
+  --track-gap: 2px;
+  @media (width >= 40rem) {
+    --track-gap: var(--spacing-cell-gap);
   }
+  --hs: var(--spectrum-handle-size-sm);
+  --cw: calc((100% - 40 * var(--track-gap)) / 41);
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p, 1) * (100% - var(--cw)) + var(--cw) / 2);
+  width: var(--hs);
+  height: var(--hs);
+  translate: -50% -50%;
+  border-radius: var(--radius-cell);
+  background-color: var(--color-link-hover);
+  box-shadow: 0 0 0 2px var(--color-page);
+  @media (width >= 40rem) {
+    --hs: var(--spectrum-handle-size);
+  }
+}
+
+/*
+ * Property labels that travel under the handle. Anchored at p x 100% and shifted
+ * left by p x their own width: left-aligned under Sketch at p 0, right-aligned
+ * under Auto-UI at p 1, centred on the handle in between, never off the edges.
+ */
+@utility spectrum-follow {
+  position: absolute;
+  top: 0;
+  left: calc(var(--p, 1) * 100%);
+  translate: calc(var(--p, 1) * -100%) 0;
+  width: max-content;
+  text-align: center;
+  & > * {
+    display: grid;
+    overflow: clip;
+  }
+  & > * > * {
+    grid-area: 1 / 1;
+  }
+}
+
+/*
+ * Crossfade amounts (0 = fake, 1 = real), finishing exactly at the checkpoint.
+ * Odometer roll: the outgoing word moves up out of its line and the incoming one
+ * moves up into it, over --spectrum-crossfade of track. The line clips
+ * (each line in spectrum-follow is a one-cell grid with overflow clip), so the two words never overlap.
+ */
+@utility spectrum-dom-fake {
+  --x: clamp(0, calc((var(--p, 1) - var(--spectrum-dom-real-at)) / var(--spectrum-crossfade) + 1), 1);
+  opacity: calc(1 - var(--x));
+  translate: 0 calc(var(--x) * -100%);
+}
+@utility spectrum-dom-real {
+  --x: clamp(0, calc((var(--p, 1) - var(--spectrum-dom-real-at)) / var(--spectrum-crossfade) + 1), 1);
+  opacity: var(--x);
+  translate: 0 calc((1 - var(--x)) * 100%);
+}
+@utility spectrum-app-fake {
+  --x: clamp(0, calc((var(--p, 1) - var(--spectrum-app-real-at)) / var(--spectrum-crossfade) + 1), 1);
+  opacity: calc(1 - var(--x));
+  translate: 0 calc(var(--x) * -100%);
+}
+@utility spectrum-app-real {
+  --x: clamp(0, calc((var(--p, 1) - var(--spectrum-app-real-at)) / var(--spectrum-crossfade) + 1), 1);
+  opacity: var(--x);
+  translate: 0 calc((1 - var(--x)) * 100%);
 }
