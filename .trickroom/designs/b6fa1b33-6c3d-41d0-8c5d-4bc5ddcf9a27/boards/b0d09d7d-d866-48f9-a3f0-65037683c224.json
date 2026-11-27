@@ -28,7 +28,7 @@
 							"data-trickroom-library": "trickroom",
 							"data-trickroom-component": "container",
 							"data-trickroom-role": "branch",
-							"className": "flex items-start justify-between gap-6 pt-8"
+							"className": "flex items-center justify-between gap-6 pt-8"
 						},
 						"children": [
 							{

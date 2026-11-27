@@ -11,7 +11,7 @@ export function SiteLayout({ children, showHomeLink = false }: SiteLayoutProps) 
   return (
     <div className="flex min-h-screen w-full flex-col bg-page font-sans text-body text-ink antialiased">
       <div className="mx-gutter flex max-w-content flex-1 flex-col md:mx-auto md:w-full">
-        <header className="flex items-start justify-between gap-6 pt-8">
+        <header className="flex items-center justify-between gap-6 pt-8">
           <ActivityGrid />
           <nav aria-label="Primary" className="flex items-baseline gap-6">
             {showHomeLink ? (
