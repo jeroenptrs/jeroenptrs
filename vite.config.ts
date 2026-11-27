@@ -31,6 +31,9 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  server: {
+    allowedHosts: [".deltablue.io"],
+  },
   plugins: lazyPlugins(() => [
     localCmsPlugin(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
