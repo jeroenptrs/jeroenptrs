@@ -7,10 +7,32 @@
 /*
  * Fonts, self-hosted. All are SIL Open Font Licence 1.1 (licences in ./fonts).
  * Files:
+ *   Allo 1.1.0 by Josh Puckett                (AlloVariable: wght, opsz, ROND; Allo-Oblique 400 & BoldOblique 700)
  *   @fontsource-variable/newsreader@5.3.0     (opsz + wght axes, latin subset)
- *   @fontsource-variable/source-sans-3@5.3.1  (wght axis, latin subset)
+ *   @fontsource-variable/source-sans-3@5.3.1  (wght axis, latin subset; kept as --font-sans-previous)
  *   HelixDB/helix-mono                        (Regular, Italic, Medium, MediumItalic, Bold, BoldItalic)
  */
+@font-face {
+  font-family: "Allo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/AlloVariable.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Allo";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/Allo-Oblique.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Allo";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/Allo-BoldOblique.woff2") format("woff2");
+}
 @font-face {
   font-family: "Newsreader";
   font-style: normal;
@@ -89,8 +111,13 @@
  * (also what Trickroom's dark preview sets).
  * The dark values appear twice (media query and .dark): edit both.
  */
+html {
+  font-optical-sizing: auto;
+}
+
 :root {
   color-scheme: light;
+  --font-sans-rond: 72;
   --olive-1: #fcfdfc;
   --olive-2: #f8faf8;
   --olive-3: #eff1ef;
@@ -225,23 +252,30 @@
   --color-life-live: var(--step-cell-5);   /* light teal-5, dark teal-6 */
   --color-life-dead: var(--step-cell-1);   /* light teal-2, dark teal-2 */
 
-  /* Fonts */
-  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Fonts — revert sans by changing --font-sans to var(--font-sans-previous) */
+  --font-sans: "Allo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans-previous: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans--font-feature-settings: "ss02";
+  --font-sans--font-variation-settings: "ROND" var(--font-sans-rond);
   --font-serif: "Newsreader", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-serif--font-feature-settings: normal;  /* stop ss02 and ROND reaching Newsreader */
+  --font-serif--font-variation-settings: normal;
   --font-mono: "Helix Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono--font-feature-settings: normal;   /* stop ss02 and ROND reaching Helix Mono */
+  --font-mono--font-variation-settings: normal;
 
   /* Type scale: hierarchy through size and weight only */
-  --text-title: 2.25rem;        /* 36px, page h1, serif */
-  --text-title--line-height: 1.15;
-  --text-heading: 1.375rem;     /* 22px, article titles, serif */
-  --text-heading--line-height: 1.3;
-  --text-body: 1.125rem;        /* 18px, body and page subtitle */
-  --text-body--line-height: 1.6;
-  --text-small: 1rem;           /* 16px, article subtitles, dates, nav, footer */
+  --text-title: 2.375rem;        /* 38px, page h1, serif */
+  --text-title--line-height: 1.12;
+  --text-heading: 1.4375rem;     /* 23px, article titles, serif */
+  --text-heading--line-height: 1.28;
+  --text-body: 1.0625rem;        /* 17px, body and page subtitle */
+  --text-body--line-height: 1.65;
+  --text-small: 0.9375rem;       /* 15px, article subtitles, dates, nav, footer */
   --text-small--line-height: 1.5;
 
   /* Layout */
-  --container-content: 68ch;    /* blog reading width, measured at body size */
+  --container-content: 36rem;    /* 576px, blog reading width (~72-75ch in Allo) */
   --spacing-gutter: 1.5rem;     /* side margin on small screens */
   --spacing-section: 4rem;      /* gap between header, intro, list, footer */
   --spacing-item: 2rem;         /* gap between articles */

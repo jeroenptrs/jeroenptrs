@@ -15,6 +15,8 @@
 .article-prose h2 {
   margin-top: 1.5rem;
   font-family: var(--font-serif);
+  font-feature-settings: normal;
+  font-variation-settings: normal;
   font-size: var(--text-heading);
   line-height: var(--text-heading--line-height);
   font-weight: 500;
@@ -25,6 +27,8 @@
 .article-prose h3 {
   margin-top: 1rem;
   font-family: var(--font-serif);
+  font-feature-settings: normal;
+  font-variation-settings: normal;
   font-size: var(--text-body);
   line-height: 1.4;
   font-weight: 500;
@@ -95,6 +99,8 @@
 
 .article-prose code {
   font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-variation-settings: normal;
   font-size: 0.875em;
 }
 
@@ -103,6 +109,8 @@
   border: 1px solid var(--color-rule);
   padding: 1rem;
   font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-variation-settings: normal;
   font-size: var(--text-small);
   line-height: var(--text-small--line-height);
 }

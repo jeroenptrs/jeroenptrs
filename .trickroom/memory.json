@@ -5,7 +5,7 @@
 	},
 	"metadata": {
 		"createdAt": "2026-11-27T15:01:41.368Z",
-		"updatedAt": "2026-11-27T21:57:33.365Z"
+		"updatedAt": "2026-11-27T22:18:00.395Z"
 	},
 	"notes": {
 		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
@@ -106,6 +106,17 @@
 				"kind": "agent"
 			},
 			"title": "2026-11-27 round 7: Allo evaluation + blog diagram system (dom-spectrum)"
+		},
+		"note_a60e5db6-2739-4316-a141-51bde2703251": {
+			"noteId": "note_a60e5db6-2739-4316-a141-51bde2703251",
+			"body": "Jeroen chose Allo over Source Sans 3. Gemini implements; the design is in \"Type · Allo site retune\" (Allo eval system, excluded from git until Allo is self-hosted).\n\nFinal tokens for design/tokens.css:\n- `--font-sans` is \"Allo\". `--font-sans-previous` keeps the Source Sans 3 stack for a one-line revert.\n- `--font-sans-rond` is 72.\n- `--font-sans--font-feature-settings` is \"ss02\", and `--font-sans--font-variation-settings` is \"ROND\" var(--font-sans-rond). opsz stays automatic, and wght comes from font-weight.\n- `--font-serif--*` and `--font-mono--*` feature and variation settings are `normal`, so neither leaks into titles or code.\n- Body is 17px (1.0625rem) with line-height 1.65. Small (meta, nav, subtitles, dates, diagram properties) is 15px (0.9375rem) with line-height 1.5.\n- The title is 38px (2.375rem) with line-height 1.12, and the heading 23px (1.4375rem) with line-height 1.28.\n- `--container-content` is 36rem (576px), set in rem rather than ch because Allo's 0 is 0.61em wide. That gives about 72 to 75 characters per line.\n- Files: AlloVariable.woff2 (the full font, wght/opsz/ROND), Allo-Oblique.woff2 (400) and Allo-BoldOblique.woff2 (700), plus OFL.txt. The obliques are static files at ROND 50.",
+			"category": "decision",
+			"createdAt": "2026-11-27T22:18:00.395Z",
+			"updatedAt": "2026-11-27T22:18:00.395Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 round 8: switch site sans to Allo (ROND 72), retuned type scale"
 		}
 	}
 }
