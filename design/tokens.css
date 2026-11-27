@@ -377,3 +377,12 @@
 @utility life-grid-focused {
   outline-color: var(--color-link-hover);
 }
+
+/*
+ * Blog diagrams (design round 7). Diagrams reuse the site's colour, type and
+ * spacing tokens; these only time the left-to-right progression.
+ */
+:root {
+  --diagram-step: 1200ms;      /* time between stages when a diagram reveals itself */
+  --diagram-fade: 600ms;       /* fade/ink-in of one stage */
+}

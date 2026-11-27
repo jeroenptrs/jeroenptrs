@@ -1,9 +1,53 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { getDiagram } from "../diagrams/registry";
 import { loadTwitterWidgets, resolvePageTheme } from "../lib/embeds/twitterWidgets";
 
 interface MarkdownProseProps {
   html: string;
   className?: string;
+}
+
+type ProseSegment =
+  | { kind: "html"; html: string }
+  | { kind: "diagram"; name: string; caption?: string };
+
+const DIAGRAM_FIGURE_RE = /<figure\b([^>]*\bdata-diagram="([^"]+)"[^>]*)>[\s\S]*?<\/figure>\n?/g;
+const CAPTION_ATTR_RE = /\bdata-diagram-caption="([^"]*)"/;
+
+function unescapeHtmlAttribute(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+function splitHtmlIntoSegments(html: string): ProseSegment[] {
+  const segments: ProseSegment[] = [];
+  DIAGRAM_FIGURE_RE.lastIndex = 0;
+
+  let lastIndex = 0;
+  let match = DIAGRAM_FIGURE_RE.exec(html);
+
+  while (match !== null) {
+    const [fullMatch, attrs, name] = match;
+    if (getDiagram(name)) {
+      if (match.index > lastIndex) {
+        segments.push({ kind: "html", html: html.slice(lastIndex, match.index) });
+      }
+      const captionMatch = CAPTION_ATTR_RE.exec(attrs);
+      const caption = captionMatch ? unescapeHtmlAttribute(captionMatch[1]) : undefined;
+      segments.push({ kind: "diagram", name, caption });
+      lastIndex = match.index + fullMatch.length;
+    }
+    match = DIAGRAM_FIGURE_RE.exec(html);
+  }
+
+  if (lastIndex < html.length) {
+    segments.push({ kind: "html", html: html.slice(lastIndex) });
+  }
+
+  return segments;
 }
 
 function hydrateXEmbeds(container: HTMLElement, theme: "light" | "dark"): boolean {
@@ -36,6 +80,7 @@ function hydrateXEmbeds(container: HTMLElement, theme: "light" | "dark"): boolea
 
 export function MarkdownProse({ html, className }: MarkdownProseProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const segments = useMemo(() => splitHtmlIntoSegments(html), [html]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -84,11 +129,24 @@ export function MarkdownProse({ html, className }: MarkdownProseProps) {
   }, [html]);
 
   return (
-    <div
-      ref={containerRef}
-      className={className ? `article-prose ${className}` : "article-prose"}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted local markdown from repo
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div ref={containerRef} className={className ? `article-prose ${className}` : "article-prose"}>
+      {segments.map((segment, index) => {
+        if (segment.kind === "diagram") {
+          const entry = getDiagram(segment.name);
+          if (!entry) return null;
+          const DiagramComponent = entry.Component;
+          return <DiagramComponent key={`${segment.name}-${index}`} caption={segment.caption} />;
+        }
+
+        return (
+          <div
+            key={`html-${index}`}
+            className="article-prose-chunk"
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted local markdown from repo
+            dangerouslySetInnerHTML={{ __html: segment.html }}
+          />
+        );
+      })}
+    </div>
   );
 }

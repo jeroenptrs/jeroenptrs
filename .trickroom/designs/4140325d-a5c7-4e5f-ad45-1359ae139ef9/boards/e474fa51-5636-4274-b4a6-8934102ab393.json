@@ -1,0 +1,554 @@
+{
+	"version": 2,
+	"order": "t",
+	"board": {
+		"id": "e474fa51-5636-4274-b4a6-8934102ab393",
+		"props": {
+			"data-trickroom-name": "Post · Diagram in context",
+			"data-trickroom-library": "trickroom",
+			"data-trickroom-component": "container",
+			"data-trickroom-role": "branch",
+			"className": "flex min-h-screen w-full flex-col bg-page font-sans text-body text-ink antialiased"
+		},
+		"children": [
+			{
+				"id": "3ccb0602-7c46-497c-869e-7f3a0548e5d5",
+				"props": {
+					"data-trickroom-name": "Content column",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "mx-gutter flex max-w-content flex-1 flex-col md:mx-auto md:w-full"
+				},
+				"children": [
+					{
+						"id": "f79555ae-54da-4af0-90bd-e518abad60a3",
+						"props": {
+							"data-trickroom-name": "Header (activity grid omitted)",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex items-center justify-end pt-8"
+						},
+						"children": [
+							{
+								"id": "f7e987c0-fc28-4b63-bc6c-556055a1a0df",
+								"props": {
+									"data-trickroom-name": "Text",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "link text-small"
+								},
+								"children": "Blog"
+							}
+						]
+					},
+					{
+						"id": "01b3ee6c-7eb8-48ad-925e-d7041e0423e8",
+						"props": {
+							"data-trickroom-name": "Article",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "mt-section mb-section flex flex-col"
+						},
+						"children": [
+							{
+								"id": "2e1d4a2a-570a-4b74-896c-fbf91400e303",
+								"props": {
+									"data-trickroom-name": "Post header",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "flex flex-col gap-1"
+								},
+								"children": [
+									{
+										"id": "b3b48aca-23ca-4b11-9c18-09a15c4c2fb2",
+										"props": {
+											"data-trickroom-name": "Text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "font-serif text-title font-medium tracking-tight text-headline"
+										},
+										"children": "Design must become code"
+									},
+									{
+										"id": "679dfc7e-4c75-4ecb-9d02-5ad20dfae0fc",
+										"props": {
+											"data-trickroom-name": "Text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "text-body"
+										},
+										"children": "Why the design file and the app should be the same thing."
+									},
+									{
+										"id": "f94edf26-a8f8-4c5e-a93c-2378f264dd64",
+										"props": {
+											"data-trickroom-name": "Container",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "mt-2 flex items-baseline gap-3 text-small"
+										},
+										"children": [
+											{
+												"id": "212a1794-cd21-4029-a901-8f9e3080f3de",
+												"props": {
+													"data-trickroom-name": "Text",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "tabular-nums"
+												},
+												"children": "27 Nov 2026"
+											},
+											{
+												"id": "a5485562-7c59-45d2-bc1e-abbdd1ae8df8",
+												"props": {
+													"data-trickroom-name": "Text",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "italic"
+												},
+												"children": "Draft preview"
+											}
+										]
+									}
+								]
+							},
+							{
+								"id": "b42170fa-cd83-4fa6-94b9-4358ee017e9d",
+								"props": {
+									"data-trickroom-name": "Article prose",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "mt-10 flex flex-col gap-5"
+								},
+								"children": [
+									{
+										"id": "13a0f7e6-7d47-45be-8fc0-005b6a6d80ab",
+										"props": {
+											"data-trickroom-name": "Text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "text-body"
+										},
+										"children": "Most design tools draw pictures of interfaces. Some of them now draw with the browser itself, and a few go further and build the app."
+									},
+									{
+										"id": "f724df78-c37e-4dcf-8d00-f9c7f986ca33",
+										"props": {
+											"data-trickroom-name": "Diagram block (my-6)",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "my-6"
+										},
+										"children": [
+											{
+												"id": "bc35eb02-aa00-495a-82af-c0fcb0319d04",
+												"props": {
+													"data-trickroom-name": "Diagram dom-spectrum (figure) Copy",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "container",
+													"data-trickroom-role": "branch",
+													"className": "flex flex-col gap-6"
+												},
+												"children": [
+													{
+														"id": "523da2da-8e09-4c17-9b61-256028e6feb4",
+														"props": {
+															"data-trickroom-name": "Spectrum (ol)",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "container",
+															"data-trickroom-role": "branch",
+															"className": "grid grid-cols-3"
+														},
+														"children": [
+															{
+																"id": "415033e1-47a4-499c-9a81-580e8a091eb1",
+																"props": {
+																	"data-trickroom-name": "Station 1: Sketch, Figma",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "flex flex-col items-center text-center"
+																},
+																"children": [
+																	{
+																		"id": "d6c59f78-4c3e-4560-a58c-a431a4d426ca",
+																		"props": {
+																			"data-trickroom-name": "Tools",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "flex h-14 flex-col items-center justify-end font-medium leading-snug"
+																		},
+																		"children": [
+																			{
+																				"id": "19147b6f-7940-4ec7-91d2-cc5785e9892e",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Figma"
+																			},
+																			{
+																				"id": "e6ddb227-e807-484f-8788-933538de5f40",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Sketch"
+																			}
+																		]
+																	},
+																	{
+																		"id": "139cdb58-f58e-4e23-b8d3-fe2793f58507",
+																		"props": {
+																			"data-trickroom-name": "Marker (decorative, aria-hidden)",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "relative mt-3 flex h-4 w-full items-center justify-center"
+																		},
+																		"children": [
+																			{
+																				"id": "c359d9d8-0550-4ebb-9cdc-b7e77fc9ed1b",
+																				"props": {
+																					"data-trickroom-name": "Track, right half",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "container",
+																					"data-trickroom-role": "branch",
+																					"className": "absolute left-1/2 right-0 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																				},
+																				"children": []
+																			},
+																			{
+																				"id": "b4331c14-a726-45fb-ba81-b3249b92d0ef",
+																				"props": {
+																					"data-trickroom-name": "Station dot",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "container",
+																					"data-trickroom-role": "branch",
+																					"className": "relative size-3 rounded-full bg-ink"
+																				},
+																				"children": []
+																			}
+																		]
+																	},
+																	{
+																		"id": "fc190ae5-233a-40c0-8f73-daad4e0b4c12",
+																		"props": {
+																			"data-trickroom-name": "Properties",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "mt-3 flex flex-col text-small"
+																		},
+																		"children": [
+																			{
+																				"id": "71bbbb6f-9469-46a1-aaf4-23ddddee914a",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Fake DOM"
+																			},
+																			{
+																				"id": "d2a02b12-c2be-43f1-acbb-685b53b63dfe",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Fake app"
+																			}
+																		]
+																	}
+																]
+															},
+															{
+																"id": "1c4221f0-7391-4219-b47b-c6264f57c4ae",
+																"props": {
+																	"data-trickroom-name": "Station 2: Paper, Trickroom",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "flex flex-col items-center text-center"
+																},
+																"children": [
+																	{
+																		"id": "f1c7c76f-fc45-4ccd-a842-80581b597658",
+																		"props": {
+																			"data-trickroom-name": "Tools",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "flex h-14 flex-col items-center justify-end font-medium leading-snug"
+																		},
+																		"children": [
+																			{
+																				"id": "8f8c9246-07e1-47eb-bbf0-4455ddfad0f0",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Trickroom"
+																			},
+																			{
+																				"id": "af3cd1fa-a2d8-428f-90df-bc347cf99561",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Paper"
+																			}
+																		]
+																	},
+																	{
+																		"id": "06513782-8701-4a60-a832-8bbb29f3db3e",
+																		"props": {
+																			"data-trickroom-name": "Marker (decorative, aria-hidden)",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "relative mt-3 flex h-4 w-full items-center justify-center"
+																		},
+																		"children": [
+																			{
+																				"id": "a284a473-0afe-4fac-a72a-5a3464e426c0",
+																				"props": {
+																					"data-trickroom-name": "Track, left half",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "container",
+																					"data-trickroom-role": "branch",
+																					"className": "absolute left-0 right-1/2 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																				},
+																				"children": []
+																			},
+																			{
+																				"id": "c3b3e2d0-eda0-4a2b-906b-d8f78bbce5de",
+																				"props": {
+																					"data-trickroom-name": "Track, right half",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "container",
+																					"data-trickroom-role": "branch",
+																					"className": "absolute left-1/2 right-0 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																				},
+																				"children": []
+																			},
+																			{
+																				"id": "339c75bc-8817-4a9f-9f20-e19f5f7aee16",
+																				"props": {
+																					"data-trickroom-name": "Station dot",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "container",
+																					"data-trickroom-role": "branch",
+																					"className": "relative size-3 rounded-full bg-ink"
+																				},
+																				"children": []
+																			}
+																		]
+																	},
+																	{
+																		"id": "51e8d493-fcaa-42cf-b8eb-cc5864099e39",
+																		"props": {
+																			"data-trickroom-name": "Properties",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "mt-3 flex flex-col text-small"
+																		},
+																		"children": [
+																			{
+																				"id": "d6a7707d-dca6-4ac4-9455-16bc0228fc24",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": "font-medium text-headline"
+																				},
+																				"children": "Real DOM"
+																			},
+																			{
+																				"id": "48c8d5ee-e627-4639-b676-eb61881fd9cd",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Fake app"
+																			}
+																		]
+																	}
+																]
+															},
+															{
+																"id": "eb1ca7a7-8767-4980-9b3a-add7c9ebafc6",
+																"props": {
+																	"data-trickroom-name": "Station 3: Auto-UI",
+																	"data-trickroom-library": "trickroom",
+																	"data-trickroom-component": "container",
+																	"data-trickroom-role": "branch",
+																	"className": "flex flex-col items-center text-center"
+																},
+																"children": [
+																	{
+																		"id": "8d62a037-546e-4be1-b4ce-a7405a382a4b",
+																		"props": {
+																			"data-trickroom-name": "Tools",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "flex h-14 flex-col items-center justify-end font-medium leading-snug"
+																		},
+																		"children": [
+																			{
+																				"id": "a31dd152-83d9-41e9-9076-294243d6404d",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": ""
+																				},
+																				"children": "Auto-UI"
+																			}
+																		]
+																	},
+																	{
+																		"id": "a358371b-1578-49ae-b2f3-de9d71935c26",
+																		"props": {
+																			"data-trickroom-name": "Marker (decorative, aria-hidden)",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "relative mt-3 flex h-4 w-full items-center justify-center"
+																		},
+																		"children": [
+																			{
+																				"id": "918bc234-4701-40d9-90ed-b4128c0b1da9",
+																				"props": {
+																					"data-trickroom-name": "Track, left half",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "container",
+																					"data-trickroom-role": "branch",
+																					"className": "absolute left-0 right-1/2 top-1/2 h-0.5 -translate-y-1/2 bg-ink"
+																				},
+																				"children": []
+																			},
+																			{
+																				"id": "d1dbf7f5-1677-47e3-ab60-8c9fdfe7da96",
+																				"props": {
+																					"data-trickroom-name": "Station dot",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "container",
+																					"data-trickroom-role": "branch",
+																					"className": "relative size-3 rounded-full bg-link-hover"
+																				},
+																				"children": []
+																			}
+																		]
+																	},
+																	{
+																		"id": "0a5805c2-06f0-470e-8db2-4829baa43454",
+																		"props": {
+																			"data-trickroom-name": "Properties",
+																			"data-trickroom-library": "trickroom",
+																			"data-trickroom-component": "container",
+																			"data-trickroom-role": "branch",
+																			"className": "mt-3 flex flex-col text-small"
+																		},
+																		"children": [
+																			{
+																				"id": "5a6b504b-5efc-4fb4-8953-9b401b77c1de",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": "font-medium text-headline"
+																				},
+																				"children": "Real DOM"
+																			},
+																			{
+																				"id": "dba7ed53-32b7-4b6a-9238-64b9510e54e0",
+																				"props": {
+																					"data-trickroom-name": "Text",
+																					"data-trickroom-library": "trickroom",
+																					"data-trickroom-component": "text",
+																					"data-trickroom-role": "text",
+																					"className": "font-medium text-headline"
+																				},
+																				"children": "Real app"
+																			}
+																		]
+																	}
+																]
+															}
+														]
+													},
+													{
+														"id": "2f79ee27-ac67-466c-b969-e1557332598e",
+														"props": {
+															"data-trickroom-name": "Caption (figcaption)",
+															"data-trickroom-library": "trickroom",
+															"data-trickroom-component": "text",
+															"data-trickroom-role": "text",
+															"className": "text-small"
+														},
+														"children": "Design tools on a spectrum, from a fake DOM in a fake app to the real DOM in the real app."
+													}
+												]
+											}
+										]
+									},
+									{
+										"id": "a2dd9447-3fea-4386-8bd5-6a2ea5cb1096",
+										"props": {
+											"data-trickroom-name": "Text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "text-body"
+										},
+										"children": "Read left to right, the spectrum is also a timeline: each step removes one layer of translation between the design and what ships."
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

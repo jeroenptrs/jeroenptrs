@@ -8,6 +8,10 @@
   gap: 1.25rem;
 }
 
+.article-prose-chunk {
+  display: contents;
+}
+
 .article-prose h2 {
   margin-top: 1.5rem;
   font-family: var(--font-serif);
@@ -48,7 +52,7 @@
 }
 
 .article-prose ul,
-.article-prose ol {
+.article-prose ol:not(.diagram-list) {
   padding-left: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -59,7 +63,7 @@
   list-style-type: disc;
 }
 
-.article-prose ol {
+.article-prose ol:not(.diagram-list) {
   list-style-type: decimal;
 }
 
@@ -106,4 +110,85 @@
 .article-prose pre code {
   font-family: var(--font-mono);
   font-size: 1em;
+}
+
+/* Blog diagrams: stage progression driven purely by [data-stage] with zero layout shift. */
+.diagram-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.diagram-reveal {
+  opacity: 1;
+  transition: opacity var(--diagram-fade) ease-out;
+}
+
+.diagram-track {
+  background-color: var(--color-rule);
+  transition: background-color var(--diagram-fade) ease-out;
+}
+
+.diagram-dot {
+  box-sizing: border-box;
+  border: 2px solid var(--color-rule);
+  background-color: var(--color-page);
+  transition:
+    background-color var(--diagram-fade) ease-out,
+    border-color var(--diagram-fade) ease-out;
+}
+
+/* Stage 1: station 1 current, stations 2 and 3 upcoming */
+.diagram-dom-spectrum[data-stage="1"] [data-station="1"] .diagram-dot {
+  background-color: var(--color-link-hover);
+  border-color: var(--color-link-hover);
+}
+
+.diagram-dom-spectrum[data-stage="1"] [data-station="2"] .diagram-reveal,
+.diagram-dom-spectrum[data-stage="1"] [data-station="3"] .diagram-reveal {
+  opacity: 0;
+}
+
+/* Stage 2: station 1 passed, track 1->2 ink, station 2 current, station 3 upcoming */
+.diagram-dom-spectrum[data-stage="2"] [data-station="1"] .diagram-dot {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.diagram-dom-spectrum[data-stage="2"] [data-station="1"] .diagram-track-after,
+.diagram-dom-spectrum[data-stage="2"] [data-station="2"] .diagram-track-before {
+  background-color: var(--color-ink);
+}
+
+.diagram-dom-spectrum[data-stage="2"] [data-station="2"] .diagram-dot {
+  background-color: var(--color-link-hover);
+  border-color: var(--color-link-hover);
+}
+
+.diagram-dom-spectrum[data-stage="2"] [data-station="3"] .diagram-reveal {
+  opacity: 0;
+}
+
+/* Stage 3 (complete): stations 1 and 2 passed, full track ink, station 3 current */
+.diagram-dom-spectrum[data-stage="3"] [data-station="1"] .diagram-dot,
+.diagram-dom-spectrum[data-stage="3"] [data-station="2"] .diagram-dot {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.diagram-dom-spectrum[data-stage="3"] .diagram-track {
+  background-color: var(--color-ink);
+}
+
+.diagram-dom-spectrum[data-stage="3"] [data-station="3"] .diagram-dot {
+  background-color: var(--color-link-hover);
+  border-color: var(--color-link-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram-reveal,
+  .diagram-track,
+  .diagram-dot {
+    transition: none;
+  }
 }

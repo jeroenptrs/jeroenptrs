@@ -5,7 +5,7 @@
 	},
 	"metadata": {
 		"createdAt": "2026-11-27T15:01:41.368Z",
-		"updatedAt": "2026-11-27T20:50:16.749Z"
+		"updatedAt": "2026-11-27T21:57:33.365Z"
 	},
 	"notes": {
 		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
@@ -95,6 +95,17 @@
 				"kind": "agent"
 			},
 			"title": "2026-11-27 homepage round 6: Game of Life easter egg on the header grid"
+		},
+		"note_ca9e4ec0-4275-48e2-aa88-cfba04a13607": {
+			"noteId": "note_ca9e4ec0-4275-48e2-aa88-cfba04a13607",
+			"body": "Allo evaluation: the design \"Type · Allo evaluation\" uses the separate system \"Allo eval\" (`design/eval/allo-eval.css`). That stylesheet imports the site tokens unchanged and adds Allo. The Allo fonts sit in `design/eval/allo/`. All of it is listed in `.git/info/exclude` and is not part of the site's font pipeline. Recommendation: stay on Source Sans 3 for now.\n\nBlog diagrams: the design \"Blog · Diagrams\" holds Stage 1, Stage 2 and Stage 3 (complete) of `dom-spectrum`, plus a \"Post · Diagram in context\" board.\n- Visual language: only the site's tokens and fonts. A 2px track line (`ink` once revealed, `rule` before that) with 12px station dots: ink for passed stations, teal `link-hover` for the current one, hollow `rule` for the ones still to come. Tool names are Source Sans medium at body size. Properties are 16px, and \"Real ...\" is medium weight in `headline` teal. The caption is 16px.\n- Progression: the server renders the complete diagram. In the browser, if motion is allowed and the figure is not yet visible, it is reset to stage 1 and then steps one stage every `--diagram-step` (1200ms) once it scrolls into view, a single time, with `--diagram-fade` (600ms) fades. With reduced motion, or when the figure is already visible, it stays complete. There are no controls.\n- Embed: a line on its own, `::diagram{name=dom-spectrum}`, handled like the X embeds. The registry lives in `src/diagrams/`.\n- RSS: the semantic HTML (figure, ordered list, figcaption) reads as a text list, and a per-diagram text fallback can be rendered for the feed.",
+			"category": "decision",
+			"createdAt": "2026-11-27T21:57:33.365Z",
+			"updatedAt": "2026-11-27T21:57:33.365Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 round 7: Allo evaluation + blog diagram system (dom-spectrum)"
 		}
 	}
 }
