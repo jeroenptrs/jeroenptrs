@@ -6,16 +6,17 @@
 
 /*
  * Fonts, self-hosted. All are SIL Open Font Licence 1.1 (licences in ./fonts).
+ * Unsubsetted source files for Allo and Newsreader are kept under ./fonts/source.
  * Files:
- *   Allo 1.1.0 by Josh Puckett                (AlloVariable: wght, opsz, ROND; Allo-Oblique 400 & BoldOblique 700)
- *   @fontsource-variable/newsreader@5.3.0     (opsz + wght axes, latin subset)
+ *   Allo 1.1.0 by Josh Puckett                (AlloVariable subset: wght 400-700, opsz 12-24, ROND 50-100, ss02; Oblique 400 & BoldOblique 700)
+ *   @fontsource-variable/newsreader@5.3.0     (opsz 14-48 + wght 400-700, latin subset)
  *   @fontsource-variable/source-sans-3@5.3.1  (wght axis, latin subset; kept as --font-sans-previous)
  *   HelixDB/helix-mono                        (Regular, Italic, Medium, MediumItalic, Bold, BoldItalic)
  */
 @font-face {
   font-family: "Allo";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
   src: url("./fonts/AlloVariable.woff2") format("woff2-variations");
 }
@@ -34,18 +35,40 @@
   src: url("./fonts/Allo-BoldOblique.woff2") format("woff2");
 }
 @font-face {
+  font-family: "Allo Fallback";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 102.97%;
+  ascent-override: 94.08%;
+  descent-override: 23.42%;
+  line-gap-override: 0%;
+}
+@font-face {
   font-family: "Newsreader";
   font-style: normal;
-  font-weight: 200 800;
+  font-weight: 400 700;
   font-display: swap;
   src: url("./fonts/newsreader-latin-opsz-normal.woff2") format("woff2-variations");
 }
 @font-face {
   font-family: "Newsreader";
   font-style: italic;
-  font-weight: 200 800;
+  font-weight: 400 700;
   font-display: swap;
   src: url("./fonts/newsreader-latin-opsz-italic.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Newsreader Fallback";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: local("Georgia"), local("Times New Roman"), local("Times"), local("Liberation Serif");
+  size-adjust: 93.54%;
+  ascent-override: 78.57%;
+  descent-override: 28.33%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: "Source Sans 3";
@@ -253,11 +276,11 @@ html {
   --color-life-dead: var(--step-cell-1);   /* light teal-2, dark teal-2 */
 
   /* Fonts — revert sans by changing --font-sans to var(--font-sans-previous) */
-  --font-sans: "Allo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans: "Allo", "Allo Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-sans-previous: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-sans--font-feature-settings: "ss02";
   --font-sans--font-variation-settings: "ROND" var(--font-sans-rond);
-  --font-serif: "Newsreader", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-serif: "Newsreader", "Newsreader Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif;
   --font-serif--font-feature-settings: normal;  /* stop ss02 and ROND reaching Newsreader */
   --font-serif--font-variation-settings: normal;
   --font-mono: "Helix Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

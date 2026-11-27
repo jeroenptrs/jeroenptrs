@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import alloVariableUrl from "../../design/fonts/AlloVariable.woff2?url";
+import newsreaderNormalUrl from "../../design/fonts/newsreader-latin-opsz-normal.woff2?url";
 import { SiteLayout } from "../components/SiteLayout";
 import appCss from "../styles.css?url";
 
@@ -12,6 +14,20 @@ export const Route = createRootRoute({
       { title: "Jeroen Peeters" },
     ],
     links: [
+      {
+        rel: "preload",
+        href: alloVariableUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: newsreaderNormalUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "stylesheet", href: appCss },
       {
         rel: "alternate",
