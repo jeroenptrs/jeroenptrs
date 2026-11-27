@@ -1,0 +1,209 @@
+/*
+ * jeroenpeeters.be design tokens.
+ * Baseline values: tweak colours, fonts, spacing and motion here only.
+ */
+@import "tailwindcss";
+
+/*
+ * Fonts, self-hosted. Both are SIL Open Font Licence 1.1 (licences in ./fonts).
+ * Files: Fontsource variable packages, latin subset
+ *   @fontsource-variable/newsreader@5.3.0     (opsz + wght axes)
+ *   @fontsource-variable/source-sans-3@5.3.1  (wght axis)
+ */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/newsreader-latin-opsz-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/newsreader-latin-opsz-italic.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("./fonts/source-sans-3-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("./fonts/source-sans-3-latin-wght-italic.woff2") format("woff2-variations");
+}
+
+/*
+ * Radix Colors olive and teal scales (@radix-ui/colors 3.0.0, sRGB hex).
+ * Light on :root. Dark when the OS asks for it (prefers-color-scheme) unless
+ * <html class="light"> forces light, or when <html class="dark"> forces dark
+ * (also what Trickroom's dark preview sets).
+ * The dark values appear twice (media query and .dark): edit both.
+ */
+:root {
+  color-scheme: light;
+  --olive-1: #fcfdfc;
+  --olive-2: #f8faf8;
+  --olive-3: #eff1ef;
+  --olive-4: #e7e9e7;
+  --olive-5: #dfe2df;
+  --olive-6: #d7dad7;
+  --olive-7: #cccfcc;
+  --olive-8: #b9bcb8;
+  --olive-9: #898e87;
+  --olive-10: #7f847d;
+  --olive-11: #60655f;
+  --olive-12: #1d211c;
+
+  --teal-1: #fafefd;
+  --teal-2: #f3fbf9;
+  --teal-3: #e0f8f3;
+  --teal-4: #ccf3ea;
+  --teal-5: #b8eae0;
+  --teal-6: #a1ded2;
+  --teal-7: #83cdc1;
+  --teal-8: #53b9ab;
+  --teal-9: #12a594;
+  --teal-10: #0d9b8a;
+  --teal-11: #008573;
+  --teal-12: #0d3d38;
+
+  /* Mode-dependent semantic steps */
+  --step-link-hover: var(--teal-11);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --olive-1: #111210;
+    --olive-2: #181917;
+    --olive-3: #212220;
+    --olive-4: #282a27;
+    --olive-5: #2f312e;
+    --olive-6: #383a36;
+    --olive-7: #454843;
+    --olive-8: #5c625b;
+    --olive-9: #687066;
+    --olive-10: #767d74;
+    --olive-11: #afb5ad;
+    --olive-12: #eceeec;
+
+    --teal-1: #0d1514;
+    --teal-2: #111c1b;
+    --teal-3: #0d2d2a;
+    --teal-4: #023b37;
+    --teal-5: #084843;
+    --teal-6: #145750;
+    --teal-7: #1c6961;
+    --teal-8: #207e73;
+    --teal-9: #12a594;
+    --teal-10: #0eb39e;
+    --teal-11: #0bd8b6;
+    --teal-12: #adf0dd;
+
+    /* Mode-dependent semantic steps */
+    --step-link-hover: var(--teal-11);
+  }
+}
+
+:root.dark {
+  color-scheme: dark;
+  --olive-1: #111210;
+  --olive-2: #181917;
+  --olive-3: #212220;
+  --olive-4: #282a27;
+  --olive-5: #2f312e;
+  --olive-6: #383a36;
+  --olive-7: #454843;
+  --olive-8: #5c625b;
+  --olive-9: #687066;
+  --olive-10: #767d74;
+  --olive-11: #afb5ad;
+  --olive-12: #eceeec;
+
+  --teal-1: #0d1514;
+  --teal-2: #111c1b;
+  --teal-3: #0d2d2a;
+  --teal-4: #023b37;
+  --teal-5: #084843;
+  --teal-6: #145750;
+  --teal-7: #1c6961;
+  --teal-8: #207e73;
+  --teal-9: #12a594;
+  --teal-10: #0eb39e;
+  --teal-11: #0bd8b6;
+  --teal-12: #adf0dd;
+
+  /* Mode-dependent semantic steps */
+  --step-link-hover: var(--teal-11);
+}
+
+@theme {
+  /* Colours: semantic names mapped onto the scale steps above. No dimmed text colours. */
+  --color-page: var(--olive-1);              /* page background */
+  --color-ink: var(--olive-12);              /* body and UI text, non-title links at rest */
+  --color-rule: var(--olive-6);              /* separator lines */
+  --color-headline: var(--teal-12);          /* page h1, article titles (also at rest when they are links) */
+  --color-link-hover: var(--step-link-hover); /* hover and focus: teal-11 in both modes */
+
+  /* Fonts */
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+
+  /* Type scale: hierarchy through size and weight only */
+  --text-title: 2.25rem;        /* 36px, page h1, serif */
+  --text-title--line-height: 1.15;
+  --text-heading: 1.375rem;     /* 22px, article titles, serif */
+  --text-heading--line-height: 1.3;
+  --text-body: 1.125rem;        /* 18px, body and page subtitle */
+  --text-body--line-height: 1.6;
+  --text-small: 1rem;           /* 16px, article subtitles, dates, nav, footer */
+  --text-small--line-height: 1.5;
+
+  /* Layout */
+  --container-content: 68ch;    /* blog reading width, measured at body size */
+  --spacing-gutter: 1.5rem;     /* side margin on small screens */
+  --spacing-section: 4rem;      /* gap between header, intro, list, footer */
+  --spacing-item: 2rem;         /* gap between articles */
+
+  /* Motion */
+  --duration-link: 300ms;
+  --ease-link: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Text link: ink at rest; on hover and focus it turns teal and the underline grows in left to right. */
+@utility link {
+  color: var(--link-color, var(--color-ink));
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition:
+    background-size var(--duration-link) var(--ease-link),
+    color var(--duration-link) var(--ease-link);
+  &:hover,
+  &:focus-visible {
+    color: var(--color-link-hover);
+    background-size: 100% 1px;
+  }
+}
+
+/* Title links (article titles): headline colour at rest instead of ink. */
+@utility link-headline {
+  --link-color: var(--color-headline);
+}
+
+/* Static hover/focus state, for design boards only. */
+@utility link-hovered {
+  color: var(--color-link-hover);
+  background-size: 100% 1px;
+}

@@ -1,0 +1,72 @@
+{
+	"version": 1,
+	"metadata": {
+		"updatedAt": "2026-11-27T17:43:24.792Z"
+	},
+	"fonts": {
+		"fnt_newsreader": {
+			"name": "Newsreader",
+			"family": "Newsreader",
+			"faces": [
+				{
+					"style": "normal",
+					"weight": "200 800",
+					"display": "swap",
+					"sources": [
+						{
+							"kind": "projectFile",
+							"path": "design/fonts/newsreader-latin-opsz-normal.woff2",
+							"format": "woff2"
+						}
+					]
+				},
+				{
+					"style": "italic",
+					"weight": "200 800",
+					"display": "swap",
+					"sources": [
+						{
+							"kind": "projectFile",
+							"path": "design/fonts/newsreader-latin-opsz-italic.woff2",
+							"format": "woff2"
+						}
+					]
+				}
+			],
+			"createdAt": "2026-11-27T17:43:24.716Z",
+			"updatedAt": "2026-11-27T17:43:24.716Z"
+		},
+		"fnt_source-sans-3": {
+			"name": "Source Sans 3",
+			"family": "Source Sans 3",
+			"faces": [
+				{
+					"style": "normal",
+					"weight": "200 900",
+					"display": "swap",
+					"sources": [
+						{
+							"kind": "projectFile",
+							"path": "design/fonts/source-sans-3-latin-wght-normal.woff2",
+							"format": "woff2"
+						}
+					]
+				},
+				{
+					"style": "italic",
+					"weight": "200 900",
+					"display": "swap",
+					"sources": [
+						{
+							"kind": "projectFile",
+							"path": "design/fonts/source-sans-3-latin-wght-italic.woff2",
+							"format": "woff2"
+						}
+					]
+				}
+			],
+			"createdAt": "2026-11-27T17:43:24.792Z",
+			"updatedAt": "2026-11-27T17:43:24.792Z"
+		}
+	}
+}

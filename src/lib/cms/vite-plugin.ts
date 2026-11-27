@@ -1,0 +1,350 @@
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import path from "node:path";
+import type { Plugin } from "vite-plus";
+import { parseMarkdownDocument, serializeMarkdownDocument } from "../content/frontmatter";
+import { CONTENT_TYPES, SLUG_PATTERN, getContentType, slugify } from "../content/registry";
+import type { ContentEntry, ContentTypeDefinition, FrontmatterRecord } from "../content/types";
+
+const API_PREFIX = "/__cms/api";
+
+interface WritePayload {
+  frontmatter?: FrontmatterRecord;
+  body?: string;
+}
+
+function sendJson(res: ServerResponse, statusCode: number, data: unknown): void {
+  res.statusCode = statusCode;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(JSON.stringify(data));
+}
+
+async function readJsonBody(req: IncomingMessage): Promise<WritePayload> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  }
+  const raw = Buffer.concat(chunks).toString("utf-8");
+  if (!raw.trim()) return {};
+  return JSON.parse(raw) as WritePayload;
+}
+
+function resolveSafeFilePath(
+  rootDir: string,
+  contentType: ContentTypeDefinition,
+  slug: string,
+): { absDir: string; absFile: string; relFile: string } | null {
+  if (!SLUG_PATTERN.test(slug)) {
+    return null;
+  }
+
+  const absDir = path.resolve(rootDir, contentType.directory);
+  const absFile = path.resolve(absDir, `${slug}.md`);
+
+  if (!absFile.startsWith(`${absDir}${path.sep}`)) {
+    return null;
+  }
+
+  return {
+    absDir,
+    absFile,
+    relFile: path.posix.join(contentType.directory, `${slug}.md`),
+  };
+}
+
+function normalizeFrontmatter(
+  contentType: ContentTypeDefinition,
+  input: FrontmatterRecord | undefined,
+  fallbackSlug: string,
+): FrontmatterRecord {
+  const record: FrontmatterRecord = {};
+
+  for (const field of contentType.fields) {
+    const raw = input?.[field.name];
+    if (field.kind === "boolean") {
+      record[field.name] = raw === true || raw === "true";
+    } else if (field.kind === "slug") {
+      const str = typeof raw === "string" ? raw : "";
+      record[field.name] = slugify(str) || fallbackSlug;
+    } else {
+      record[field.name] = typeof raw === "string" ? raw.trim() : "";
+    }
+  }
+
+  return record;
+}
+
+async function listEntries(
+  rootDir: string,
+  contentType: ContentTypeDefinition,
+): Promise<ContentEntry[]> {
+  const absDir = path.resolve(rootDir, contentType.directory);
+  let files: string[];
+  try {
+    files = await readdir(absDir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return [];
+    }
+    throw error;
+  }
+
+  const entries: ContentEntry[] = [];
+  for (const file of files) {
+    if (!file.endsWith(".md")) continue;
+    const fileSlug = file.slice(0, -3);
+    const absFile = path.join(absDir, file);
+    const raw = await readFile(absFile, "utf-8");
+    const { frontmatter, body } = parseMarkdownDocument(raw);
+    const normalized = normalizeFrontmatter(contentType, frontmatter, fileSlug);
+
+    entries.push({
+      type: contentType.id,
+      slug: fileSlug,
+      filePath: path.posix.join(contentType.directory, file),
+      frontmatter: normalized,
+      body,
+    });
+  }
+
+  return entries.sort((a, b) => {
+    const dateA = typeof a.frontmatter.date === "string" ? a.frontmatter.date : "";
+    const dateB = typeof b.frontmatter.date === "string" ? b.frontmatter.date : "";
+    const cmp = dateB.localeCompare(dateA);
+    return cmp !== 0 ? cmp : a.slug.localeCompare(b.slug);
+  });
+}
+
+async function readEntry(
+  rootDir: string,
+  contentType: ContentTypeDefinition,
+  slug: string,
+): Promise<ContentEntry | null> {
+  const resolved = resolveSafeFilePath(rootDir, contentType, slug);
+  if (!resolved) return null;
+
+  try {
+    const raw = await readFile(resolved.absFile, "utf-8");
+    const { frontmatter, body } = parseMarkdownDocument(raw);
+    return {
+      type: contentType.id,
+      slug,
+      filePath: resolved.relFile,
+      frontmatter: normalizeFrontmatter(contentType, frontmatter, slug),
+      body,
+    };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export function localCmsPlugin(): Plugin {
+  let rootDir = process.cwd();
+
+  return {
+    name: "local-markdown-cms",
+    apply: "serve",
+    configResolved(config) {
+      rootDir = config.root;
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const rawUrl = req.url ?? "";
+        if (!rawUrl.startsWith(API_PREFIX)) {
+          next();
+          return;
+        }
+
+        void (async () => {
+          const url = new URL(rawUrl, "http://localhost");
+          const subPath = url.pathname.slice(API_PREFIX.length);
+          const segments = subPath.split("/").filter(Boolean).map(decodeURIComponent);
+          const method = req.method ?? "GET";
+
+          // GET /__cms/api/types
+          if (method === "GET" && segments.length === 1 && segments[0] === "types") {
+            sendJson(res, 200, { types: CONTENT_TYPES });
+            return;
+          }
+
+          // /__cms/api/entries/:type[/:slug]
+          if (segments[0] !== "entries" || segments.length < 2 || segments.length > 3) {
+            sendJson(res, 404, { error: "Not found" });
+            return;
+          }
+
+          const contentType = getContentType(segments[1]);
+          if (!contentType) {
+            sendJson(res, 404, { error: `Unknown content type "${segments[1]}"` });
+            return;
+          }
+
+          const fieldOrder = contentType.fields.map((field) => field.name);
+
+          // GET /__cms/api/entries/:type
+          if (method === "GET" && segments.length === 2) {
+            const entries = await listEntries(rootDir, contentType);
+            sendJson(res, 200, { type: contentType, entries });
+            return;
+          }
+
+          // GET /__cms/api/entries/:type/:slug
+          if (method === "GET" && segments.length === 3) {
+            const entry = await readEntry(rootDir, contentType, segments[2]);
+            if (!entry) {
+              sendJson(res, 404, { error: "Entry not found" });
+              return;
+            }
+            sendJson(res, 200, { entry });
+            return;
+          }
+
+          // POST /__cms/api/entries/:type
+          if (method === "POST" && segments.length === 2) {
+            const payload = await readJsonBody(req);
+            const rawTitle =
+              typeof payload.frontmatter?.title === "string" ? payload.frontmatter.title : "";
+            const rawSlug =
+              typeof payload.frontmatter?.slug === "string" ? payload.frontmatter.slug : "";
+            const slug = slugify(rawSlug || rawTitle);
+
+            const resolved = resolveSafeFilePath(rootDir, contentType, slug);
+            if (!resolved) {
+              sendJson(res, 400, {
+                error: "A valid slug (lowercase letters, numbers, hyphens) is required.",
+              });
+              return;
+            }
+
+            const existing = await readEntry(rootDir, contentType, slug);
+            if (existing) {
+              sendJson(res, 409, {
+                error: `An entry with slug "${slug}" already exists.`,
+              });
+              return;
+            }
+
+            const frontmatter = normalizeFrontmatter(
+              contentType,
+              { ...payload.frontmatter, slug },
+              slug,
+            );
+            const body = typeof payload.body === "string" ? payload.body : "";
+            const markdown = serializeMarkdownDocument(frontmatter, body, fieldOrder);
+
+            await mkdir(resolved.absDir, { recursive: true });
+            await writeFile(resolved.absFile, markdown, "utf-8");
+
+            sendJson(res, 201, {
+              entry: {
+                type: contentType.id,
+                slug,
+                filePath: resolved.relFile,
+                frontmatter,
+                body: body.trimEnd(),
+              } satisfies ContentEntry,
+            });
+            return;
+          }
+
+          // PUT /__cms/api/entries/:type/:slug
+          if (method === "PUT" && segments.length === 3) {
+            const currentSlug = segments[2];
+            const currentResolved = resolveSafeFilePath(rootDir, contentType, currentSlug);
+            if (!currentResolved) {
+              sendJson(res, 400, { error: "Invalid slug." });
+              return;
+            }
+
+            const existing = await readEntry(rootDir, contentType, currentSlug);
+            if (!existing) {
+              sendJson(res, 404, { error: "Entry not found." });
+              return;
+            }
+
+            const payload = await readJsonBody(req);
+            const nextSlugRaw =
+              typeof payload.frontmatter?.slug === "string"
+                ? payload.frontmatter.slug
+                : currentSlug;
+            const nextSlug = slugify(nextSlugRaw);
+            const nextResolved = resolveSafeFilePath(rootDir, contentType, nextSlug);
+            if (!nextResolved) {
+              sendJson(res, 400, {
+                error: "A valid slug (lowercase letters, numbers, hyphens) is required.",
+              });
+              return;
+            }
+
+            if (nextSlug !== currentSlug) {
+              const targetExists = await readEntry(rootDir, contentType, nextSlug);
+              if (targetExists) {
+                sendJson(res, 409, {
+                  error: `An entry with slug "${nextSlug}" already exists.`,
+                });
+                return;
+              }
+            }
+
+            const frontmatter = normalizeFrontmatter(
+              contentType,
+              { ...payload.frontmatter, slug: nextSlug },
+              nextSlug,
+            );
+            const body = typeof payload.body === "string" ? payload.body : "";
+            const markdown = serializeMarkdownDocument(frontmatter, body, fieldOrder);
+
+            await mkdir(nextResolved.absDir, { recursive: true });
+            await writeFile(nextResolved.absFile, markdown, "utf-8");
+
+            if (nextSlug !== currentSlug) {
+              await unlink(currentResolved.absFile);
+            }
+
+            sendJson(res, 200, {
+              entry: {
+                type: contentType.id,
+                slug: nextSlug,
+                filePath: nextResolved.relFile,
+                frontmatter,
+                body: body.trimEnd(),
+              } satisfies ContentEntry,
+            });
+            return;
+          }
+
+          // DELETE /__cms/api/entries/:type/:slug
+          if (method === "DELETE" && segments.length === 3) {
+            const resolved = resolveSafeFilePath(rootDir, contentType, segments[2]);
+            if (!resolved) {
+              sendJson(res, 400, { error: "Invalid slug." });
+              return;
+            }
+
+            try {
+              await unlink(resolved.absFile);
+            } catch (error) {
+              if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+                sendJson(res, 404, { error: "Entry not found." });
+                return;
+              }
+              throw error;
+            }
+
+            sendJson(res, 200, { deleted: true, slug: segments[2] });
+            return;
+          }
+
+          sendJson(res, 405, { error: "Method not allowed" });
+        })().catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : "Internal server error";
+          sendJson(res, 500, { error: message });
+        });
+      });
+    },
+  };
+}

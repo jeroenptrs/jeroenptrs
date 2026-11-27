@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "projectId": "proj_3d5857ba-e5dd-4771-b7b3-dd22f62d27e2",
+  "name": "jeroenpeeters.be",
+  "defaultSystemId": "sys_ddac11b1-2450-472c-86c1-f454ce5fd285",
+  "mcp": { "enabled": true, "mode": "read-write" }
+}

@@ -1,0 +1,360 @@
+{
+	"version": 2,
+	"order": "l",
+	"board": {
+		"id": "b0d09d7d-d866-48f9-a3f0-65037683c224",
+		"props": {
+			"data-trickroom-name": "Home · Article title hover",
+			"data-trickroom-library": "trickroom",
+			"data-trickroom-component": "container",
+			"data-trickroom-role": "branch",
+			"className": "flex min-h-screen w-full flex-col bg-page font-sans text-body text-ink antialiased"
+		},
+		"children": [
+			{
+				"id": "3bc8cbb3-bb07-4435-8d60-dfdf408f84d7",
+				"props": {
+					"data-trickroom-name": "Content column",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "mx-gutter flex max-w-content flex-1 flex-col md:mx-auto md:w-full"
+				},
+				"children": [
+					{
+						"id": "a67d7de1-35f5-405d-8133-60737bb1e46e",
+						"props": {
+							"data-trickroom-name": "Header",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex justify-end pt-8"
+						},
+						"children": [
+							{
+								"id": "d097577e-7be7-4359-9b75-ea86feb12367",
+								"props": {
+									"data-trickroom-name": "Nav link · Blog",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "link text-small"
+								},
+								"children": "Blog"
+							}
+						]
+					},
+					{
+						"id": "14f8ddd0-e7e6-4396-8207-0a50ac2dc345",
+						"props": {
+							"data-trickroom-name": "Intro",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "mt-section flex flex-col gap-1"
+						},
+						"children": [
+							{
+								"id": "2bacef39-45e4-4803-b635-accde7a81e38",
+								"props": {
+									"data-trickroom-name": "Page title",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "font-serif text-title font-medium tracking-tight text-headline"
+								},
+								"children": "About Jeroen Peeters"
+							},
+							{
+								"id": "51227bdb-218d-473f-8d27-76a4da302ee7",
+								"props": {
+									"data-trickroom-name": "Page subtitle",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "text-body"
+								},
+								"children": "Product Development Lead at DeltaBlue"
+							}
+						]
+					},
+					{
+						"id": "fec3c78c-3a01-40e5-b958-6ba0f7125b84",
+						"props": {
+							"data-trickroom-name": "Articles list",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "mt-section mb-section flex flex-col gap-item"
+						},
+						"children": [
+							{
+								"id": "a1630dc1-a1b8-41be-bfa6-53c02275fc00",
+								"props": {
+									"data-trickroom-name": "Article item",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
+								},
+								"children": [
+									{
+										"id": "ec951e7c-b671-43c4-90d3-652eb7a3da35",
+										"props": {
+											"data-trickroom-name": "Article text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "flex min-w-0 flex-col gap-0.5"
+										},
+										"children": [
+											{
+												"id": "f007457b-fc92-4146-b410-4b5724f137bd",
+												"props": {
+													"data-trickroom-name": "Article title",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "link link-headline link-hovered self-start font-serif text-heading font-medium"
+												},
+												"children": "Shipping a design system with agents"
+											},
+											{
+												"id": "cd23b206-a4f1-4e3a-8ef6-8d0d5849853f",
+												"props": {
+													"data-trickroom-name": "Article subtitle",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "text-small"
+												},
+												"children": "What changed once our designs lived next to the code."
+											}
+										]
+									},
+									{
+										"id": "a75394b7-30a6-47f2-b467-b79e4d3c2977",
+										"props": {
+											"data-trickroom-name": "Article date",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "shrink-0 text-small tabular-nums"
+										},
+										"children": "12 Nov 2026"
+									}
+								]
+							},
+							{
+								"id": "f605c157-6853-4afa-8593-c1d085de0d66",
+								"props": {
+									"data-trickroom-name": "Article item",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
+								},
+								"children": [
+									{
+										"id": "70bb8110-4e61-4b7b-af7c-5d556a7c634e",
+										"props": {
+											"data-trickroom-name": "Article text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "flex min-w-0 flex-col gap-0.5"
+										},
+										"children": [
+											{
+												"id": "5679660e-b8b3-464c-9591-bf77269ecfa1",
+												"props": {
+													"data-trickroom-name": "Article title",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "link link-headline self-start font-serif text-heading font-medium"
+												},
+												"children": "Running product at a hosting company"
+											},
+											{
+												"id": "518aa10a-0548-4d91-9a58-bc6c4231558c",
+												"props": {
+													"data-trickroom-name": "Article subtitle",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "text-small"
+												},
+												"children": "Notes on roadmaps when your users are developers."
+											}
+										]
+									},
+									{
+										"id": "212973c1-049f-45cf-b59b-c506c88eb55a",
+										"props": {
+											"data-trickroom-name": "Article date",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "shrink-0 text-small tabular-nums"
+										},
+										"children": "30 Sep 2026"
+									}
+								]
+							},
+							{
+								"id": "18147df5-5dad-4035-87b9-446d9281e765",
+								"props": {
+									"data-trickroom-name": "Article item",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
+								},
+								"children": [
+									{
+										"id": "ffe0bd51-442a-480e-a6b7-faace0bee722",
+										"props": {
+											"data-trickroom-name": "Article text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "flex min-w-0 flex-col gap-0.5"
+										},
+										"children": [
+											{
+												"id": "8bac6cc3-29d9-4c80-a2f2-967fd36b78a6",
+												"props": {
+													"data-trickroom-name": "Article title",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "link link-headline self-start font-serif text-heading font-medium"
+												},
+												"children": "Moving this site to Cloudflare Workers"
+											},
+											{
+												"id": "6286a1b8-564e-4978-b95a-b0abe0580d64",
+												"props": {
+													"data-trickroom-name": "Article subtitle",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "text-small"
+												},
+												"children": "TanStack Start, Vite+ and one weekend."
+											}
+										]
+									},
+									{
+										"id": "88da0c26-a542-436a-b6cb-cc7a6459853b",
+										"props": {
+											"data-trickroom-name": "Article date",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "shrink-0 text-small tabular-nums"
+										},
+										"children": "8 Jul 2026"
+									}
+								]
+							},
+							{
+								"id": "23f74ce8-e417-4723-8969-75d5176f8c30",
+								"props": {
+									"data-trickroom-name": "Article item",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
+								},
+								"children": [
+									{
+										"id": "1e9d35f0-1b3b-45f0-b70c-91f8d8e65fed",
+										"props": {
+											"data-trickroom-name": "Article text",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "container",
+											"data-trickroom-role": "branch",
+											"className": "flex min-w-0 flex-col gap-0.5"
+										},
+										"children": [
+											{
+												"id": "4dc22c8b-7053-470f-bb76-d4f3b2122904",
+												"props": {
+													"data-trickroom-name": "Article title",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "link link-headline self-start font-serif text-heading font-medium"
+												},
+												"children": "Why I stopped writing long specs"
+											},
+											{
+												"id": "c66a5349-185a-4d22-ba60-91940148c533",
+												"props": {
+													"data-trickroom-name": "Article subtitle",
+													"data-trickroom-library": "trickroom",
+													"data-trickroom-component": "text",
+													"data-trickroom-role": "text",
+													"className": "text-small"
+												},
+												"children": "Shorter documents, more prototypes."
+											}
+										]
+									},
+									{
+										"id": "5d762280-be63-4904-beaf-b661e1d4c24a",
+										"props": {
+											"data-trickroom-name": "Article date",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "shrink-0 text-small tabular-nums"
+										},
+										"children": "21 Apr 2026"
+									}
+								]
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "bff3b329-1cfc-4907-9dd8-717512667276",
+				"props": {
+					"data-trickroom-name": "Footer",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "w-full border-t border-rule"
+				},
+				"children": [
+					{
+						"id": "35cdaf13-58b8-47ce-a82e-a901eb835808",
+						"props": {
+							"data-trickroom-name": "Footer column",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "mx-gutter max-w-content py-8 md:mx-auto md:w-full"
+						},
+						"children": [
+							{
+								"id": "9f76d8be-1119-4189-bc9a-240fa44421b6",
+								"props": {
+									"data-trickroom-name": "Footer link · Email",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "link text-small"
+								},
+								"children": "contact@jeroenpeeters.be"
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

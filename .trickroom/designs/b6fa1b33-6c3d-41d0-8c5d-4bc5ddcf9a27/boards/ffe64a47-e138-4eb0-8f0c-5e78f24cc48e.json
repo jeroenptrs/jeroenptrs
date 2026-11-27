@@ -1,0 +1,289 @@
+{
+	"version": 2,
+	"order": "t",
+	"board": {
+		"id": "ffe64a47-e138-4eb0-8f0c-5e78f24cc48e",
+		"props": {
+			"data-trickroom-name": "Specimen · Link and article item states",
+			"data-trickroom-library": "trickroom",
+			"data-trickroom-component": "container",
+			"data-trickroom-role": "branch",
+			"className": "flex w-[760px] flex-col gap-10 bg-page p-10 font-sans text-body text-ink antialiased"
+		},
+		"children": [
+			{
+				"id": "c82b6723-7bbc-42b8-a429-653c349b2e57",
+				"props": {
+					"data-trickroom-name": "Specimen heading",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "text",
+					"data-trickroom-role": "text",
+					"className": "text-small"
+				},
+				"children": "Link states. Text links are ink at rest, article titles use the headline teal. On hover and keyboard focus both turn teal and the underline grows in over 300ms."
+			},
+			{
+				"id": "f6fb3a46-82aa-402d-9d7e-780d2739601a",
+				"props": {
+					"data-trickroom-name": "Text link states",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "grid grid-cols-[8rem_1fr_1fr] items-baseline gap-6"
+				},
+				"children": [
+					{
+						"id": "2876e8d7-9a37-45da-9f0d-0f5c6bc535f9",
+						"props": {
+							"data-trickroom-name": "Label",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "text",
+							"data-trickroom-role": "text",
+							"className": "text-small"
+						},
+						"children": "Text link"
+					},
+					{
+						"id": "492097a2-15c5-4c04-ba77-6f8738fed0ee",
+						"props": {
+							"data-trickroom-name": "Default",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex flex-col gap-1"
+						},
+						"children": [
+							{
+								"id": "bfcf56a9-21f8-4986-9533-dd1b3fea6dff",
+								"props": {
+									"data-trickroom-name": "Link default",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "link self-start"
+								},
+								"children": "Blog"
+							},
+							{
+								"id": "d2d49cd0-5cfc-4a55-b2cf-f35e2a6f6443",
+								"props": {
+									"data-trickroom-name": "Caption",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "text-small"
+								},
+								"children": "Default"
+							}
+						]
+					},
+					{
+						"id": "749f198d-785a-4f98-a1c6-4e5ab3d76d41",
+						"props": {
+							"data-trickroom-name": "Hover",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex flex-col gap-1"
+						},
+						"children": [
+							{
+								"id": "0f744973-6731-494d-b77d-ca5b5524d811",
+								"props": {
+									"data-trickroom-name": "Link hover",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "link link-hovered self-start"
+								},
+								"children": "Blog"
+							},
+							{
+								"id": "0525a86d-3133-4fe0-b1b1-3a0c5257f419",
+								"props": {
+									"data-trickroom-name": "Caption",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "text-small"
+								},
+								"children": "Hover and focus"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "11678cf5-ce58-4680-ada6-3231392ce5e5",
+				"props": {
+					"data-trickroom-name": "Separator",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "h-px w-full bg-rule"
+				},
+				"children": []
+			},
+			{
+				"id": "5f13af82-20b4-45cf-9f35-ec2f320b9786",
+				"props": {
+					"data-trickroom-name": "Article item · Default",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "flex flex-col gap-2"
+				},
+				"children": [
+					{
+						"id": "0b2ae728-e7c6-4fb0-becc-7424b3a7789c",
+						"props": {
+							"data-trickroom-name": "Caption",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "text",
+							"data-trickroom-role": "text",
+							"className": "text-small"
+						},
+						"children": "Article item, default"
+					},
+					{
+						"id": "640331e2-fe21-4b97-9e66-7dfc5f7fecdc",
+						"props": {
+							"data-trickroom-name": "Article item",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex items-baseline justify-between gap-8"
+						},
+						"children": [
+							{
+								"id": "7fa5d504-333d-45f7-b051-72f862230797",
+								"props": {
+									"data-trickroom-name": "Article text",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "flex min-w-0 flex-col gap-0.5"
+								},
+								"children": [
+									{
+										"id": "200e5c1c-7c94-4140-9556-99a6c3c65372",
+										"props": {
+											"data-trickroom-name": "Article title",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "link link-headline self-start font-serif text-heading font-medium"
+										},
+										"children": "Shipping a design system with agents"
+									},
+									{
+										"id": "08e058cb-1bbf-445c-9ef6-5b7d8b5bf378",
+										"props": {
+											"data-trickroom-name": "Article subtitle",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "text-small"
+										},
+										"children": "What changed once our designs lived next to the code."
+									}
+								]
+							},
+							{
+								"id": "c26531ee-7586-4425-b1e9-136a77e64648",
+								"props": {
+									"data-trickroom-name": "Article date",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "shrink-0 text-small tabular-nums"
+								},
+								"children": "12 Nov 2026"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "bb8ffb39-a049-492e-9019-25e5c5afe836",
+				"props": {
+					"data-trickroom-name": "Article item · Hover",
+					"data-trickroom-library": "trickroom",
+					"data-trickroom-component": "container",
+					"data-trickroom-role": "branch",
+					"className": "flex flex-col gap-2"
+				},
+				"children": [
+					{
+						"id": "4919d053-2ff2-4d02-a2f0-1b549524cfae",
+						"props": {
+							"data-trickroom-name": "Caption",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "text",
+							"data-trickroom-role": "text",
+							"className": "text-small"
+						},
+						"children": "Article item, title hovered"
+					},
+					{
+						"id": "934597c6-c353-490f-9ca2-0830f4a3699d",
+						"props": {
+							"data-trickroom-name": "Article item",
+							"data-trickroom-library": "trickroom",
+							"data-trickroom-component": "container",
+							"data-trickroom-role": "branch",
+							"className": "flex items-baseline justify-between gap-8"
+						},
+						"children": [
+							{
+								"id": "1db36d93-5c18-455e-80ca-445e97302de9",
+								"props": {
+									"data-trickroom-name": "Article text",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "container",
+									"data-trickroom-role": "branch",
+									"className": "flex min-w-0 flex-col gap-0.5"
+								},
+								"children": [
+									{
+										"id": "526ec7a5-8ea8-4242-959c-d3a26458fb8e",
+										"props": {
+											"data-trickroom-name": "Article title",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "link link-headline link-hovered self-start font-serif text-heading font-medium"
+										},
+										"children": "Shipping a design system with agents"
+									},
+									{
+										"id": "d04d7885-2b1e-4df1-ab3e-9ab5de893bc7",
+										"props": {
+											"data-trickroom-name": "Article subtitle",
+											"data-trickroom-library": "trickroom",
+											"data-trickroom-component": "text",
+											"data-trickroom-role": "text",
+											"className": "text-small"
+										},
+										"children": "What changed once our designs lived next to the code."
+									}
+								]
+							},
+							{
+								"id": "eb5a089e-a641-45f8-8ae9-6060f656b9ef",
+								"props": {
+									"data-trickroom-name": "Article date",
+									"data-trickroom-library": "trickroom",
+									"data-trickroom-component": "text",
+									"data-trickroom-role": "text",
+									"className": "shrink-0 text-small tabular-nums"
+								},
+								"children": "12 Nov 2026"
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

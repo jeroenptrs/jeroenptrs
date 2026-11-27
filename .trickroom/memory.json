@@ -1,0 +1,67 @@
+{
+	"version": 1,
+	"scope": {
+		"kind": "project"
+	},
+	"metadata": {
+		"createdAt": "2026-11-27T15:01:41.368Z",
+		"updatedAt": "2026-11-27T18:05:32.178Z"
+	},
+	"notes": {
+		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
+			"noteId": "note_91925bde-e0cf-4d35-9cdd-55a12db246a9",
+			"body": "Brief from Jeroen: extremely minimal, neutral colours, no fluff. Soft teal text links that underline on hover with a 300ms animation. Reading column of about 65 to 70ch. Header right-aligned to that column with a single Blog link. Intro: \"About Jeroen Peeters\" / \"Product Development Lead at DeltaBlue\". Articles list: title (link style) and subtitle on the left, date on the right. Footer: full-width rule plus a mailto link to contact@jeroenpeeters.be.\n\nDecisions:\n- Every colour, font, type size, spacing, width and motion value lives in `design/tokens.css` (system \"Site\"). Colours and fonts are a baseline and will be refined in later rounds, so change them there and nowhere else.\n- Links use the custom `link` utility (teal, background-gradient underline that grows from 0 to 100% width over --duration-link). `link-hovered` is a static hover state used only on design boards.\n- Column: `max-w-content` (68ch) with the gutter as margin below md, so the text measure is the full 68ch.\n- Below `sm`, article rows stack: title, subtitle, then the date.\n- Article content on the boards is placeholder.",
+			"category": "decision",
+			"createdAt": "2026-11-27T15:01:41.368Z",
+			"updatedAt": "2026-11-27T15:01:41.368Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage baseline, round 0 drawn"
+		},
+		"note_787fc238-4185-4040-abb8-57120ad5e354": {
+			"noteId": "note_787fc238-4185-4040-abb8-57120ad5e354",
+			"body": "Round 1 feedback from Jeroen. This note replaces the colour and font parts of the round 0 note.\n- Links (article titles, Blog, mailto) are ink at rest. On hover and keyboard focus they turn teal (`link-hover`, #2d7d76) and the underline grows in over 300ms.\n- No colour dimming anywhere. The `muted` and `link` colour tokens were removed. Hierarchy comes from font family, size and weight only.\n- Fonts: Newsreader (serif, for the page h1 and article titles) and Source Sans 3 (sans, for everything else). Both are SIL OFL 1.1, self-hosted from `design/fonts`, sourced from the Fontsource variable packages (latin subset).\n- Alternatives considered: Source Serif 4 with Source Sans 3, and IBM Plex Serif with IBM Plex Sans.",
+			"category": "decision",
+			"createdAt": "2026-11-27T17:43:43.792Z",
+			"updatedAt": "2026-11-27T17:43:43.792Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage round 1 applied"
+		},
+		"note_eafcdb5c-eb8c-47b2-b27d-3133e1c9af26": {
+			"noteId": "note_eafcdb5c-eb8c-47b2-b27d-3133e1c9af26",
+			"body": "Requested by Jeroen. This note replaces the colour values in the earlier notes.\n- The hover and focus teal is exactly #12A594 (`--color-link-hover`) in both modes.\n- Every other colour comes from the Radix Colors olive scale (@radix-ui/colors 3.0.0), stored as `--olive-1` to `--olive-12` for light and for dark. Mapping: page background is olive-1, all text is olive-12, rules are olive-6.\n- olive-1 was chosen over olive-2 for the background because #12A594 reaches 3.01:1 contrast on light olive-1 and only 2.93:1 on light olive-2.\n- Never use olive-11 or other mid-scale steps to dim text.\n- Dark mode follows `prefers-color-scheme: dark`, and also applies when `.dark` is set on `<html>`, which is what Trickroom's dark preview uses. Boards are not duplicated per theme: review them with theme light and dark.",
+			"category": "decision",
+			"createdAt": "2026-11-27T17:45:53.400Z",
+			"updatedAt": "2026-11-27T17:45:53.400Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage round 1 colours: Radix olive + #12A594, dark mode"
+		},
+		"note_f41eb371-ac48-4773-a33c-de5e350ab569": {
+			"noteId": "note_f41eb371-ac48-4773-a33c-de5e350ab569",
+			"body": "Requested by Jeroen. This note replaces the colour mapping in the earlier notes.\n- The full Radix teal scale (@radix-ui/colors 3.0.0) sits next to olive, as `--teal-1` to `--teal-12`, for light and dark.\n- `headline`: teal-12 in both modes. Used for the page h1 and for article titles at rest, through the `link-headline` utility.\n- `link-hover`: teal-10 in light, teal-9 in dark, set through `--step-link-hover` in the mode blocks.\n- `ink`: olive-12. Used for body and UI text and for non-title links at rest. `page` is olive-1 and `rule` is olive-6.\n- Decision: article titles at rest use teal-12, not olive-12. They are titles first, and the serif plus teal-12 marks them as the list's clickable heads without dimming anything.\n- Column width stays 68ch unless Jeroen asks.",
+			"category": "decision",
+			"createdAt": "2026-11-27T17:56:24.029Z",
+			"updatedAt": "2026-11-27T17:56:24.029Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage round 2: teal scale, headline colour"
+		},
+		"note_75ae49ef-2454-47c9-b4a7-c435f3a9355c": {
+			"noteId": "note_75ae49ef-2454-47c9-b4a7-c435f3a9355c",
+			"body": "Requested by Jeroen: `--step-link-hover` is teal-11 in both modes, light #008573 and dark #0bd8b6. Everything else is as in round 2.",
+			"category": "decision",
+			"createdAt": "2026-11-27T18:05:32.178Z",
+			"updatedAt": "2026-11-27T18:05:32.178Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage round 3: link-hover is teal-11 in both modes"
+		}
+	}
+}
