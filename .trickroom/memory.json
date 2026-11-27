@@ -5,7 +5,7 @@
 	},
 	"metadata": {
 		"createdAt": "2026-11-27T15:01:41.368Z",
-		"updatedAt": "2026-11-27T20:26:23.471Z"
+		"updatedAt": "2026-11-27T20:50:16.749Z"
 	},
 	"notes": {
 		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
@@ -84,6 +84,17 @@
 				"kind": "agent"
 			},
 			"title": "2026-11-27 homepage round 5: slower, quieter header grid"
+		},
+		"note_9f736821-1b20-4e48-8752-aac1e2c9a62f": {
+			"noteId": "note_9f736821-1b20-4e48-8752-aac1e2c9a62f",
+			"body": "Requested by Jeroen. New boards: \"Home · Game of Life running (generation 10)\" and \"Home · Grid keyboard focus\". The grid uses the `life-grid` utility on every Home board.\n- The grid is one control: role=\"button\", aria-label \"Activity pattern\", aria-pressed while running, and the cells are aria-hidden. Click, tap, Enter or Space toggles it; Escape stops it. The focus ring is a 1px outline in `link-hover` teal, 4px outside the grid, shown on :focus-visible only.\n- Seed: a cell is alive when its fmix32 level is 4 or more. Rules are B3/S23 on a torus over the visible grid only: 4x12 below `sm`, 4x20 from `sm`. If the breakpoint changes mid-run, stop.\n- Rendering while running: `life-live` uses `--color-life-live` (step-cell-5), `life-dead` uses `--color-life-dead` (step-cell-1). Both are at opacity 1 with no pulse and a `--life-fade` 240ms colour crossfade.\n- Timing: `--life-tick` is 500ms. Keep every state seen since the start. When the board dies, or a state repeats (a still life or any cycle), hold it for `--life-hold` 2.5s and then return to the idle pulse. Cap the run at 240 generations. The seed runs about 25 generations before cycling: period 4 on phones, period 12 on desktop.\n- Reduced motion: no ticking. The first activation shows generation 0, and each further activation steps one generation. The same end detection applies, and there is no crossfade.",
+			"category": "decision",
+			"createdAt": "2026-11-27T20:50:16.749Z",
+			"updatedAt": "2026-11-27T20:50:16.749Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage round 6: Game of Life easter egg on the header grid"
 		}
 	}
 }

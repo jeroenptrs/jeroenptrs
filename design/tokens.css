@@ -221,6 +221,10 @@
   --color-cell-4: var(--step-cell-4);
   --color-cell-5: var(--step-cell-5);
 
+  /* Game of Life easter egg on the header grid: same teal steps as the cells */
+  --color-life-live: var(--step-cell-5);   /* light teal-5, dark teal-6 */
+  --color-life-dead: var(--step-cell-1);   /* light teal-2, dark teal-2 */
+
   /* Fonts */
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-serif: "Newsreader", ui-serif, Georgia, Cambria, "Times New Roman", serif;
@@ -319,3 +323,57 @@
 @utility cell-tempo-6 { --cell-duration: 13s;   --cell-delay: -2.6s; }
 @utility cell-tempo-7 { --cell-duration: 18s;   --cell-delay: -9s; }
 @utility cell-tempo-8 { --cell-duration: 12s;   --cell-delay: -9.9s; }
+
+/*
+ * Game of Life easter egg on the header grid.
+ * Click, tap, Enter or Space on the grid starts it; it ticks every --life-tick.
+ * While running, each cell renders as life-live or life-dead instead of the
+ * pulsing cell classes, so the idle pulse is paused. Colour only, no layout shift.
+ */
+:root {
+  --life-tick: 500ms;   /* one generation */
+  --life-fade: 240ms;   /* colour crossfade between generations */
+  --life-hold: 2.5s;    /* pause on a dead or settled board before the pulse returns */
+}
+
+@utility life-live {
+  width: var(--spacing-cell);
+  height: var(--spacing-cell);
+  border-radius: var(--radius-cell);
+  animation: none;
+  opacity: 1;
+  background-color: var(--color-life-live);
+  transition: background-color var(--life-fade) ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility life-dead {
+  width: var(--spacing-cell);
+  height: var(--spacing-cell);
+  border-radius: var(--radius-cell);
+  animation: none;
+  opacity: 1;
+  background-color: var(--color-life-dead);
+  transition: background-color var(--life-fade) ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The grid as one quiet control: pointer on hover, thin teal ring on keyboard focus only. */
+@utility life-grid {
+  cursor: pointer;
+  border-radius: calc(var(--radius-cell) + 0.125rem);
+  outline: 1px solid transparent;
+  outline-offset: 0.25rem;
+  &:focus-visible {
+    outline-color: var(--color-link-hover);
+  }
+}
+
+/* Static focus ring, for design boards only. */
+@utility life-grid-focused {
+  outline-color: var(--color-link-hover);
+}

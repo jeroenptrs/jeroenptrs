@@ -34,11 +34,11 @@
 							{
 								"id": "fbccaccd-fb59-4251-b93c-7637f29ec9fe",
 								"props": {
-									"data-trickroom-name": "Activity grid (decorative, aria-hidden)",
+									"data-trickroom-name": "Activity grid (one button, Game of Life easter egg)",
 									"data-trickroom-library": "trickroom",
 									"data-trickroom-component": "container",
 									"data-trickroom-role": "branch",
-									"className": "grid grid-flow-col grid-rows-4 gap-cell-gap"
+									"className": "life-grid grid grid-flow-col grid-rows-4 gap-cell-gap"
 								},
 								"children": [
 									{
