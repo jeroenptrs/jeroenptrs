@@ -5,7 +5,7 @@
 	},
 	"metadata": {
 		"createdAt": "2026-11-27T15:01:41.368Z",
-		"updatedAt": "2026-11-27T20:17:03.375Z"
+		"updatedAt": "2026-11-27T20:26:23.471Z"
 	},
 	"notes": {
 		"note_91925bde-e0cf-4d35-9cdd-55a12db246a9": {
@@ -73,6 +73,17 @@
 				"kind": "agent"
 			},
 			"title": "2026-11-27 homepage round 4: header activity grid"
+		},
+		"note_4d8ccd5e-614b-47fe-a6c3-741445a1db91": {
+			"noteId": "note_4d8ccd5e-614b-47fe-a6c3-741445a1db91",
+			"body": "Jeroen's feedback: slower pulse, not as dark in light mode; the placement is perfect, so don't move the grid. This note replaces the round 4 tempo and colour values.\n- Tempos 1 to 8 now run 10s, 14s, 11.5s, 16s, 9s, 13s, 18s and 12s. Delays are scaled to keep each cell's phase from round 4: -1.2s, -6.7s, -4.3s, -11.7s, -6.4s, -2.6s, -9s and -9.9s.\n- The cell colours go through mode tokens `--step-cell-1` to `--step-cell-5`. Light mode is teal-2, teal-3, teal-4, teal-4, teal-5 with `--cell-dim` 0.25, so level 4 shares teal-4 and level 5 is capped at teal-5. Dark mode is unchanged: teal-2 to teal-6 with `--cell-dim` 0.3.",
+			"category": "decision",
+			"createdAt": "2026-11-27T20:26:23.471Z",
+			"updatedAt": "2026-11-27T20:26:23.471Z",
+			"author": {
+				"kind": "agent"
+			},
+			"title": "2026-11-27 homepage round 5: slower, quieter header grid"
 		}
 	}
 }
