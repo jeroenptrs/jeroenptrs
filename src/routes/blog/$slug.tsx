@@ -1,4 +1,5 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { MarkdownProse } from "../../components/MarkdownProse";
 import { SiteLayout } from "../../components/SiteLayout";
 import { getBlogPostBySlug } from "../../lib/content/blog";
 import { formatDate } from "../../lib/content/dates";
@@ -13,7 +14,13 @@ export const Route = createFileRoute("/blog/$slug")({
       throw notFound();
     }
     return {
-      post,
+      post: {
+        title: post.title,
+        subtitle: post.subtitle,
+        date: post.date,
+        slug: post.slug,
+        draft: post.draft,
+      },
       html: renderMarkdown(post.body),
     };
   },
@@ -46,11 +53,7 @@ function BlogPostPage() {
           </div>
         </header>
 
-        <div
-          className="article-prose mt-10"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted local markdown from repo
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <MarkdownProse html={html} className="mt-10" />
 
         <div className="mt-section">
           <Link to="/blog" className="link text-small">

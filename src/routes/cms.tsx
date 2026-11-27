@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { MarkdownProse } from "../components/MarkdownProse";
 import { SiteLayout } from "../components/SiteLayout";
 import { formatDate, todayIsoDate } from "../lib/content/dates";
 import { renderMarkdown } from "../lib/content/markdown";
@@ -524,11 +525,7 @@ function LocalCmsWorkspace() {
               ) : (
                 <div className="min-h-64 border border-rule p-6">
                   {draft.body.trim() ? (
-                    <div
-                      className="article-prose max-w-content"
-                      // biome-ignore lint/security/noDangerouslySetInnerHtml: Local developer preview
-                      dangerouslySetInnerHTML={{ __html: previewHtml }}
-                    />
+                    <MarkdownProse html={previewHtml} className="max-w-content" />
                   ) : (
                     <p className="text-small">Nothing to preview yet.</p>
                   )}
