@@ -32,7 +32,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   server: {
-    allowedHosts: [".deltablue.io"],
+    allowedHosts: [".deltablue.io", "preview.jeroenpeeters.be"],
   },
   plugins: lazyPlugins(() => [
     localCmsPlugin(),
