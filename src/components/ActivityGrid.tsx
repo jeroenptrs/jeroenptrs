@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
-  LIFE_MAX_GENERATIONS,
+  LIFE_DESKTOP_COLS,
+  LIFE_MOBILE_COLS,
+  isDullCyclePeriod,
   isLifeBoardDead,
   parseCssDurationMs,
-  seedLifeBoard,
+  seedLifeArrangement,
   serializeLifeBoard,
   stepLifeBoard,
 } from "../lib/life";
@@ -20,8 +22,6 @@ interface ActivityCell {
 
 const TOTAL_CELLS = 80;
 const MOBILE_CELLS = 48;
-const DESKTOP_COLS = 20;
-const MOBILE_COLS = 12;
 const DEFAULT_TICK_MS = 500;
 const DEFAULT_HOLD_MS = 2500;
 
@@ -86,14 +86,12 @@ export const ACTIVITY_CELLS: readonly ActivityCell[] = Array.from(
   },
 );
 
-const CELL_LEVELS: readonly number[] = ACTIVITY_CELLS.map((cell) => cell.level);
-
 interface LifeSession {
   board: Uint8Array;
   cols: number;
   generation: number;
-  seen: Set<string>;
-  holding: boolean;
+  seen: Map<string, number>;
+  stalled: boolean;
   reducedMotion: boolean;
 }
 
@@ -128,75 +126,105 @@ export function ActivityGrid() {
     setLifeBoard(null);
   }, [clearTimers]);
 
-  const scheduleHoldAndStop = useCallback(
-    (holdMs: number) => {
-      clearTimers();
-      if (sessionRef.current) {
-        sessionRef.current.holding = true;
-      }
-      holdTimeoutRef.current = window.setTimeout(() => {
-        stop();
-      }, holdMs);
-    },
-    [clearTimers, stop],
-  );
-
-  const advanceOneGeneration = useCallback(
-    (holdMs: number) => {
-      const session = sessionRef.current;
-      if (!session || session.holding) return;
-
-      const nextBoard = stepLifeBoard(session.board, session.cols);
-      const nextGeneration = session.generation + 1;
-      const key = serializeLifeBoard(nextBoard);
-      const ended =
-        isLifeBoardDead(nextBoard) ||
-        session.seen.has(key) ||
-        nextGeneration >= LIFE_MAX_GENERATIONS;
-
-      session.board = nextBoard;
-      session.generation = nextGeneration;
-      session.seen.add(key);
-      setLifeBoard(nextBoard);
-
-      if (ended) {
-        scheduleHoldAndStop(holdMs);
-      }
-    },
-    [scheduleHoldAndStop],
-  );
-
-  const start = useCallback(() => {
-    clearTimers();
-
-    const cols = window.matchMedia("(min-width: 640px)").matches ? DESKTOP_COLS : MOBILE_COLS;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const { tickMs, holdMs } = readLifeTimings();
-
-    const initialBoard = seedLifeBoard(CELL_LEVELS, cols);
+  const seedSession = useCallback((cols: number, reducedMotion: boolean): Uint8Array => {
+    const initialBoard = seedLifeArrangement(cols);
     const initialKey = serializeLifeBoard(initialBoard);
 
     sessionRef.current = {
       board: initialBoard,
       cols,
       generation: 0,
-      seen: new Set([initialKey]),
-      holding: false,
+      seen: new Map([[initialKey, 0]]),
+      stalled: false,
       reducedMotion,
     };
     setLifeBoard(initialBoard);
+    return initialBoard;
+  }, []);
 
-    if (isLifeBoardDead(initialBoard)) {
-      scheduleHoldAndStop(holdMs);
+  const startLoop = useCallback(
+    (tickMs: number, holdMs: number) => {
+      clearTimers();
+
+      const tick = () => {
+        const session = sessionRef.current;
+        if (!session || session.stalled) return;
+
+        const nextBoard = stepLifeBoard(session.board, session.cols);
+        const nextGeneration = session.generation + 1;
+        const key = serializeLifeBoard(nextBoard);
+        const prevGeneration = session.seen.get(key);
+        const dead = isLifeBoardDead(nextBoard);
+        const dullCycle =
+          prevGeneration !== undefined && isDullCyclePeriod(nextGeneration - prevGeneration);
+
+        session.board = nextBoard;
+        session.generation = nextGeneration;
+        if (prevGeneration === undefined) {
+          session.seen.set(key, nextGeneration);
+        }
+        setLifeBoard(nextBoard);
+
+        if (dead || dullCycle) {
+          clearTimers();
+          session.stalled = true;
+          holdTimeoutRef.current = window.setTimeout(() => {
+            const active = sessionRef.current;
+            if (!active) return;
+            seedSession(active.cols, active.reducedMotion);
+            if (!active.reducedMotion) {
+              startLoop(tickMs, holdMs);
+            }
+          }, holdMs);
+        }
+      };
+
+      intervalRef.current = window.setInterval(tick, tickMs);
+    },
+    [clearTimers, seedSession],
+  );
+
+  const stepReducedMotion = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) return;
+
+    if (session.stalled) {
+      seedSession(session.cols, true);
       return;
     }
 
-    if (!reducedMotion) {
-      intervalRef.current = window.setInterval(() => {
-        advanceOneGeneration(holdMs);
-      }, tickMs);
+    const nextBoard = stepLifeBoard(session.board, session.cols);
+    const nextGeneration = session.generation + 1;
+    const key = serializeLifeBoard(nextBoard);
+    const prevGeneration = session.seen.get(key);
+    const dead = isLifeBoardDead(nextBoard);
+    const dullCycle =
+      prevGeneration !== undefined && isDullCyclePeriod(nextGeneration - prevGeneration);
+
+    session.board = nextBoard;
+    session.generation = nextGeneration;
+    if (prevGeneration === undefined) {
+      session.seen.set(key, nextGeneration);
     }
-  }, [advanceOneGeneration, clearTimers, scheduleHoldAndStop]);
+    session.stalled = dead || dullCycle;
+    setLifeBoard(nextBoard);
+  }, [seedSession]);
+
+  const start = useCallback(() => {
+    clearTimers();
+
+    const cols = window.matchMedia("(min-width: 640px)").matches
+      ? LIFE_DESKTOP_COLS
+      : LIFE_MOBILE_COLS;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const { tickMs, holdMs } = readLifeTimings();
+
+    seedSession(cols, reducedMotion);
+
+    if (!reducedMotion) {
+      startLoop(tickMs, holdMs);
+    }
+  }, [clearTimers, seedSession, startLoop]);
 
   const handleActivate = useCallback(() => {
     const session = sessionRef.current;
@@ -205,14 +233,13 @@ export function ActivityGrid() {
       return;
     }
 
-    if (session.reducedMotion && !session.holding) {
-      const { holdMs } = readLifeTimings();
-      advanceOneGeneration(holdMs);
+    if (session.reducedMotion) {
+      stepReducedMotion();
       return;
     }
 
     stop();
-  }, [advanceOneGeneration, start, stop]);
+  }, [start, stepReducedMotion, stop]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
