@@ -29,9 +29,12 @@ export function SiteLayout({ children, showHomeLink = false }: SiteLayoutProps) 
       </div>
 
       <footer className="w-full border-t border-rule">
-        <div className="mx-gutter max-w-content py-8 md:mx-auto md:w-full">
+        <div className="mx-gutter flex max-w-content items-baseline justify-between gap-6 py-8 md:mx-auto md:w-full">
           <a href="mailto:contact@jeroenpeeters.be" className="link text-small">
             contact@jeroenpeeters.be
+          </a>
+          <a href="/rss.xml" className="link text-small">
+            RSS
           </a>
         </div>
       </footer>
