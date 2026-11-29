@@ -1,10 +1,17 @@
 import { Marked, type TokenizerAndRendererExtension, type Tokens } from "marked";
 import {
+  matchCheckpointDirectiveAtStart,
   matchDiagramDirectiveAtStart,
+  type ParsedCheckpointDirective,
   type ParsedDiagramDirective,
 } from "../../diagrams/directive";
 import { getDiagram } from "../../diagrams/registry";
-import { parseXStatusUrl, renderXEmbedHtml, type ParsedXStatus } from "./twitter";
+import {
+  escapeHtmlAttribute,
+  parseXStatusUrl,
+  renderXEmbedHtml,
+  type ParsedXStatus,
+} from "./twitter";
 
 interface XEmbedToken extends Tokens.Generic {
   type: "xEmbed";
@@ -16,6 +23,12 @@ interface DiagramToken extends Tokens.Generic {
   type: "diagram";
   raw: string;
   directive: ParsedDiagramDirective;
+}
+
+interface CheckpointToken extends Tokens.Generic {
+  type: "checkpoint";
+  raw: string;
+  directive: ParsedCheckpointDirective;
 }
 
 const BARE_X_STATUS_LINE_RE =
@@ -79,6 +92,28 @@ const diagramExtension: TokenizerAndRendererExtension = {
       caption: diagramToken.directive.caption,
       scroll: diagramToken.directive.scroll,
     });
+  },
+};
+
+const checkpointExtension: TokenizerAndRendererExtension = {
+  name: "checkpoint",
+  level: "inline",
+  start(src) {
+    return src.indexOf(":checkpoint{");
+  },
+  tokenizer(src): CheckpointToken | undefined {
+    const matched = matchCheckpointDirectiveAtStart(src);
+    if (!matched) return undefined;
+
+    return {
+      type: "checkpoint",
+      raw: matched.raw,
+      directive: matched.directive,
+    };
+  },
+  renderer(token) {
+    const checkpointToken = token as CheckpointToken;
+    return `<span class="diagram-checkpoint" data-checkpoint="${escapeHtmlAttribute(checkpointToken.directive.step)}" aria-hidden="true"></span>`;
   },
 };
 
@@ -192,7 +227,7 @@ const markdownParser = new Marked({
 });
 
 markdownParser.use({
-  extensions: [xEmbedExtension, diagramExtension],
+  extensions: [xEmbedExtension, diagramExtension, checkpointExtension],
 });
 
 export function renderMarkdown(source: string): string {

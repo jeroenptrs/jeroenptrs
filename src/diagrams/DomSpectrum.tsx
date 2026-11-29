@@ -1,18 +1,28 @@
+import type { CSSProperties } from "react";
 import { escapeHtmlAttribute, escapeHtmlText } from "../lib/content/twitter";
-import type { DiagramComponentProps, DiagramDefinition, DiagramRenderHtmlOptions } from "./types";
+import type {
+  DiagramCheckpointState,
+  DiagramComponentProps,
+  DiagramDefinition,
+  DiagramRenderHtmlOptions,
+} from "./types";
 
 const CELL_COUNT = 41;
 const CELL_INDICES = Array.from({ length: CELL_COUNT }, (_, index) => index);
 
 /**
- * Checkpoint marker cells at round(position * 40):
- * - Sketch (p 0): cell 0
- * - Figma (p 0.125): cell 5
- * - Paper (p 0.525): cell 21
- * - Trickroom (p 0.7): cell 28
- * - Auto-UI (p 1): cell 40
+ * Named slider states and their marker cell positions at round(p * 40).
+ * Single source of truth referenced by inline :checkpoint{step=...} markers.
  */
-const CHECKPOINT_CELLS = new Set([0, 5, 21, 28, 40]);
+export const DOM_SPECTRUM_STATES: readonly DiagramCheckpointState[] = [
+  { id: "sketch", label: "Sketch", cellIndex: 0, p: 0 },
+  { id: "figma", label: "Figma", cellIndex: 5, p: 0.125 },
+  { id: "paper", label: "Paper", cellIndex: 21, p: 0.525 },
+  { id: "trickroom", label: "Trickroom", cellIndex: 28, p: 0.7 },
+  { id: "auto-ui", label: "Auto-UI", cellIndex: 40, p: 1 },
+];
+
+const CHECKPOINT_CELLS = new Set(DOM_SPECTRUM_STATES.map((state) => state.cellIndex));
 
 interface ToolLabel {
   name: string;
@@ -67,17 +77,21 @@ export const DOM_SPECTRUM_RSS_SUMMARY =
 const UPPER_TOOLS = TOOL_LABELS.filter((tool) => tool.row === "upper");
 const LOWER_TOOLS = TOOL_LABELS.filter((tool) => tool.row === "lower");
 
-export function DomSpectrum({ caption, scrolly = false }: DiagramComponentProps) {
+export function DomSpectrum({ caption, scrolly = false, initialP }: DiagramComponentProps) {
   const resolvedCaption = caption ?? DOM_SPECTRUM_DEFAULT_CAPTION;
 
   const figureClassName = scrolly
     ? "diagram diagram-dom-spectrum diagram-scrolly-band sticky top-0 z-10 -mx-gutter border-b border-rule bg-page px-gutter pb-3 pt-4 md:mx-0 md:px-0"
     : "diagram diagram-dom-spectrum my-6 flex flex-col gap-4";
 
+  const figureStyle =
+    initialP !== undefined ? ({ "--p": String(initialP) } as CSSProperties) : undefined;
+
   return (
     <figure
       data-diagram="dom-spectrum"
       data-stages={DOM_SPECTRUM_STAGES}
+      style={figureStyle}
       className={figureClassName}
     >
       <div className="flex flex-col">
@@ -153,10 +167,14 @@ export function renderDomSpectrumHtml(options?: DiagramRenderHtmlOptions): strin
   const scrollAttr = options?.scroll
     ? ` data-diagram-scroll="${escapeHtmlAttribute(options.scroll)}"`
     : "";
+  const styleAttr =
+    options?.initialP !== undefined
+      ? ` style="--p:${escapeHtmlAttribute(String(options.initialP))}"`
+      : "";
 
   const renderTool = (tool: ToolLabel) => {
-    const styleAttr = tool.positionStyle ? ` style="left:${tool.positionStyle}"` : "";
-    return `<span${styleAttr} class="absolute top-0 whitespace-nowrap text-small font-medium ${tool.positionClass}">${escapeHtmlText(tool.name)}</span>`;
+    const toolStyle = tool.positionStyle ? ` style="left:${tool.positionStyle}"` : "";
+    return `<span${toolStyle} class="absolute top-0 whitespace-nowrap text-small font-medium ${tool.positionClass}">${escapeHtmlText(tool.name)}</span>`;
   };
 
   const upperHtml = UPPER_TOOLS.map(renderTool).join("");
@@ -168,7 +186,7 @@ export function renderDomSpectrumHtml(options?: DiagramRenderHtmlOptions): strin
   ).join("");
 
   return [
-    `<figure data-diagram="dom-spectrum" data-stages="${DOM_SPECTRUM_STAGES}" data-diagram-caption="${escapeHtmlAttribute(caption)}"${scrollAttr} class="diagram diagram-dom-spectrum my-6 flex flex-col gap-4">`,
+    `<figure data-diagram="dom-spectrum" data-stages="${DOM_SPECTRUM_STAGES}" data-diagram-caption="${escapeHtmlAttribute(caption)}"${scrollAttr}${styleAttr} class="diagram diagram-dom-spectrum my-6 flex flex-col gap-4">`,
     `<div class="flex flex-col">`,
     `<div class="relative h-6">${upperHtml}</div>`,
     `<div class="relative h-6">${lowerHtml}</div>`,
@@ -194,6 +212,7 @@ export const domSpectrumDiagram: DiagramDefinition = {
   stages: DOM_SPECTRUM_STAGES,
   defaultCaption: DOM_SPECTRUM_DEFAULT_CAPTION,
   rssSummary: DOM_SPECTRUM_RSS_SUMMARY,
+  checkpoints: DOM_SPECTRUM_STATES,
   Component: DomSpectrum,
   renderHtml: renderDomSpectrumHtml,
 };

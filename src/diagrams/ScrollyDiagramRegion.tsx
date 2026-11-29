@@ -1,26 +1,175 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { normalizeCheckpointId } from "./directive";
+import { DOM_SPECTRUM_STATES } from "./DomSpectrum";
 import { getDiagram } from "./registry";
+import type { DiagramCheckpointState } from "./types";
 
 const MIN_STICKY_VIEWPORT_HEIGHT = 560;
+export const CHECKPOINT_READING_LINE_RATIO = 0.72;
+export const CHECKPOINT_READING_LINE_GAP_PX = 24;
 
 /**
- * Piecewise-linear anchors from section time t (0..3) to track progress p (0..1).
- * No easing; holds at both ends (p = 0 before section 1, p = 1 from t = 2.5 through 3).
+ * With the scrolly diagram pinned to the top of the viewport, the reading line
+ * sits at 72% of viewport height (floored to clear the sticky top band) so
+ * progression responds promptly as new content enters the viewport while
+ * landing on each checkpoint while its sentence is comfortably on screen.
+ */
+export function computeCheckpointReadingLine(viewportHeight: number, bandHeight: number): number {
+  return Math.max(
+    bandHeight + CHECKPOINT_READING_LINE_GAP_PX,
+    Math.max(0, viewportHeight) * CHECKPOINT_READING_LINE_RATIO,
+  );
+}
+
+/**
+ * Minimum vertical distance (px) between two consecutive inline checkpoints
+ * before interpolating continuously between them. Smaller spans snap cleanly
+ * once the next marker crosses the reading line, preventing jitter or jumps.
+ */
+export const MIN_CHECKPOINT_SPAN_PX = 48;
+
+/**
+ * Fallback piecewise-linear anchors from section time t (0..3) to track
+ * progress p (0..1) when a scrolly region has no inline checkpoints.
  */
 export const SPECTRUM_ANCHORS: readonly (readonly [number, number])[] = [
-  [0, 0], // Sketch (cell 0)
-  [0.5, 0.125], // Figma (cell 5)
-  [1.25, 0.525], // Paper (cell 21)
-  [1.75, 0.7], // Trickroom (cell 28)
-  [2.5, 1], // Auto-UI (cell 40), held through t = 3
+  [0, DOM_SPECTRUM_STATES[0].p],
+  [0.5, DOM_SPECTRUM_STATES[1].p],
+  [1.25, DOM_SPECTRUM_STATES[2].p],
+  [1.75, DOM_SPECTRUM_STATES[3].p],
+  [2.5, DOM_SPECTRUM_STATES[4].p],
 ];
 
-export const SPECTRUM_CHECKPOINTS: readonly number[] = [0, 0.125, 0.525, 0.7, 1];
+export const SPECTRUM_CHECKPOINTS: readonly number[] = DOM_SPECTRUM_STATES.map((state) => state.p);
+
+const DATA_CHECKPOINT_RE = /\bdata-checkpoint="([^"]+)"/g;
+
+export interface CheckpointSample {
+  readonly top: number;
+  readonly p: number;
+}
+
+export interface CheckpointProgressOptions {
+  readonly reducedMotion?: boolean;
+  readonly minSpanPx?: number;
+  readonly initialP?: number;
+}
+
+export interface CheckpointProgressResult {
+  readonly p: number;
+  readonly activeIndex: number;
+}
 
 function clamp01(value: number): number {
   if (value <= 0) return 0;
   if (value >= 1) return 1;
   return value;
+}
+
+/**
+ * Resolves a checkpoint name (e.g. "sketch", "Figma", "auto-ui") or 0-based
+ * index against a diagram's checkpoint state definitions.
+ */
+export function resolveDiagramCheckpoint(
+  states: readonly DiagramCheckpointState[] | undefined,
+  rawNameOrIndex: string,
+): number | null {
+  if (!states || states.length === 0) return null;
+
+  const normalized = normalizeCheckpointId(rawNameOrIndex);
+  if (!normalized) return null;
+
+  const byId = states.find((state) => state.id === normalized);
+  if (byId) return byId.p;
+
+  if (/^\d+$/.test(normalized)) {
+    const index = Number(normalized);
+    if (index >= 0 && index < states.length) {
+      return states[index].p;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extracts the initial SSR/no-JS slider value from the first valid inline
+ * checkpoint present in a scrolly section's HTML, or undefined if none exist.
+ */
+export function extractInitialCheckpointP(
+  states: readonly DiagramCheckpointState[] | undefined,
+  sectionsHtml: string,
+): number | undefined {
+  if (!states || states.length === 0) return undefined;
+
+  DATA_CHECKPOINT_RE.lastIndex = 0;
+  let match = DATA_CHECKPOINT_RE.exec(sectionsHtml);
+  while (match !== null) {
+    const resolved = resolveDiagramCheckpoint(states, match[1]);
+    if (resolved !== null) {
+      return resolved;
+    }
+    match = DATA_CHECKPOINT_RE.exec(sectionsHtml);
+  }
+
+  return undefined;
+}
+
+/**
+ * Computes continuous slider progress from inline checkpoint marker positions
+ * relative to the viewport reading line.
+ * - Before the first marker: holds at initialP (default: first marker's state).
+ * - Between consecutive markers: linearly interpolates between prev.p and next.p
+ *   unless reducedMotion is set or the pixel span is narrower than minSpanPx,
+ *   in which case it holds at prev.p and snaps when next crosses the line.
+ * - After the last marker: holds at the final marked state (never advances past
+ *   the authored markers into later unmarked states).
+ */
+export function computeCheckpointProgress(
+  markers: readonly CheckpointSample[],
+  readingLine: number,
+  options?: CheckpointProgressOptions,
+): CheckpointProgressResult {
+  if (markers.length === 0) {
+    return { p: options?.initialP ?? 0, activeIndex: -1 };
+  }
+
+  const initialP = options?.initialP ?? markers[0].p;
+  const minSpanPx = options?.minSpanPx ?? MIN_CHECKPOINT_SPAN_PX;
+  const reducedMotion = options?.reducedMotion ?? false;
+
+  let currentIndex = -1;
+  for (let i = 0; i < markers.length; i += 1) {
+    if (markers[i].top <= readingLine) {
+      currentIndex = i;
+    }
+  }
+
+  if (currentIndex < 0) {
+    return { p: initialP, activeIndex: -1 };
+  }
+
+  if (currentIndex >= markers.length - 1) {
+    return { p: markers[markers.length - 1].p, activeIndex: markers.length - 1 };
+  }
+
+  const prev = markers[currentIndex];
+  const next = markers[currentIndex + 1];
+
+  if (reducedMotion) {
+    return { p: prev.p, activeIndex: currentIndex };
+  }
+
+  const span = next.top - prev.top;
+  if (span < minSpanPx) {
+    return { p: prev.p, activeIndex: currentIndex };
+  }
+
+  const fraction = clamp01((readingLine - prev.top) / span);
+  return {
+    p: prev.p + fraction * (next.p - prev.p),
+    activeIndex: currentIndex,
+  };
 }
 
 /**
@@ -52,7 +201,6 @@ export function computeSectionTime(
       if (count === stages) {
         return i + fraction;
       }
-      // Fewer headings than stages: last heading spans through the final stage.
       const segmentStart = i;
       const segmentEnd = i === count - 1 ? stages : i + 1;
       return segmentStart + fraction * (segmentEnd - segmentStart);
@@ -121,9 +269,14 @@ export function ScrollyDiagramRegion({
   const regionRef = useRef<HTMLDivElement>(null);
   const [scrollyOn, setScrollyOn] = useState(false);
 
+  const initialP = useMemo(
+    () => extractInitialCheckpointP(entry?.checkpoints, sectionsHtml),
+    [entry?.checkpoints, sectionsHtml],
+  );
+
   useEffect(() => {
     const region = regionRef.current;
-    if (!region) return;
+    if (!region || !entry) return;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let bandHeight = 150;
@@ -136,6 +289,18 @@ export function ScrollyDiagramRegion({
     const getHeadings = () =>
       Array.from(region.querySelectorAll<HTMLElement>("h2[data-diagram-step]"));
 
+    const checkpointNodes: Array<{ element: HTMLElement; p: number }> = [];
+    for (const element of region.querySelectorAll<HTMLElement>("[data-checkpoint]")) {
+      const raw = element.dataset.checkpoint;
+      if (!raw) continue;
+      const p = resolveDiagramCheckpoint(entry.checkpoints, raw);
+      if (p !== null) {
+        checkpointNodes.push({ element, p });
+      }
+    }
+    const useCheckpoints = checkpointNodes.length > 0;
+    const defaultInitialP = initialP ?? entry.checkpoints?.[0]?.p ?? 0;
+
     const measureBandHeight = () => {
       const figure = getFigure();
       if (!figure) return;
@@ -146,13 +311,29 @@ export function ScrollyDiagramRegion({
       }
     };
 
-    // Per animation frame: read heading rects and region rect once, compute t then p,
-    // write figure.style.setProperty('--p', p), and do no other reads or writes.
+    // Per animation frame: batch all DOM reads first, compute p, then write
+    // figure.style.setProperty('--p', p) with no interleaved layout reads.
     const updateProgress = () => {
       if (!active) return;
       const figure = getFigure();
+      if (!figure) return;
+
+      if (useCheckpoints) {
+        const samples: CheckpointSample[] = checkpointNodes.map((node) => ({
+          top: node.element.getBoundingClientRect().top,
+          p: node.p,
+        }));
+        const readingLine = computeCheckpointReadingLine(window.innerHeight, bandHeight);
+        const { p } = computeCheckpointProgress(samples, readingLine, {
+          reducedMotion: reducedMotionQuery.matches,
+          initialP: defaultInitialP,
+        });
+        figure.style.setProperty("--p", formatP(p));
+        return;
+      }
+
       const headings = getHeadings();
-      if (!figure || headings.length === 0) return;
+      if (headings.length === 0) return;
 
       const headingTops = headings.map((heading) => heading.getBoundingClientRect().top);
       const regionBottom = region.getBoundingClientRect().bottom;
@@ -186,15 +367,22 @@ export function ScrollyDiagramRegion({
     };
 
     const syncMode = () => {
-      const headings = getHeadings();
-      const canStick = window.innerHeight >= MIN_STICKY_VIEWPORT_HEIGHT && headings.length > 0;
+      const hasTargets = useCheckpoints || getHeadings().length > 0;
+      const canStick = window.innerHeight >= MIN_STICKY_VIEWPORT_HEIGHT && hasTargets;
       active = canStick;
 
       if (!canStick) {
         detachScroll();
         setScrollyOn(false);
         region.style.removeProperty("--diagram-band-height");
-        getFigure()?.style.removeProperty("--p");
+        const figure = getFigure();
+        if (figure) {
+          if (initialP !== undefined) {
+            figure.style.setProperty("--p", formatP(initialP));
+          } else {
+            figure.style.removeProperty("--p");
+          }
+        }
         return;
       }
 
@@ -282,7 +470,7 @@ export function ScrollyDiagramRegion({
       window.removeEventListener("pageshow", onLoadOrShow);
       reducedMotionQuery.removeEventListener("change", onMotionChange);
     };
-  }, [name, stages, sectionsHtml]);
+  }, [entry, initialP, name, stages, sectionsHtml]);
 
   if (!entry) return null;
 
@@ -296,7 +484,7 @@ export function ScrollyDiagramRegion({
       data-scrolly={scrollyOn ? "on" : undefined}
       className="diagram-scrolly"
     >
-      <DiagramComponent caption={caption} scrolly={scrollyOn} />
+      <DiagramComponent caption={caption} scrolly={scrollyOn} initialP={initialP} />
       <div
         className="article-prose-chunk"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted local markdown from repo

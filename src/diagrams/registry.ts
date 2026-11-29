@@ -12,10 +12,3 @@ export function getDiagram(name: string): DiagramDefinition | undefined {
 export function listDiagrams(): readonly DiagramDefinition[] {
   return Array.from(DIAGRAMS.values());
 }
-
-export function formatDiagramRssText(name: string, captionOverride?: string): string | null {
-  const entry = getDiagram(name);
-  if (!entry) return null;
-  const caption = captionOverride ?? entry.defaultCaption;
-  return `${entry.rssSummary}. ${caption}`;
-}

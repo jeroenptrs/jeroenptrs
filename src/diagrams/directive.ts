@@ -6,17 +6,16 @@ export interface ParsedDiagramDirective {
   scroll?: DiagramScrollMode;
 }
 
+export interface ParsedCheckpointDirective {
+  step: string;
+}
+
 const DIAGRAM_LINE_RE = /^[ \t]*::diagram\{([^}\r\n]+)\}[ \t]*(?:\r?\n|$)/;
+const CHECKPOINT_INLINE_RE = /^:checkpoint\{([^}\r\n]+)\}/;
 const ATTR_RE = /([a-zA-Z][a-zA-Z0-9_-]*)=(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^\s}]+))/g;
 const VALID_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export function parseDiagramDirective(rawLine: string): ParsedDiagramDirective | null {
-  const match = DIAGRAM_LINE_RE.exec(rawLine);
-  if (!match) return null;
-
-  const attrText = match[1].trim();
-  if (!attrText) return null;
-
+function parseDirectiveAttrs(attrText: string): Record<string, string> {
   const attrs: Record<string, string> = {};
   ATTR_RE.lastIndex = 0;
 
@@ -30,6 +29,25 @@ export function parseDiagramDirective(rawLine: string): ParsedDiagramDirective |
     attrs[key] = rawValue.replace(/\\(["'\\])/g, "$1");
     attrMatch = ATTR_RE.exec(attrText);
   }
+
+  return attrs;
+}
+
+export function normalizeCheckpointId(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-");
+}
+
+export function parseDiagramDirective(rawLine: string): ParsedDiagramDirective | null {
+  const match = DIAGRAM_LINE_RE.exec(rawLine);
+  if (!match) return null;
+
+  const attrText = match[1].trim();
+  if (!attrText) return null;
+
+  const attrs = parseDirectiveAttrs(attrText);
 
   const name = attrs.name?.trim();
   if (!name || !VALID_NAME_RE.test(name)) {
@@ -63,26 +81,33 @@ export function matchDiagramDirectiveAtStart(
   return { raw: match[0], directive };
 }
 
-/**
- * Extracts all ::diagram{...} directives outside fenced code blocks.
- */
-export function extractDiagramDirectives(markdown: string): ParsedDiagramDirective[] {
-  const lines = markdown.split(/\r?\n/);
-  const directives: ParsedDiagramDirective[] = [];
-  let inCodeFence = false;
+export function parseCheckpointDirective(raw: string): ParsedCheckpointDirective | null {
+  const match = CHECKPOINT_INLINE_RE.exec(raw);
+  if (!match) return null;
 
-  for (const line of lines) {
-    if (/^[ \t]*```/.test(line)) {
-      inCodeFence = !inCodeFence;
-      continue;
-    }
-    if (inCodeFence) continue;
+  const attrText = match[1].trim();
+  if (!attrText) return null;
 
-    const parsed = parseDiagramDirective(line);
-    if (parsed) {
-      directives.push(parsed);
-    }
+  const attrs = parseDirectiveAttrs(attrText);
+  const rawStep = attrs.step ?? attrs.state ?? attrs.name;
+  if (!rawStep) return null;
+
+  const step = normalizeCheckpointId(rawStep);
+  if (!step || !VALID_NAME_RE.test(step)) {
+    return null;
   }
 
-  return directives;
+  return { step };
+}
+
+export function matchCheckpointDirectiveAtStart(
+  src: string,
+): { raw: string; directive: ParsedCheckpointDirective } | null {
+  const match = CHECKPOINT_INLINE_RE.exec(src);
+  if (!match) return null;
+
+  const directive = parseCheckpointDirective(match[0]);
+  if (!directive) return null;
+
+  return { raw: match[0], directive };
 }

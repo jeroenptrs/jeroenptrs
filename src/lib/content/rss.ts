@@ -1,5 +1,3 @@
-import { extractDiagramDirectives } from "../../diagrams/directive";
-import { formatDiagramRssText } from "../../diagrams/registry";
 import type { BlogPost } from "./types";
 
 export const SITE_TITLE = "Jeroen Peeters";
@@ -35,22 +33,8 @@ export function toRfc822Date(isoDate: string): string | null {
   return date.toUTCString();
 }
 
-export function buildRssItemDescription(
-  post: Pick<BlogPost, "title" | "subtitle" | "body">,
-): string {
-  const parts: string[] = [post.subtitle || post.title];
-
-  if (post.body) {
-    const directives = extractDiagramDirectives(post.body);
-    for (const directive of directives) {
-      const text = formatDiagramRssText(directive.name, directive.caption);
-      if (text) {
-        parts.push(text);
-      }
-    }
-  }
-
-  return parts.join("\n\n");
+export function buildRssItemDescription(post: Pick<BlogPost, "title" | "subtitle">): string {
+  return post.subtitle || post.title;
 }
 
 export function buildRssFeed(posts: readonly BlogPost[], options?: RssFeedOptions): string {

@@ -292,6 +292,8 @@ html {
   --text-title--line-height: 1.12;
   --text-heading: 1.4375rem;     /* 23px, article titles, serif */
   --text-heading--line-height: 1.28;
+  --text-subhead: 1.25rem;       /* 20px, article h3 subheadings, serif */
+  --text-subhead--line-height: 1.35;
   --text-body: 1.0625rem;        /* 17px, body and page subtitle */
   --text-body--line-height: 1.65;
   --text-small: 0.9375rem;       /* 15px, article subtitles, dates, nav, footer */
