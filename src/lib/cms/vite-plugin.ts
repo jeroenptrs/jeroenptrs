@@ -10,18 +10,33 @@ import {
   CmsStorageError,
   createHistoryEntry,
   createMap,
+  createSprite,
+  createTileset,
   deleteHistoryEntry,
   deleteMap,
+  deleteSprite,
+  deleteTileset,
   listHistoryEntries,
   listMaps,
+  listPrivateImages,
+  listSprites,
+  listTilesets,
   readHistoryEntry,
   readMap,
+  readPrivateImage,
+  readSprite,
+  readTileset,
+  savePrivateImage,
   updateHistoryEntry,
   updateMap,
+  updateSprite,
+  updateTileset,
   type CreateMapPayload,
+  type SaveImagePayload,
 } from "./storage";
 
 const API_PREFIX = "/__cms/api";
+const ASSETS_IMAGES_PREFIX = "/__cms/assets/images/";
 
 interface WritePayload {
   frontmatter?: FrontmatterRecord;
@@ -169,6 +184,34 @@ export function localCmsPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const rawUrl = req.url ?? "";
+
+        // Private dev-only asset serving: GET /__cms/assets/images/<file>.png
+        if (rawUrl.startsWith(ASSETS_IMAGES_PREFIX)) {
+          if ((req.method ?? "GET") !== "GET") {
+            sendJson(res, 405, { error: "Method not allowed" });
+            return;
+          }
+          void (async () => {
+            const url = new URL(rawUrl, "http://localhost");
+            const fileName = decodeURIComponent(url.pathname.slice(ASSETS_IMAGES_PREFIX.length));
+            const buffer = await readPrivateImage(rootDir, fileName);
+            if (!buffer) {
+              res.statusCode = 404;
+              res.end("Not found");
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "image/png");
+            res.setHeader("Cache-Control", "no-store");
+            res.setHeader("X-Robots-Tag", "noindex, nofollow");
+            res.end(buffer);
+          })().catch((error: unknown) => {
+            res.statusCode = 500;
+            res.end(error instanceof Error ? error.message : "Failed to read image");
+          });
+          return;
+        }
+
         if (!rawUrl.startsWith(API_PREFIX)) {
           next();
           return;
@@ -183,6 +226,97 @@ export function localCmsPlugin(): Plugin {
           // GET /__cms/api/types
           if (method === "GET" && segments.length === 1 && segments[0] === "types") {
             sendJson(res, 200, { types: CONTENT_TYPES });
+            return;
+          }
+
+          // /__cms/api/assets/images
+          if (segments[0] === "assets" && segments[1] === "images" && segments.length === 2) {
+            if (method === "GET") {
+              const images = await listPrivateImages(rootDir);
+              sendJson(res, 200, { images });
+              return;
+            }
+            if (method === "POST") {
+              const payload = await readJsonBody<SaveImagePayload>(req);
+              const saved = await savePrivateImage(rootDir, payload);
+              sendJson(res, 201, saved);
+              return;
+            }
+            sendJson(res, 405, { error: "Method not allowed" });
+            return;
+          }
+
+          // /__cms/api/tilesets[/:id]
+          if (segments[0] === "tilesets" && (segments.length === 1 || segments.length === 2)) {
+            if (method === "GET" && segments.length === 1) {
+              const tilesets = await listTilesets(rootDir);
+              sendJson(res, 200, { tilesets });
+              return;
+            }
+            if (method === "GET" && segments.length === 2) {
+              const record = await readTileset(rootDir, segments[1]);
+              if (!record) {
+                sendJson(res, 404, { error: "Tileset not found." });
+                return;
+              }
+              sendJson(res, 200, record);
+              return;
+            }
+            if (method === "POST" && segments.length === 1) {
+              const payload = await readJsonBody<{ id?: string; tileset: unknown }>(req);
+              const created = await createTileset(rootDir, payload);
+              sendJson(res, 201, created);
+              return;
+            }
+            if (method === "PUT" && segments.length === 2) {
+              const payload = await readJsonBody<unknown>(req);
+              const updated = await updateTileset(rootDir, segments[1], payload);
+              sendJson(res, 200, updated);
+              return;
+            }
+            if (method === "DELETE" && segments.length === 2) {
+              const result = await deleteTileset(rootDir, segments[1]);
+              sendJson(res, 200, result);
+              return;
+            }
+            sendJson(res, 405, { error: "Method not allowed" });
+            return;
+          }
+
+          // /__cms/api/sprites[/:id]
+          if (segments[0] === "sprites" && (segments.length === 1 || segments.length === 2)) {
+            if (method === "GET" && segments.length === 1) {
+              const sprites = await listSprites(rootDir);
+              sendJson(res, 200, { sprites });
+              return;
+            }
+            if (method === "GET" && segments.length === 2) {
+              const record = await readSprite(rootDir, segments[1]);
+              if (!record) {
+                sendJson(res, 404, { error: "Sprite sheet not found." });
+                return;
+              }
+              sendJson(res, 200, record);
+              return;
+            }
+            if (method === "POST" && segments.length === 1) {
+              const payload = await readJsonBody<unknown>(req);
+              const created = await createSprite(rootDir, payload);
+              sendJson(res, 201, created);
+              return;
+            }
+            if (method === "PUT" && segments.length === 2) {
+              const payload = await readJsonBody<unknown>(req);
+              const updated = await updateSprite(rootDir, segments[1], payload);
+              sendJson(res, 200, updated);
+              return;
+            }
+            if (method === "DELETE" && segments.length === 2) {
+              const result = await deleteSprite(rootDir, segments[1]);
+              sendJson(res, 200, result);
+              return;
+            }
+            sendJson(res, 405, { error: "Method not allowed" });
             return;
           }
 
@@ -274,14 +408,12 @@ export function localCmsPlugin(): Plugin {
 
           const fieldOrder = contentType.fields.map((field) => field.name);
 
-          // GET /__cms/api/entries/:type
           if (method === "GET" && segments.length === 2) {
             const entries = await listEntries(rootDir, contentType);
             sendJson(res, 200, { type: contentType, entries });
             return;
           }
 
-          // GET /__cms/api/entries/:type/:slug
           if (method === "GET" && segments.length === 3) {
             const entry = await readEntry(rootDir, contentType, segments[2]);
             if (!entry) {
@@ -292,7 +424,6 @@ export function localCmsPlugin(): Plugin {
             return;
           }
 
-          // POST /__cms/api/entries/:type
           if (method === "POST" && segments.length === 2) {
             const payload = await readJsonBody<WritePayload>(req);
             const rawTitle =
@@ -340,7 +471,6 @@ export function localCmsPlugin(): Plugin {
             return;
           }
 
-          // PUT /__cms/api/entries/:type/:slug
           if (method === "PUT" && segments.length === 3) {
             const currentSlug = segments[2];
             const currentResolved = resolveSafeFilePath(rootDir, contentType, currentSlug);
@@ -406,7 +536,6 @@ export function localCmsPlugin(): Plugin {
             return;
           }
 
-          // DELETE /__cms/api/entries/:type/:slug
           if (method === "DELETE" && segments.length === 3) {
             const resolved = resolveSafeFilePath(rootDir, contentType, segments[2]);
             if (!resolved) {

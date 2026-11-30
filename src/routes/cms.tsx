@@ -42,7 +42,7 @@ function CmsLayout() {
             >
               Local CMS
             </Link>
-            <nav aria-label="CMS sections" className="flex items-baseline gap-5">
+            <nav aria-label="CMS sections" className="flex flex-wrap items-baseline gap-5">
               <Link
                 to="/cms"
                 activeOptions={{ exact: true }}
@@ -57,6 +57,20 @@ function CmsLayout() {
                 inactiveProps={{ className: "link text-small" }}
               >
                 Maps
+              </Link>
+              <Link
+                to="/cms/tilesets"
+                activeProps={{ className: "text-small font-semibold text-headline" }}
+                inactiveProps={{ className: "link text-small" }}
+              >
+                Tilesets
+              </Link>
+              <Link
+                to="/cms/sprites"
+                activeProps={{ className: "text-small font-semibold text-headline" }}
+                inactiveProps={{ className: "link text-small" }}
+              >
+                Sprites
               </Link>
               <Link
                 to="/cms/history"

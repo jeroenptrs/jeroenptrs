@@ -1,0 +1,15 @@
+{
+  "name": "Sml_Appartment_Final",
+  "image": "../game/images/sml-appartment-final.png",
+  "imagewidth": 96,
+  "imageheight": 104,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "columns": 12,
+  "tilecount": 156,
+  "margin": 0,
+  "spacing": 0,
+  "type": "tileset",
+  "tiledversion": "1.11.0",
+  "version": "1.10"
+}

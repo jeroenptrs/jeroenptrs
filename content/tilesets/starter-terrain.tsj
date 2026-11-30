@@ -1,0 +1,47 @@
+{
+  "name": "Starter Terrain",
+  "image": "../../public/game/tiles/starter-terrain.png",
+  "imagewidth": 72,
+  "imageheight": 36,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 4,
+  "tilecount": 8,
+  "margin": 1,
+  "spacing": 2,
+  "type": "tileset",
+  "tiledversion": "1.11.0",
+  "version": "1.10",
+  "tiles": [
+    {
+      "id": 2,
+      "properties": [
+        {
+          "name": "solid",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "properties": [
+        {
+          "name": "solid",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "properties": [
+        {
+          "name": "solid",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    }
+  ]
+}

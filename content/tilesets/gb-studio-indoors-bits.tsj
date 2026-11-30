@@ -1,0 +1,22 @@
+{
+  "name": "GB Studio Indoors BitsAndBobs",
+  "image": "../game/images/gb-studio-indoors-bits.png",
+  "imagewidth": 128,
+  "imageheight": 160,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "columns": 16,
+  "tilecount": 320,
+  "margin": 0,
+  "spacing": 0,
+  "type": "tileset",
+  "tiledversion": "1.11.0",
+  "version": "1.10",
+  "properties": [
+    {
+      "name": "chromaKey",
+      "type": "string",
+      "value": "#65ff00"
+    }
+  ]
+}

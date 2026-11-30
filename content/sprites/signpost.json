@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "signpost",
+  "name": "Signpost",
+  "image": "../game/images/signpost.png",
+  "imageWidth": 16,
+  "imageHeight": 16,
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "columns": 1,
+  "margin": 0,
+  "spacing": 0,
+  "chromaKey": "#65ff00",
+  "directions": {
+    "down": {
+      "idle": 0,
+      "walk": [0]
+    },
+    "up": {
+      "idle": 0,
+      "walk": [0]
+    },
+    "left": {
+      "idle": 0,
+      "walk": [0]
+    },
+    "right": {
+      "idle": 0,
+      "walk": [0]
+    }
+  }
+}

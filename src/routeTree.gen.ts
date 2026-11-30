@@ -18,6 +18,8 @@ import { Route as CmsIndexRouteImport } from './routes/cms/index'
 import { Route as CmsHistoryIndexRouteImport } from './routes/cms/history/index'
 import { Route as CmsHistorySlugRouteImport } from './routes/cms/history/$slug'
 import { Route as CmsMapsIndexRouteImport } from './routes/cms/maps/index'
+import { Route as CmsSpritesIndexRouteImport } from './routes/cms/sprites/index'
+import { Route as CmsTilesetsIndexRouteImport } from './routes/cms/tilesets/index'
 import { Route as CmsMapsMapIdIndexRouteImport } from './routes/cms/maps/$mapId/index'
 import { Route as CmsMapsMapIdPlayRouteImport } from './routes/cms/maps/$mapId/play'
 
@@ -66,6 +68,16 @@ const CmsMapsIndexRoute = CmsMapsIndexRouteImport.update({
   path: '/maps/',
   getParentRoute: () => CmsRoute,
 } as any)
+const CmsSpritesIndexRoute = CmsSpritesIndexRouteImport.update({
+  id: '/sprites/',
+  path: '/sprites/',
+  getParentRoute: () => CmsRoute,
+} as any)
+const CmsTilesetsIndexRoute = CmsTilesetsIndexRouteImport.update({
+  id: '/tilesets/',
+  path: '/tilesets/',
+  getParentRoute: () => CmsRoute,
+} as any)
 const CmsMapsMapIdIndexRoute = CmsMapsMapIdIndexRouteImport.update({
   id: '/maps/$mapId/',
   path: '/maps/$mapId/',
@@ -87,6 +99,8 @@ export interface FileRoutesByFullPath {
   '/cms/history/$slug': typeof CmsHistorySlugRoute
   '/cms/history/': typeof CmsHistoryIndexRoute
   '/cms/maps/': typeof CmsMapsIndexRoute
+  '/cms/sprites/': typeof CmsSpritesIndexRoute
+  '/cms/tilesets/': typeof CmsTilesetsIndexRoute
   '/cms/maps/$mapId/play': typeof CmsMapsMapIdPlayRoute
   '/cms/maps/$mapId/': typeof CmsMapsMapIdIndexRoute
 }
@@ -99,6 +113,8 @@ export interface FileRoutesByTo {
   '/cms/history/$slug': typeof CmsHistorySlugRoute
   '/cms/history': typeof CmsHistoryIndexRoute
   '/cms/maps': typeof CmsMapsIndexRoute
+  '/cms/sprites': typeof CmsSpritesIndexRoute
+  '/cms/tilesets': typeof CmsTilesetsIndexRoute
   '/cms/maps/$mapId/play': typeof CmsMapsMapIdPlayRoute
   '/cms/maps/$mapId': typeof CmsMapsMapIdIndexRoute
 }
@@ -113,6 +129,8 @@ export interface FileRoutesById {
   '/cms/history/$slug': typeof CmsHistorySlugRoute
   '/cms/history/': typeof CmsHistoryIndexRoute
   '/cms/maps/': typeof CmsMapsIndexRoute
+  '/cms/sprites/': typeof CmsSpritesIndexRoute
+  '/cms/tilesets/': typeof CmsTilesetsIndexRoute
   '/cms/maps/$mapId/play': typeof CmsMapsMapIdPlayRoute
   '/cms/maps/$mapId/': typeof CmsMapsMapIdIndexRoute
 }
@@ -128,6 +146,8 @@ export interface FileRouteTypes {
     | '/cms/history/$slug'
     | '/cms/history/'
     | '/cms/maps/'
+    | '/cms/sprites/'
+    | '/cms/tilesets/'
     | '/cms/maps/$mapId/play'
     | '/cms/maps/$mapId/'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +160,8 @@ export interface FileRouteTypes {
     | '/cms/history/$slug'
     | '/cms/history'
     | '/cms/maps'
+    | '/cms/sprites'
+    | '/cms/tilesets'
     | '/cms/maps/$mapId/play'
     | '/cms/maps/$mapId'
   id:
@@ -153,6 +175,8 @@ export interface FileRouteTypes {
     | '/cms/history/$slug'
     | '/cms/history/'
     | '/cms/maps/'
+    | '/cms/sprites/'
+    | '/cms/tilesets/'
     | '/cms/maps/$mapId/play'
     | '/cms/maps/$mapId/'
   fileRoutesById: FileRoutesById
@@ -230,6 +254,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsMapsIndexRouteImport
       parentRoute: typeof CmsRoute
     }
+    '/cms/sprites/': {
+      id: '/cms/sprites/'
+      path: '/sprites'
+      fullPath: '/cms/sprites/'
+      preLoaderRoute: typeof CmsSpritesIndexRouteImport
+      parentRoute: typeof CmsRoute
+    }
+    '/cms/tilesets/': {
+      id: '/cms/tilesets/'
+      path: '/tilesets'
+      fullPath: '/cms/tilesets/'
+      preLoaderRoute: typeof CmsTilesetsIndexRouteImport
+      parentRoute: typeof CmsRoute
+    }
     '/cms/maps/$mapId/': {
       id: '/cms/maps/$mapId/'
       path: '/maps/$mapId'
@@ -252,6 +290,8 @@ interface CmsRouteChildren {
   CmsHistorySlugRoute: typeof CmsHistorySlugRoute
   CmsHistoryIndexRoute: typeof CmsHistoryIndexRoute
   CmsMapsIndexRoute: typeof CmsMapsIndexRoute
+  CmsSpritesIndexRoute: typeof CmsSpritesIndexRoute
+  CmsTilesetsIndexRoute: typeof CmsTilesetsIndexRoute
   CmsMapsMapIdPlayRoute: typeof CmsMapsMapIdPlayRoute
   CmsMapsMapIdIndexRoute: typeof CmsMapsMapIdIndexRoute
 }
@@ -261,6 +301,8 @@ const CmsRouteChildren: CmsRouteChildren = {
   CmsHistorySlugRoute: CmsHistorySlugRoute,
   CmsHistoryIndexRoute: CmsHistoryIndexRoute,
   CmsMapsIndexRoute: CmsMapsIndexRoute,
+  CmsSpritesIndexRoute: CmsSpritesIndexRoute,
+  CmsTilesetsIndexRoute: CmsTilesetsIndexRoute,
   CmsMapsMapIdPlayRoute: CmsMapsMapIdPlayRoute,
   CmsMapsMapIdIndexRoute: CmsMapsMapIdIndexRoute,
 }

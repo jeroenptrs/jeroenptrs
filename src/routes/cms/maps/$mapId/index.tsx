@@ -1,20 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { tileSourcePosition } from "../../../../engine";
+import {
+  extractTileFlags,
+  findTileset,
+  stripTileFlags,
+  tileFlipTransform,
+  tileSourcePosition,
+  type Direction,
+  type Tileset,
+} from "../../../../engine";
 import {
   MAX_MAP_DIMENSION,
   MIN_MAP_DIMENSION,
-  getPrimarySpawn,
-  resizeResumeMap,
-  setPrimarySpawn,
-  type ResumeMapDocument,
-} from "../../../../lib/game/map-schema";
-import {
-  PLAYER_SPRITE,
-  resolveTileset,
-  toEngineTileset,
-  type TilesetDefinition,
-} from "../../../../lib/game/tilesets";
+  bundleToEngineTileMap,
+  getMapDisplayName,
+  getMapNote,
+  getMapObjects,
+  getMapPlayerSpriteId,
+  getPrimarySpawnObject,
+  getStringProp,
+  resizeTiledMap,
+  setPrimarySpawnTile,
+  setTiledProp,
+  tilesetIdFromSource,
+  type LoadedMapBundle,
+  type SpriteRecord,
+  type TiledMapJson,
+  type TiledObjectJson,
+  type TiledTileLayerJson,
+} from "../../../../lib/game/tiled-schema";
 
 export const Route = createFileRoute("/cms/maps/$mapId/")({
   head: () => ({
@@ -23,42 +37,31 @@ export const Route = createFileRoute("/cms/maps/$mapId/")({
   component: MapEditorPage,
 });
 
-type EditorTool = "paint" | "spawn";
+type EditorTool = "paint" | "collision" | "spawn" | "select";
 
-function sheetPixelSize(tileset: TilesetDefinition): { width: number; height: number } {
-  const rows = Math.ceil(tileset.tileCount / tileset.columns);
-  return {
-    width:
-      tileset.margin * 2 +
-      tileset.columns * tileset.tileWidth +
-      Math.max(0, tileset.columns - 1) * tileset.spacing,
-    height:
-      tileset.margin * 2 + rows * tileset.tileHeight + Math.max(0, rows - 1) * tileset.spacing,
-  };
-}
-
-function tileBackgroundStyle(
-  tileset: TilesetDefinition,
-  gid: number,
+function tileStyle(
+  tileset: Tileset,
+  rawGid: number,
   zoom: number,
+  sheetSize: { w: number; h: number },
 ): React.CSSProperties {
-  if (gid <= 0) return {};
-  const engineTileset = toEngineTileset(tileset, 1);
-  const src = tileSourcePosition(engineTileset, gid);
-  const sheet = sheetPixelSize(tileset);
+  const gid = stripTileFlags(rawGid);
+  const src = tileSourcePosition(tileset, gid);
+  const transform = tileFlipTransform(extractTileFlags(rawGid));
   return {
     backgroundImage: `url(${JSON.stringify(tileset.image)})`,
     backgroundRepeat: "no-repeat",
-    backgroundSize: `${sheet.width * zoom}px ${sheet.height * zoom}px`,
+    backgroundSize: `${sheetSize.w * zoom}px ${sheetSize.h * zoom}px`,
     backgroundPosition: `${-src.x * zoom}px ${-src.y * zoom}px`,
     imageRendering: "pixelated",
+    ...(transform ? { transform, transformOrigin: "center" } : {}),
   };
 }
 
 function MapEditorPage() {
   const { mapId } = Route.useParams();
-  const [map, setMap] = useState<ResumeMapDocument | null>(null);
-  const [filePath, setFilePath] = useState(`content/maps/${mapId}.json`);
+  const [bundle, setBundle] = useState<LoadedMapBundle | null>(null);
+  const [sprites, setSprites] = useState<SpriteRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -66,10 +69,13 @@ function MapEditorPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [tool, setTool] = useState<EditorTool>("paint");
-  const [activeLayerName, setActiveLayerName] = useState("ground");
-  const [selectedGid, setSelectedGid] = useState<number>(2);
+  const [activeLayerName, setActiveLayerName] = useState("");
+  const [activeTilesetId, setActiveTilesetId] = useState("");
+  const [selectedGid, setSelectedGid] = useState<number>(1);
+  const [selectedObjectId, setSelectedObjectId] = useState<number | null>(null);
   const [zoom, setZoom] = useState<2 | 3>(2);
   const [showGrid, setShowGrid] = useState(true);
+  const [showCollision, setShowCollision] = useState(false);
   const [hoverCell, setHoverCell] = useState<{ x: number; y: number } | null>(null);
 
   const [widthInput, setWidthInput] = useState("");
@@ -88,21 +94,37 @@ function MapEditorPage() {
 
     void (async () => {
       try {
-        const response = await fetch(`/__cms/api/maps/${encodeURIComponent(mapId)}`);
-        const data = (await response.json()) as {
-          map?: ResumeMapDocument;
-          filePath?: string;
-          error?: string;
-        };
-        if (!response.ok || !data.map) {
+        const [mapRes, spRes] = await Promise.all([
+          fetch(`/__cms/api/maps/${encodeURIComponent(mapId)}`),
+          fetch("/__cms/api/sprites"),
+        ]);
+        const data = (await mapRes.json()) as LoadedMapBundle & { error?: string };
+        if (!mapRes.ok || !data.map) {
           throw new Error(data.error ?? "Failed to load map.");
         }
+        const spData = spRes.ok ? ((await spRes.json()) as { sprites?: SpriteRecord[] }) : {};
         if (cancelled) return;
-        setMap(data.map);
-        setFilePath(data.filePath ?? `content/maps/${data.map.id}.json`);
+
+        setBundle(data);
+        setSprites(spData.sprites ?? []);
         setWidthInput(String(data.map.width));
         setHeightInput(String(data.map.height));
-        setActiveLayerName(data.map.layers[0]?.name ?? "ground");
+
+        const visualLayers = data.map.layers.filter(
+          (layer): layer is TiledTileLayerJson =>
+            layer.type === "tilelayer" && layer.name !== "collision",
+        );
+        setActiveLayerName(visualLayers[0]?.name ?? "ground");
+        const firstRef = data.map.tilesets[0];
+        if (firstRef) {
+          setActiveTilesetId(tilesetIdFromSource(firstRef.source));
+          setSelectedGid(firstRef.firstgid);
+        }
+        const firstInteractable = getMapObjects(data.map).find(
+          (o) => o.type === "npc" || o.type === "sign",
+        );
+        setSelectedObjectId(firstInteractable?.id ?? null);
+        setZoom(data.map.tilewidth <= 8 ? 3 : 2);
         setDirty(false);
       } catch (error) {
         if (!cancelled) {
@@ -131,36 +153,37 @@ function MapEditorPage() {
     };
   }, []);
 
+  const updateMapState = useCallback((updater: (prev: TiledMapJson) => TiledMapJson) => {
+    setBundle((prev) => (prev ? { ...prev, map: updater(prev.map) } : prev));
+    setDirty(true);
+    setStatusMessage(null);
+  }, []);
+
   const handleSave = useCallback(async () => {
-    if (!map || saving) return;
+    if (!bundle || saving) return;
     setSaving(true);
     setErrorMessage(null);
     setStatusMessage(null);
 
     try {
-      const response = await fetch(`/__cms/api/maps/${encodeURIComponent(map.id)}`, {
+      const response = await fetch(`/__cms/api/maps/${encodeURIComponent(bundle.id)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(map),
+        body: JSON.stringify(bundle.map),
       });
-      const data = (await response.json()) as {
-        map?: ResumeMapDocument;
-        filePath?: string;
-        error?: string;
-      };
+      const data = (await response.json()) as LoadedMapBundle & { error?: string };
       if (!response.ok || !data.map) {
         throw new Error(data.error ?? "Failed to save map.");
       }
-      setMap(data.map);
-      setFilePath(data.filePath ?? filePath);
+      setBundle(data);
       setDirty(false);
-      setStatusMessage(`Saved ${data.filePath ?? filePath}`);
+      setStatusMessage(`Saved ${data.filePath}`);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to save map.");
     } finally {
       setSaving(false);
     }
-  }, [filePath, map, saving]);
+  }, [bundle, saving]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -173,47 +196,107 @@ function MapEditorPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleSave]);
 
+  const engineMap = useMemo(() => {
+    if (!bundle) return null;
+    try {
+      return bundleToEngineTileMap(bundle);
+    } catch {
+      return null;
+    }
+  }, [bundle]);
+
+  const sheetSizesByImage = useMemo(() => {
+    const sizes = new Map<string, { w: number; h: number }>();
+    if (!bundle) return sizes;
+    for (const rec of Object.values(bundle.tilesets)) {
+      sizes.set(rec.imageUrl, { w: rec.tileset.imagewidth, h: rec.tileset.imageheight });
+    }
+    return sizes;
+  }, [bundle]);
+
+  const spritesById = useMemo(() => {
+    const map = new Map<string, SpriteRecord>();
+    for (const sp of sprites) map.set(sp.id, sp);
+    return map;
+  }, [sprites]);
+
   const applyCellAction = useCallback(
     (tileX: number, tileY: number, erase: boolean) => {
-      setMap((prev) => {
-        if (!prev) return prev;
+      if (tool === "select") return;
+      updateMapState((prev) => {
         if (tool === "spawn" && !erase) {
-          return setPrimarySpawn(prev, tileX, tileY);
+          return setPrimarySpawnTile(prev, tileX, tileY);
+        }
+
+        const cellIndex = tileY * prev.width + tileX;
+
+        if (tool === "collision") {
+          const val = erase ? 0 : 1;
+          const hasCollisionLayer = prev.layers.some(
+            (layer) => layer.type === "tilelayer" && layer.name === "collision",
+          );
+          if (!hasCollisionLayer) {
+            const data = Array.from({ length: prev.width * prev.height }, () => 0);
+            data[cellIndex] = val;
+            return {
+              ...prev,
+              nextlayerid: prev.nextlayerid + 1,
+              layers: [
+                ...prev.layers,
+                {
+                  id: prev.nextlayerid,
+                  name: "collision",
+                  type: "tilelayer",
+                  width: prev.width,
+                  height: prev.height,
+                  x: 0,
+                  y: 0,
+                  visible: false,
+                  opacity: 1,
+                  data,
+                },
+              ],
+            };
+          }
+          return {
+            ...prev,
+            layers: prev.layers.map((layer) => {
+              if (layer.type !== "tilelayer" || layer.name !== "collision") return layer;
+              if (layer.data[cellIndex] === val) return layer;
+              const nextData = layer.data.slice();
+              nextData[cellIndex] = val;
+              return { ...layer, data: nextData };
+            }),
+          };
         }
 
         const gidToPaint = erase ? 0 : selectedGid;
-        const cellIndex = tileY * prev.width + tileX;
-        let changed = false;
-
-        const nextLayers = prev.layers.map((layer) => {
-          if (layer.name !== activeLayerName) return layer;
-          if (layer.data[cellIndex] === gidToPaint) return layer;
-          changed = true;
-          const nextData = layer.data.slice();
-          nextData[cellIndex] = gidToPaint;
-          return { ...layer, data: nextData };
-        });
-
-        if (!changed) return prev;
-        return { ...prev, layers: nextLayers };
+        return {
+          ...prev,
+          layers: prev.layers.map((layer) => {
+            if (layer.type !== "tilelayer" || layer.name !== activeLayerName) return layer;
+            if (layer.data[cellIndex] === gidToPaint) return layer;
+            const nextData = layer.data.slice();
+            nextData[cellIndex] = gidToPaint;
+            return { ...layer, data: nextData };
+          }),
+        };
       });
-      setDirty(true);
-      setStatusMessage(null);
     },
-    [activeLayerName, selectedGid, tool],
+    [activeLayerName, selectedGid, tool, updateMapState],
   );
 
   const handleResize = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!map) return;
+    if (!bundle) return;
     const nextW = Number.parseInt(widthInput, 10);
     const nextH = Number.parseInt(heightInput, 10);
     if (!Number.isInteger(nextW) || !Number.isInteger(nextH)) {
       setErrorMessage("Width and height must be whole numbers.");
       return;
     }
-    const resized = resizeResumeMap(map, nextW, nextH);
-    setMap(resized);
+    const resized = resizeTiledMap(bundle.map, nextW, nextH);
+    setBundle({ ...bundle, map: resized });
     setWidthInput(String(resized.width));
     setHeightInput(String(resized.height));
     setDirty(true);
@@ -221,8 +304,22 @@ function MapEditorPage() {
     setStatusMessage(`Resized to ${resized.width} × ${resized.height} tiles (unsaved).`);
   };
 
-  const tileset = useMemo(() => resolveTileset(map?.tilesetId ?? ""), [map?.tilesetId]);
-  const primarySpawn = useMemo(() => (map ? getPrimarySpawn(map) : undefined), [map]);
+  const updateSelectedObject = (updater: (obj: TiledObjectJson) => TiledObjectJson) => {
+    if (selectedObjectId === null) return;
+    updateMapState((prev) => ({
+      ...prev,
+      layers: prev.layers.map((layer) =>
+        layer.type !== "objectgroup"
+          ? layer
+          : {
+              ...layer,
+              objects: layer.objects.map((obj) =>
+                obj.id === selectedObjectId ? updater(obj) : obj,
+              ),
+            },
+      ),
+    }));
+  };
 
   if (loading) {
     return (
@@ -232,7 +329,7 @@ function MapEditorPage() {
     );
   }
 
-  if (!map) {
+  if (!bundle || !engineMap) {
     return (
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-gutter py-10">
         <p role="alert" className="text-small">
@@ -245,29 +342,84 @@ function MapEditorPage() {
     );
   }
 
-  const cellPx = map.tileWidth * zoom;
+  const { map } = bundle;
+  const displayName = getMapDisplayName(map, bundle.id);
+  const mapNote = getMapNote(map);
+  const playerSpriteId = getMapPlayerSpriteId(map);
+  const playerSpriteRec = spritesById.get(playerSpriteId);
+
+  const visualLayers = map.layers.filter(
+    (layer): layer is TiledTileLayerJson =>
+      layer.type === "tilelayer" && layer.name !== "collision",
+  );
+  const collisionLayer = map.layers.find(
+    (layer): layer is TiledTileLayerJson =>
+      layer.type === "tilelayer" && layer.name === "collision",
+  );
+  const objects = getMapObjects(map);
+  const primarySpawn = getPrimarySpawnObject(map);
+  const selectedObject = objects.find((obj) => obj.id === selectedObjectId) ?? null;
+
+  const activeTilesetRef =
+    map.tilesets.find((ref) => tilesetIdFromSource(ref.source) === activeTilesetId) ??
+    map.tilesets[0];
+  const activeTilesetRec = activeTilesetRef
+    ? bundle.tilesets[tilesetIdFromSource(activeTilesetRef.source)]
+    : undefined;
+
+  const cellPx = map.tilewidth * zoom;
   const boardWidthPx = map.width * cellPx;
   const boardHeightPx = map.height * cellPx;
-  const spawnTileX = primarySpawn ? Math.floor(primarySpawn.x / map.tileWidth) : null;
-  const spawnTileY = primarySpawn ? Math.floor(primarySpawn.y / map.tileHeight) : null;
+
+  const paletteScale = activeTilesetRec && activeTilesetRec.tileset.tilewidth <= 8 ? 2 : 2;
+  const selectedLocalTile =
+    activeTilesetRef &&
+    activeTilesetRec &&
+    selectedGid >= activeTilesetRef.firstgid &&
+    selectedGid < activeTilesetRef.firstgid + activeTilesetRec.tileset.tilecount
+      ? selectedGid - activeTilesetRef.firstgid
+      : null;
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-10 px-gutter py-10 md:grid-cols-[17rem_1fr]">
-      <aside className="flex flex-col gap-6">
-        <div className="flex flex-col gap-3 border-b border-rule pb-5">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-small font-medium">Map name</span>
+    <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-8 px-gutter py-10 md:grid-cols-[18rem_1fr]">
+      <aside className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3 border-b border-rule pb-4">
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium">Map name</span>
             <input
               type="text"
-              value={map.name}
-              onChange={(event) => {
-                setMap((prev) => (prev ? { ...prev, name: event.target.value } : prev));
-                setDirty(true);
-                setStatusMessage(null);
-              }}
-              className="w-full border border-rule bg-page px-3 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
+              value={displayName}
+              onChange={(event) =>
+                updateMapState((prev) => ({
+                  ...prev,
+                  properties: setTiledProp(prev.properties, "name", event.target.value),
+                }))
+              }
+              className="w-full border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
             />
           </label>
+
+          {sprites.length > 0 ? (
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium">Player sprite</span>
+              <select
+                value={playerSpriteId}
+                onChange={(event) =>
+                  updateMapState((prev) => ({
+                    ...prev,
+                    properties: setTiledProp(prev.properties, "playerSpriteId", event.target.value),
+                  }))
+                }
+                className="w-full border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
+              >
+                {sprites.map((sp) => (
+                  <option key={sp.id} value={sp.id}>
+                    {sp.sprite.name} ({sp.id})
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
           <form onSubmit={handleResize} className="flex flex-col gap-2">
             <div className="grid grid-cols-2 gap-2">
@@ -279,7 +431,7 @@ function MapEditorPage() {
                   max={MAX_MAP_DIMENSION}
                   value={widthInput}
                   onChange={(event) => setWidthInput(event.target.value)}
-                  className="w-full border border-rule bg-page px-2.5 py-1 font-mono text-small tabular-nums text-ink focus:border-link-hover focus:outline-none"
+                  className="w-full border border-rule bg-page px-2 py-1 font-mono text-small tabular-nums text-ink focus:border-link-hover focus:outline-none"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -290,136 +442,214 @@ function MapEditorPage() {
                   max={MAX_MAP_DIMENSION}
                   value={heightInput}
                   onChange={(event) => setHeightInput(event.target.value)}
-                  className="w-full border border-rule bg-page px-2.5 py-1 font-mono text-small tabular-nums text-ink focus:border-link-hover focus:outline-none"
+                  className="w-full border border-rule bg-page px-2 py-1 font-mono text-small tabular-nums text-ink focus:border-link-hover focus:outline-none"
                 />
               </label>
             </div>
             <button
               type="submit"
-              className="cursor-pointer border border-rule px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-link-hover hover:text-link-hover"
+              className="cursor-pointer border border-rule px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-link-hover hover:text-link-hover"
             >
-              Resize map ({map.width} × {map.height})
+              Resize ({map.width}×{map.height} · {map.tilewidth}px tiles)
             </button>
           </form>
         </div>
 
-        <div className="flex flex-col gap-2.5 border-b border-rule pb-5">
+        <div className="flex flex-col gap-2 border-b border-rule pb-4">
           <h2 className="text-small font-semibold">Tool</h2>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setTool("paint")}
-              className={`cursor-pointer border px-3 py-1.5 text-small transition-colors ${
-                tool === "paint"
-                  ? "border-ink bg-ink font-medium text-page"
-                  : "border-rule text-ink hover:border-link-hover"
-              }`}
-            >
-              Paint tile
-            </button>
-            <button
-              type="button"
-              onClick={() => setTool("spawn")}
-              className={`cursor-pointer border px-3 py-1.5 text-small transition-colors ${
-                tool === "spawn"
-                  ? "border-ink bg-ink font-medium text-page"
-                  : "border-rule text-ink hover:border-link-hover"
-              }`}
-            >
-              Set spawn
-            </button>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(
+              [
+                ["paint", "Paint tile"],
+                ["collision", "Collision"],
+                ["spawn", "Set spawn"],
+                ["select", "Inspect obj"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setTool(id);
+                  if (id === "collision") setShowCollision(true);
+                }}
+                className={`cursor-pointer border px-2.5 py-1.5 text-xs transition-colors ${
+                  tool === id
+                    ? "border-ink bg-ink font-medium text-page"
+                    : "border-rule text-ink hover:border-link-hover"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
           {primarySpawn ? (
             <p className="font-mono text-xs tabular-nums">
-              Spawn: tile ({spawnTileX}, {spawnTileY}) · px ({primarySpawn.x}, {primarySpawn.y})
+              Spawn ({primarySpawn.name}): px ({primarySpawn.x}, {primarySpawn.y})
             </p>
-          ) : (
-            <p className="text-xs">No spawn placed yet.</p>
-          )}
+          ) : null}
         </div>
 
-        <div className="flex flex-col gap-2.5 border-b border-rule pb-5">
-          <h2 className="text-small font-semibold">Layers</h2>
-          <div className="flex flex-col gap-1.5">
-            {map.layers.map((layer) => {
-              const active = layer.name === activeLayerName;
+        <div className="flex flex-col gap-2 border-b border-rule pb-4">
+          <h2 className="text-small font-semibold">Tile layers</h2>
+          <div className="flex flex-col gap-1">
+            {visualLayers.map((layer) => {
+              const active = tool === "paint" && layer.name === activeLayerName;
               return (
                 <button
-                  key={layer.name}
+                  key={layer.id}
                   type="button"
                   onClick={() => {
                     setActiveLayerName(layer.name);
                     setTool("paint");
                   }}
-                  className={`flex cursor-pointer items-baseline justify-between border-l-2 py-1.5 pl-3 text-left text-small transition-colors ${
+                  className={`flex cursor-pointer items-baseline justify-between border-l-2 py-1 pl-2.5 text-left text-xs transition-colors ${
                     active
                       ? "border-ink font-semibold"
                       : "border-transparent hover:border-link-hover"
                   }`}
                 >
                   <span className="font-mono">{layer.name}</span>
-                  <span className="text-xs">
-                    {layer.name === "ground" ? "below player" : "above player"}
-                  </span>
-                </button>
-              );
-            })}
-            <div className="flex items-baseline justify-between border-l-2 border-transparent py-1.5 pl-3 text-xs opacity-70">
-              <span className="font-mono">collision</span>
-              <span>schema stub (v2)</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-small font-semibold">Palette</h2>
-            <span className="font-mono text-xs">{tileset.id}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {tileset.palette.map((tile) => {
-              const selected = tool === "paint" && selectedGid === tile.gid;
-              return (
-                <button
-                  key={tile.gid}
-                  type="button"
-                  onClick={() => {
-                    setSelectedGid(tile.gid);
-                    setTool("paint");
-                  }}
-                  className={`flex cursor-pointer items-center gap-2 border p-1.5 text-left text-xs transition-colors ${
-                    selected ? "border-ink font-semibold" : "border-rule hover:border-link-hover"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="block shrink-0 border border-rule"
-                    style={{
-                      width: 24,
-                      height: 24,
-                      ...tileBackgroundStyle(tileset, tile.gid, 1.5),
-                    }}
-                  />
-                  <span className="truncate">{tile.label}</span>
+                  <span>{layer.visible ? "visible" : "hidden"}</span>
                 </button>
               );
             })}
             <button
               type="button"
               onClick={() => {
-                setSelectedGid(0);
-                setTool("paint");
+                setTool("collision");
+                setShowCollision(true);
               }}
-              className={`col-span-2 flex cursor-pointer items-center justify-between border px-2.5 py-1.5 text-xs transition-colors ${
-                tool === "paint" && selectedGid === 0
+              className={`flex cursor-pointer items-baseline justify-between border-l-2 py-1 pl-2.5 text-left text-xs transition-colors ${
+                tool === "collision"
                   ? "border-ink font-semibold"
-                  : "border-rule hover:border-link-hover"
+                  : "border-transparent hover:border-link-hover"
               }`}
             >
-              <span>Eraser (empty tile)</span>
-              <span className="font-mono">gid 0</span>
+              <span className="font-mono">collision</span>
+              <span>
+                {collisionLayer ? `${collisionLayer.data.filter(Boolean).length} solid` : "none"}
+              </span>
             </button>
           </div>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-small font-semibold">Palette</h2>
+            <span className="font-mono text-xs">gid {selectedGid}</span>
+          </div>
+
+          {map.tilesets.length > 1 ? (
+            <select
+              aria-label="Active tileset"
+              value={activeTilesetRef ? tilesetIdFromSource(activeTilesetRef.source) : ""}
+              onChange={(event) => {
+                const nextId = event.target.value;
+                setActiveTilesetId(nextId);
+                const ref = map.tilesets.find((r) => tilesetIdFromSource(r.source) === nextId);
+                if (ref) setSelectedGid(ref.firstgid);
+                setTool("paint");
+              }}
+              className="w-full border border-rule bg-page px-2 py-1 text-xs text-ink focus:border-link-hover focus:outline-none"
+            >
+              {map.tilesets.map((ref) => {
+                const id = tilesetIdFromSource(ref.source);
+                const rec = bundle.tilesets[id];
+                return (
+                  <option key={id} value={id}>
+                    {rec?.tileset.name ?? id} (gid {ref.firstgid}+)
+                  </option>
+                );
+              })}
+            </select>
+          ) : null}
+
+          {activeTilesetRec && activeTilesetRef ? (
+            <div className="max-h-64 overflow-auto border border-rule bg-page p-2">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={`Pick tile from ${activeTilesetRec.tileset.name}`}
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  const localX = (event.clientX - rect.left) / paletteScale;
+                  const localY = (event.clientY - rect.top) / paletteScale;
+                  const ts = activeTilesetRec.tileset;
+                  const col = Math.floor((localX - ts.margin) / (ts.tilewidth + ts.spacing));
+                  const row = Math.floor((localY - ts.margin) / (ts.tileheight + ts.spacing));
+                  if (col < 0 || row < 0 || col >= ts.columns) return;
+                  const localId = row * ts.columns + col;
+                  if (localId < 0 || localId >= ts.tilecount) return;
+                  setSelectedGid(activeTilesetRef.firstgid + localId);
+                  setTool("paint");
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setTool("paint");
+                  }
+                }}
+                style={{
+                  position: "relative",
+                  width: activeTilesetRec.tileset.imagewidth * paletteScale,
+                  height: activeTilesetRec.tileset.imageheight * paletteScale,
+                  cursor: "crosshair",
+                }}
+              >
+                <img
+                  src={activeTilesetRec.imageUrl}
+                  alt={activeTilesetRec.tileset.name}
+                  draggable={false}
+                  style={{
+                    width: activeTilesetRec.tileset.imagewidth * paletteScale,
+                    height: activeTilesetRec.tileset.imageheight * paletteScale,
+                    imageRendering: "pixelated",
+                    display: "block",
+                  }}
+                />
+                {selectedLocalTile !== null ? (
+                  <div
+                    style={{
+                      position: "absolute",
+                      left:
+                        (activeTilesetRec.tileset.margin +
+                          (selectedLocalTile % activeTilesetRec.tileset.columns) *
+                            (activeTilesetRec.tileset.tilewidth +
+                              activeTilesetRec.tileset.spacing)) *
+                        paletteScale,
+                      top:
+                        (activeTilesetRec.tileset.margin +
+                          Math.floor(selectedLocalTile / activeTilesetRec.tileset.columns) *
+                            (activeTilesetRec.tileset.tileheight +
+                              activeTilesetRec.tileset.spacing)) *
+                        paletteScale,
+                      width: activeTilesetRec.tileset.tilewidth * paletteScale,
+                      height: activeTilesetRec.tileset.tileheight * paletteScale,
+                      outline: "2px solid var(--color-link-hover)",
+                      pointerEvents: "none",
+                    }}
+                  />
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedGid(0);
+              setTool("paint");
+            }}
+            className={`flex cursor-pointer items-center justify-between border px-2.5 py-1.5 text-xs transition-colors ${
+              tool === "paint" && selectedGid === 0
+                ? "border-ink font-semibold"
+                : "border-rule hover:border-link-hover"
+            }`}
+          >
+            <span>Eraser (empty tile)</span>
+            <span className="font-mono">gid 0</span>
+          </button>
         </div>
       </aside>
 
@@ -431,19 +661,19 @@ function MapEditorPage() {
                 Maps
               </Link>
               <span>/</span>
-              <span className="font-mono">{map.id}</span>
+              <span className="font-mono">{bundle.id}</span>
             </div>
             <h1 className="font-serif text-title font-medium tracking-tight text-headline">
-              {map.name}
+              {displayName}
             </h1>
             <p className="font-mono text-xs">
-              {filePath}
+              {bundle.filePath}
               {dirty ? " · unsaved changes" : ""}
             </p>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-4 text-small">
-            <Link to="/cms/maps/$mapId/play" params={{ mapId: map.id }} className="link">
+            <Link to="/cms/maps/$mapId/play" params={{ mapId: bundle.id }} className="link">
               Play / test
             </Link>
             <button
@@ -456,6 +686,12 @@ function MapEditorPage() {
             </button>
           </div>
         </div>
+
+        {mapNote ? (
+          <p className="border border-rule px-4 py-2 text-xs">
+            <strong>Note:</strong> {mapNote}
+          </p>
+        ) : null}
 
         {errorMessage ? (
           <p role="alert" className="border border-rule px-4 py-2.5 text-small">
@@ -474,7 +710,16 @@ function MapEditorPage() {
                 onChange={(event) => setShowGrid(event.target.checked)}
                 className="accent-link-hover"
               />
-              <span>Show grid</span>
+              <span>Grid</span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={showCollision}
+                onChange={(event) => setShowCollision(event.target.checked)}
+                className="accent-link-hover"
+              />
+              <span>Collision</span>
             </label>
             <span className="flex items-center gap-2">
               <span>Zoom</span>
@@ -494,15 +739,15 @@ function MapEditorPage() {
           </div>
           <span className="font-mono tabular-nums">
             {hoverCell
-              ? `Tile (${hoverCell.x}, ${hoverCell.y}) · px (${hoverCell.x * map.tileWidth}, ${hoverCell.y * map.tileHeight})`
-              : "Click or drag to paint · right-click to erase"}
+              ? `Tile (${hoverCell.x}, ${hoverCell.y}) · px (${hoverCell.x * map.tilewidth}, ${hoverCell.y * map.tileheight})`
+              : "Click/drag to paint · right-click to erase"}
           </span>
         </div>
 
         <div className="overflow-auto border border-rule p-4">
           <div
             role="grid"
-            aria-label={`Tile grid for ${map.name}`}
+            aria-label={`Tile grid for ${displayName}`}
             onContextMenu={(event) => event.preventDefault()}
             onPointerLeave={() => setHoverCell(null)}
             style={{
@@ -517,9 +762,7 @@ function MapEditorPage() {
             {Array.from({ length: map.height }, (_, tileY) =>
               Array.from({ length: map.width }, (_, tileX) => {
                 const idx = tileY * map.width + tileX;
-                const groundGid = map.layers[0]?.data[idx] ?? 0;
-                const overheadGid = map.layers[1]?.data[idx] ?? 0;
-                const isSpawn = spawnTileX === tileX && spawnTileY === tileY;
+                const isSolid = (collisionLayer?.data[idx] ?? 0) !== 0;
 
                 return (
                   <div
@@ -529,13 +772,14 @@ function MapEditorPage() {
                     data-tile-y={tileY}
                     onPointerDown={(event) => {
                       event.preventDefault();
+                      if (tool === "select") return;
                       const erase = event.button === 2;
                       paintingRef.current = { active: true, erase };
                       applyCellAction(tileX, tileY, erase);
                     }}
                     onPointerEnter={() => {
                       setHoverCell({ x: tileX, y: tileY });
-                      if (paintingRef.current.active) {
+                      if (paintingRef.current.active && tool !== "select") {
                         applyCellAction(tileX, tileY, paintingRef.current.erase);
                       }
                     }}
@@ -545,42 +789,37 @@ function MapEditorPage() {
                       top: tileY * cellPx,
                       width: cellPx,
                       height: cellPx,
-                      boxShadow: showGrid ? "inset 0 0 0 0.5px rgba(29, 33, 28, 0.22)" : undefined,
+                      boxShadow: showGrid ? "inset 0 0 0 0.5px rgba(29, 33, 28, 0.16)" : undefined,
                     }}
-                    className="cursor-crosshair"
+                    className={tool === "select" ? "cursor-default" : "cursor-crosshair"}
                   >
-                    {groundGid > 0 ? (
+                    {visualLayers.map((layer) => {
+                      if (!layer.visible) return null;
+                      const rawGid = layer.data[idx] ?? 0;
+                      if (stripTileFlags(rawGid) === 0) return null;
+                      const ts = findTileset(engineMap.tilesets, rawGid);
+                      if (!ts) return null;
+                      const sz = sheetSizesByImage.get(ts.image);
+                      if (!sz) return null;
+                      return (
+                        <div
+                          key={layer.id}
+                          style={{
+                            position: "absolute",
+                            inset: 0,
+                            opacity: layer.opacity,
+                            ...tileStyle(ts, rawGid, zoom, sz),
+                          }}
+                        />
+                      );
+                    })}
+                    {showCollision && isSolid ? (
                       <div
                         style={{
                           position: "absolute",
                           inset: 0,
-                          ...tileBackgroundStyle(tileset, groundGid, zoom),
-                        }}
-                      />
-                    ) : null}
-                    {overheadGid > 0 ? (
-                      <div
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          opacity: activeLayerName === "ground" ? 0.72 : 1,
-                          ...tileBackgroundStyle(tileset, overheadGid, zoom),
-                        }}
-                      />
-                    ) : null}
-                    {isSpawn ? (
-                      <div
-                        title={`Spawn "${primarySpawn?.name ?? "default"}"`}
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          backgroundImage: `url(${JSON.stringify(PLAYER_SPRITE.sheet)})`,
-                          backgroundRepeat: "no-repeat",
-                          backgroundSize: `${PLAYER_SPRITE.width * PLAYER_SPRITE.columns * zoom}px ${PLAYER_SPRITE.height * 3 * zoom}px`,
-                          backgroundPosition: "0px 0px",
-                          imageRendering: "pixelated",
-                          outline: "2px solid var(--color-link-hover)",
-                          outlineOffset: "-2px",
+                          backgroundColor: "rgba(210, 48, 48, 0.34)",
+                          pointerEvents: "none",
                         }}
                       />
                     ) : null}
@@ -588,15 +827,220 @@ function MapEditorPage() {
                 );
               }),
             )}
+
+            {/* Object overlays (spawns, NPCs, signs, warps) */}
+            {objects.map((obj) => {
+              const isSelected = obj.id === selectedObjectId;
+              const spriteId = getStringProp(obj.properties, "spriteId");
+              const spRec =
+                obj.type === "spawn" && obj.name === "default"
+                  ? playerSpriteRec
+                  : spriteId
+                    ? spritesById.get(spriteId)
+                    : undefined;
+              const isWarp = obj.type === "warp";
+              const isSpawn = obj.type === "spawn";
+
+              return (
+                <button
+                  key={obj.id}
+                  type="button"
+                  title={`${obj.type}: ${obj.name || obj.id}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setSelectedObjectId(obj.id);
+                    setTool("select");
+                  }}
+                  style={{
+                    position: "absolute",
+                    left: obj.x * zoom,
+                    top: obj.y * zoom,
+                    width: Math.max(8, obj.width || 16) * zoom,
+                    height: Math.max(8, obj.height || 16) * zoom,
+                    pointerEvents: tool === "select" ? "auto" : "none",
+                    border: isSelected
+                      ? "2px solid var(--color-link-hover)"
+                      : isWarp
+                        ? "1.5px dashed #0d9b8a"
+                        : isSpawn
+                          ? "1.5px solid var(--color-link-hover)"
+                          : "1px solid rgba(29, 33, 28, 0.45)",
+                    backgroundColor: isWarp ? "rgba(18, 165, 148, 0.22)" : "transparent",
+                    backgroundImage: spRec ? `url(${JSON.stringify(spRec.imageUrl)})` : undefined,
+                    backgroundRepeat: "no-repeat",
+                    backgroundSize: spRec
+                      ? `${spRec.sprite.imageWidth * zoom}px ${spRec.sprite.imageHeight * zoom}px`
+                      : undefined,
+                    backgroundPosition: "0px 0px",
+                    imageRendering: "pixelated",
+                  }}
+                  className="cursor-pointer"
+                />
+              );
+            })}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-rule pt-4 text-xs">
-          <span>
-            Objects: {map.objects.length} (
-            {map.objects.map((o) => `${o.type}:${o.name || o.id}`).join(", ")})
-          </span>
-          <span>Schema v{map.version} · NPC, sign & warp stubs ready</span>
+        {/* Objects & Dialogue Editor */}
+        <div className="grid grid-cols-1 gap-6 border-t border-rule pt-5 lg:grid-cols-[15rem_1fr]">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-small font-semibold">Objects ({objects.length})</h2>
+            {objects.length === 0 ? (
+              <p className="text-xs">No objects on this map.</p>
+            ) : (
+              <ul className="max-h-56 divide-y divide-rule overflow-auto border border-rule">
+                {objects.map((obj) => {
+                  const selected = obj.id === selectedObjectId;
+                  return (
+                    <li key={obj.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedObjectId(obj.id)}
+                        className={`flex w-full cursor-pointer items-baseline justify-between gap-2 px-3 py-2 text-left text-xs transition-colors ${
+                          selected ? "bg-ink text-page font-medium" : "hover:text-link-hover"
+                        }`}
+                      >
+                        <span className="truncate">{obj.name || `${obj.type} #${obj.id}`}</span>
+                        <span className="shrink-0 font-mono opacity-80">{obj.type}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <h2 className="text-small font-semibold">Object inspector</h2>
+            {!selectedObject ? (
+              <p className="text-xs">
+                Select an object from the list (or switch to Inspect obj and click on the map) to
+                view or edit its dialogue, sprite, or warp target.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-3 border border-rule p-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-medium">Name</span>
+                    <input
+                      type="text"
+                      value={selectedObject.name}
+                      onChange={(event) =>
+                        updateSelectedObject((obj) => ({ ...obj, name: event.target.value }))
+                      }
+                      className="border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
+                    />
+                  </label>
+                  <div className="flex flex-col justify-end font-mono text-xs tabular-nums">
+                    <span>
+                      type: {selectedObject.type} · id: {selectedObject.id}
+                    </span>
+                    <span>
+                      pos: ({selectedObject.x}, {selectedObject.y}) px · size:{" "}
+                      {selectedObject.width}×{selectedObject.height}
+                    </span>
+                  </div>
+                </div>
+
+                {selectedObject.type === "npc" || selectedObject.type === "sign" ? (
+                  <>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-medium">Sprite</span>
+                        <select
+                          value={getStringProp(selectedObject.properties, "spriteId")}
+                          onChange={(event) =>
+                            updateSelectedObject((obj) => ({
+                              ...obj,
+                              properties: setTiledProp(
+                                obj.properties,
+                                "spriteId",
+                                event.target.value || undefined,
+                              ),
+                            }))
+                          }
+                          className="border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
+                        >
+                          <option value="">None (invisible zone)</option>
+                          {sprites.map((sp) => (
+                            <option key={sp.id} value={sp.id}>
+                              {sp.sprite.name} ({sp.id})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-medium">Facing</span>
+                        <select
+                          value={getStringProp(selectedObject.properties, "facing", "down")}
+                          onChange={(event) =>
+                            updateSelectedObject((obj) => ({
+                              ...obj,
+                              properties: setTiledProp(
+                                obj.properties,
+                                "facing",
+                                event.target.value as Direction,
+                              ),
+                            }))
+                          }
+                          className="border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
+                        >
+                          <option value="down">down</option>
+                          <option value="up">up</option>
+                          <option value="left">left</option>
+                          <option value="right">right</option>
+                        </select>
+                      </label>
+                    </div>
+
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-medium">
+                        Dialogue (separate pages with a line containing <code>---</code>)
+                      </span>
+                      <textarea
+                        rows={6}
+                        value={getStringProp(selectedObject.properties, "dialogue")}
+                        placeholder="Dialogue text shown when interacting with this object..."
+                        onChange={(event) =>
+                          updateSelectedObject((obj) => ({
+                            ...obj,
+                            properties: setTiledProp(
+                              obj.properties,
+                              "dialogue",
+                              event.target.value || undefined,
+                            ),
+                          }))
+                        }
+                        className="w-full resize-y border border-rule bg-page p-3 font-mono text-xs leading-relaxed text-ink focus:border-link-hover focus:outline-none"
+                      />
+                    </label>
+                  </>
+                ) : null}
+
+                {selectedObject.type === "warp" ? (
+                  <dl className="grid grid-cols-2 gap-2 font-mono text-xs">
+                    <div>
+                      <dt className="opacity-70">targetMap</dt>
+                      <dd>{getStringProp(selectedObject.properties, "targetMap")}</dd>
+                    </div>
+                    <div>
+                      <dt className="opacity-70">targetSpawn</dt>
+                      <dd>{getStringProp(selectedObject.properties, "targetSpawn")}</dd>
+                    </div>
+                    <div>
+                      <dt className="opacity-70">trigger</dt>
+                      <dd>{getStringProp(selectedObject.properties, "trigger", "step")}</dd>
+                    </div>
+                    <div>
+                      <dt className="opacity-70">facing</dt>
+                      <dd>{getStringProp(selectedObject.properties, "facing", "down")}</dd>
+                    </div>
+                  </dl>
+                ) : null}
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </div>

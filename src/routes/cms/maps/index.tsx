@@ -4,10 +4,14 @@ import { slugify } from "../../../lib/content/registry";
 import {
   DEFAULT_MAP_HEIGHT,
   DEFAULT_MAP_WIDTH,
+  DEFAULT_PLAYER_SPRITE_ID,
+  DEFAULT_TILESET_ID,
   MAX_MAP_DIMENSION,
   MIN_MAP_DIMENSION,
-  type ResumeMapSummary,
-} from "../../../lib/game/map-schema";
+  type MapSummary,
+  type SpriteRecord,
+  type TilesetRecord,
+} from "../../../lib/game/tiled-schema";
 
 export const Route = createFileRoute("/cms/maps/")({
   head: () => ({
@@ -18,7 +22,9 @@ export const Route = createFileRoute("/cms/maps/")({
 
 function MapsListPage() {
   const navigate = useNavigate();
-  const [maps, setMaps] = useState<ResumeMapSummary[]>([]);
+  const [maps, setMaps] = useState<MapSummary[]>([]);
+  const [tilesets, setTilesets] = useState<TilesetRecord[]>([]);
+  const [sprites, setSprites] = useState<SpriteRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -30,21 +36,31 @@ function MapsListPage() {
   const [idTouched, setIdTouched] = useState(false);
   const [newWidth, setNewWidth] = useState(String(DEFAULT_MAP_WIDTH));
   const [newHeight, setNewHeight] = useState(String(DEFAULT_MAP_HEIGHT));
+  const [newTilesetId, setNewTilesetId] = useState<string>(DEFAULT_TILESET_ID);
+  const [newPlayerSpriteId, setNewPlayerSpriteId] = useState<string>(DEFAULT_PLAYER_SPRITE_ID);
   const [creating, setCreating] = useState(false);
 
-  const loadMaps = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setErrorMessage(null);
     try {
-      const response = await fetch("/__cms/api/maps");
-      const data = (await response.json()) as {
-        maps?: ResumeMapSummary[];
-        error?: string;
-      };
-      if (!response.ok) {
-        throw new Error(data.error ?? "Failed to load maps.");
+      const [mapsRes, tsRes, spRes] = await Promise.all([
+        fetch("/__cms/api/maps"),
+        fetch("/__cms/api/tilesets"),
+        fetch("/__cms/api/sprites"),
+      ]);
+      const mapsData = (await mapsRes.json()) as { maps?: MapSummary[]; error?: string };
+      if (!mapsRes.ok) throw new Error(mapsData.error ?? "Failed to load maps.");
+      setMaps(mapsData.maps ?? []);
+
+      if (tsRes.ok) {
+        const tsData = (await tsRes.json()) as { tilesets?: TilesetRecord[] };
+        setTilesets(tsData.tilesets ?? []);
       }
-      setMaps(data.maps ?? []);
+      if (spRes.ok) {
+        const spData = (await spRes.json()) as { sprites?: SpriteRecord[] };
+        setSprites(spData.sprites ?? []);
+      }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Could not reach local CMS API.");
     } finally {
@@ -53,8 +69,8 @@ function MapsListPage() {
   }, []);
 
   useEffect(() => {
-    void loadMaps();
-  }, [loadMaps]);
+    void loadData();
+  }, [loadData]);
 
   const handleCreate = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -74,16 +90,18 @@ function MapsListPage() {
           id: newId.trim() || undefined,
           width,
           height,
+          tilesetId: newTilesetId,
+          playerSpriteId: newPlayerSpriteId,
         }),
       });
       const data = (await response.json()) as {
-        map?: { id: string };
+        id?: string;
         error?: string;
       };
-      if (!response.ok || !data.map) {
+      if (!response.ok || !data.id) {
         throw new Error(data.error ?? "Failed to create map.");
       }
-      await navigate({ to: "/cms/maps/$mapId", params: { mapId: data.map.id } });
+      await navigate({ to: "/cms/maps/$mapId", params: { mapId: data.id } });
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to create map.");
     } finally {
@@ -91,7 +109,7 @@ function MapsListPage() {
     }
   };
 
-  const handleDuplicate = async (source: ResumeMapSummary) => {
+  const handleDuplicate = async (source: MapSummary) => {
     if (busyId) return;
     setBusyId(source.id);
     setErrorMessage(null);
@@ -125,7 +143,7 @@ function MapsListPage() {
       if (!response.ok) {
         throw new Error(data.error ?? "Failed to duplicate map.");
       }
-      await loadMaps();
+      await loadData();
       setStatusMessage(`Duplicated to ${data.filePath ?? candidateId}`);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to duplicate map.");
@@ -149,8 +167,8 @@ function MapsListPage() {
         throw new Error(data.error ?? "Failed to delete map.");
       }
       setConfirmDeleteId(null);
-      await loadMaps();
-      setStatusMessage(`Deleted content/maps/${mapId}.json`);
+      await loadData();
+      setStatusMessage(`Deleted content/maps/${mapId}.tmj`);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to delete map.");
     } finally {
@@ -164,7 +182,7 @@ function MapsListPage() {
         <div className="flex flex-col gap-1">
           <h2 className="text-small font-semibold">New map</h2>
           <p className="text-xs">
-            Saved as versioned JSON under <code className="font-mono">content/maps/</code>.
+            Saved as Tiled JSON under <code className="font-mono">content/maps/*.tmj</code>.
           </p>
         </div>
 
@@ -175,7 +193,7 @@ function MapsListPage() {
               type="text"
               required
               value={newName}
-              placeholder="Overworld"
+              placeholder="New Room"
               onChange={(event) => {
                 const value = event.target.value;
                 setNewName(value);
@@ -193,7 +211,7 @@ function MapsListPage() {
               type="text"
               required
               value={newId}
-              placeholder="overworld"
+              placeholder="new-room"
               onChange={(event) => {
                 setIdTouched(true);
                 setNewId(event.target.value);
@@ -227,6 +245,40 @@ function MapsListPage() {
             </label>
           </div>
 
+          {tilesets.length > 0 ? (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-small font-medium">Tileset</span>
+              <select
+                value={newTilesetId}
+                onChange={(event) => setNewTilesetId(event.target.value)}
+                className="w-full border border-rule bg-page px-3 py-2 text-small text-ink focus:border-link-hover focus:outline-none"
+              >
+                {tilesets.map((ts) => (
+                  <option key={ts.id} value={ts.id}>
+                    {ts.tileset.name} ({ts.tileset.tilewidth}×{ts.tileset.tileheight})
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+
+          {sprites.length > 0 ? (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-small font-medium">Player sprite</span>
+              <select
+                value={newPlayerSpriteId}
+                onChange={(event) => setNewPlayerSpriteId(event.target.value)}
+                className="w-full border border-rule bg-page px-3 py-2 text-small text-ink focus:border-link-hover focus:outline-none"
+              >
+                {sprites.map((sp) => (
+                  <option key={sp.id} value={sp.id}>
+                    {sp.sprite.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+
           <button
             type="submit"
             disabled={creating}
@@ -243,7 +295,7 @@ function MapsListPage() {
             <h1 className="font-serif text-title font-medium tracking-tight text-headline">
               Resume Maps
             </h1>
-            <p className="font-mono text-xs">content/maps/*.json</p>
+            <p className="font-mono text-xs">content/maps/*.tmj (Tiled JSON + external .tsj)</p>
           </div>
           <span className="text-small tabular-nums">
             {maps.length} {maps.length === 1 ? "map" : "maps"}
@@ -286,13 +338,12 @@ function MapsListPage() {
                     <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs tabular-nums">
                       <span className="font-mono">{item.filePath}</span>
                       <span>
-                        {item.width} × {item.height} tiles ({item.width * item.tileWidth} ×{" "}
-                        {item.height * item.tileHeight} px)
+                        {item.width}×{item.height} ({item.tileWidth}×{item.tileHeight}px tiles)
                       </span>
-                      <span>
-                        {item.spawnCount} {item.spawnCount === 1 ? "spawn" : "spawns"}
-                      </span>
+                      <span>{item.objectCount} objects</span>
+                      {item.hasCollision ? <span>collision</span> : null}
                     </p>
+                    {item.note ? <p className="text-xs italic">{item.note}</p> : null}
                   </div>
 
                   <div className="flex flex-wrap items-baseline gap-4 text-small">

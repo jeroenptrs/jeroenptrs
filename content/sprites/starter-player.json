@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "starter-player",
+  "name": "Starter Player",
+  "image": "../../public/game/sprites/starter-player.png",
+  "imageWidth": 64,
+  "imageHeight": 48,
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "columns": 4,
+  "margin": 0,
+  "spacing": 0,
+  "chromaKey": null,
+  "directions": {
+    "down": {
+      "idle": 0,
+      "walk": [4, 8]
+    },
+    "up": {
+      "idle": 1,
+      "walk": [5, 9]
+    },
+    "left": {
+      "idle": 2,
+      "walk": [6, 10]
+    },
+    "right": {
+      "idle": 3,
+      "walk": [7, 11]
+    }
+  }
+}

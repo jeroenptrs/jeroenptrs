@@ -1,0 +1,15 @@
+{
+  "name": "Overworld_Final",
+  "image": "../game/images/overworld-final.png",
+  "imagewidth": 464,
+  "imageheight": 400,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "columns": 58,
+  "tilecount": 2900,
+  "margin": 0,
+  "spacing": 0,
+  "type": "tileset",
+  "tiledversion": "1.11.0",
+  "version": "1.10"
+}

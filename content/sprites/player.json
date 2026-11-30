@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "player",
+  "name": "Resume Player",
+  "image": "../game/images/player.png",
+  "imageWidth": 96,
+  "imageHeight": 16,
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "columns": 6,
+  "margin": 0,
+  "spacing": 0,
+  "chromaKey": "#05ff00",
+  "directions": {
+    "down": {
+      "idle": 0,
+      "walk": [0, 1]
+    },
+    "up": {
+      "idle": 2,
+      "walk": [2, 3]
+    },
+    "left": {
+      "idle": 4,
+      "walk": [4, 5],
+      "flipX": true
+    },
+    "right": {
+      "idle": 4,
+      "walk": [4, 5]
+    }
+  }
+}

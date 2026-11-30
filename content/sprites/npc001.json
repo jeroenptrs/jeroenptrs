@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "npc001",
+  "name": "Road Worker NPC",
+  "image": "../game/images/npc001.png",
+  "imageWidth": 48,
+  "imageHeight": 16,
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "columns": 3,
+  "margin": 0,
+  "spacing": 0,
+  "chromaKey": "#65ff00",
+  "directions": {
+    "down": {
+      "idle": 0,
+      "walk": [0]
+    },
+    "up": {
+      "idle": 1,
+      "walk": [1]
+    },
+    "left": {
+      "idle": 2,
+      "walk": [2],
+      "flipX": true
+    },
+    "right": {
+      "idle": 2,
+      "walk": [2]
+    }
+  }
+}
