@@ -382,7 +382,7 @@ function MapEditorPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-8 px-gutter py-10 md:grid-cols-[18rem_1fr]">
-      <aside className="flex flex-col gap-5">
+      <aside className="flex min-w-0 flex-col gap-5">
         <div className="flex flex-col gap-3 border-b border-rule pb-4">
           <label className="flex flex-col gap-1">
             <span className="text-xs font-medium">Map name</span>
@@ -566,7 +566,10 @@ function MapEditorPage() {
           ) : null}
 
           {activeTilesetRec && activeTilesetRef ? (
-            <div className="max-h-64 overflow-auto border border-rule bg-page p-2">
+            <div
+              className="max-h-64 overflow-auto border border-rule bg-page p-2"
+              style={{ maxHeight: "16rem", overflow: "auto" }}
+            >
               <div
                 role="button"
                 tabIndex={0}

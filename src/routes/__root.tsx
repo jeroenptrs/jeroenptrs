@@ -5,6 +5,12 @@ import newsreaderNormalUrl from "../../design/fonts/newsreader-latin-opsz-normal
 import { SiteLayout } from "../components/SiteLayout";
 import appCss from "../styles.css?url";
 
+// In Vite dev, `/src/styles.css` is content-negotiated (JS module vs CSS by Accept header),
+// which can collide behind Cloudflare/browser caches. `?direct` is always served as text/css.
+const stylesheetHref = import.meta.env.DEV
+  ? `${appCss}${appCss.includes("?") ? "&" : "?"}direct`
+  : appCss;
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -28,7 +34,7 @@ export const Route = createRootRoute({
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
-      { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: stylesheetHref },
       {
         rel: "alternate",
         type: "application/rss+xml",

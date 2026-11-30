@@ -182,6 +182,48 @@ export function localCmsPlugin(): Plugin {
       rootDir = config.root;
     },
     configureServer(server) {
+      // Prevent browser or Cloudflare edge caching/content-negotiation collisions on dev CSS.
+      server.middlewares.use((req, res, next) => {
+        const rawUrl = req.url ?? "";
+        const pathname = rawUrl.split("?")[0] ?? "";
+        if (pathname === "/src/styles.css" || pathname === "/@tanstack-start/styles.css") {
+          const origSetHeader = res.setHeader.bind(res);
+          const origWriteHead = res.writeHead.bind(res);
+
+          const applyNoStoreHeaders = () => {
+            origSetHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+            origSetHeader("CDN-Cache-Control", "no-store");
+            origSetHeader("Cloudflare-CDN-Cache-Control", "no-store");
+            const existingVary = res.getHeader("Vary");
+            const varyParts = new Set(
+              String(existingVary ?? "")
+                .split(",")
+                .map((part) => part.trim())
+                .filter(Boolean),
+            );
+            varyParts.add("Origin");
+            varyParts.add("Accept");
+            origSetHeader("Vary", Array.from(varyParts).join(", "));
+          };
+
+          res.setHeader = ((name: string, value: number | string | readonly string[]) => {
+            const lower = name.toLowerCase();
+            if (lower === "cache-control" || lower === "etag") {
+              return res;
+            }
+            return origSetHeader(name, value);
+          }) as typeof res.setHeader;
+
+          res.writeHead = ((...args: unknown[]) => {
+            applyNoStoreHeaders();
+            return Reflect.apply(origWriteHead, res, args);
+          }) as typeof res.writeHead;
+
+          applyNoStoreHeaders();
+        }
+        next();
+      });
+
       server.middlewares.use((req, res, next) => {
         const rawUrl = req.url ?? "";
 

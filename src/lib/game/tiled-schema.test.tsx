@@ -240,7 +240,7 @@ describe("GB Studio RLE collision decoder & importer helpers", () => {
 describe("Imported resume maps integrity", () => {
   const repoRoot = path.resolve(process.cwd());
 
-  it("loads all 6 repo .tmj maps cleanly and validates every warp target spawn", async () => {
+  it("loads all imported resume .tmj maps cleanly and validates every warp target spawn", async () => {
     const summaries = await listMaps(repoRoot);
     const ids = summaries.map((s) => s.id);
     expect(ids).toEqual(
@@ -250,7 +250,6 @@ describe("Imported resume maps integrity", () => {
         "indoors-education",
         "indoors-current-experience",
         "indoors-past-experience",
-        "starter-courtyard",
       ]),
     );
 
