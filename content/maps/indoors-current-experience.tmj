@@ -1972,6 +1972,16 @@
               "name": "dialogue",
               "type": "string",
               "value": "I started at Twipe\nin May of 2021,\n---\njoining their\nReact Native team.\n---\nMy goal was to\nhelp modernize\ntheir approach to\n---\nboth their web and\nmobile products.\n---\nPotentially even\nconsolidating\nthem.\n---\nBeing a passionate\nadvocate both for\nReact and TS,\n---\nthis is where I\nalso grew to love\nReact Native.\n---\nAt Twipe, I've had\nthe pleasure of\nspearheading many\n---\nkey features, but\nthe ones I'm most\nproud of are:\n---\nA suite of native\naudio playback\nfeatures, both\n---\nText To Speech and\nexternal audio\nplayback.\n---\nAnd introducing\nDark Mode support\nin their apps,\n---\nwhich previously\nonly supported\nLight Mode.\n---\nThis allowed me to\nalso introduce a\nshareable Design\n---\nSystem and tokens\nusable across apps\nand designs."
+            },
+            {
+              "name": "npcId",
+              "type": "string",
+              "value": "jeroen"
+            },
+            {
+              "name": "facePlayerOnTalk",
+              "type": "bool",
+              "value": true
             }
           ]
         },

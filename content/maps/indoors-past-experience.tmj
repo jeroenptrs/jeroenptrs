@@ -1582,6 +1582,16 @@
               "name": "dialogue",
               "type": "string",
               "value": "The items on the\ndesks represent my\n---\npast work experien\nces, try interacti\nng with them!"
+            },
+            {
+              "name": "npcId",
+              "type": "string",
+              "value": "jeroen"
+            },
+            {
+              "name": "facePlayerOnTalk",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1595,11 +1605,6 @@
           "height": 16,
           "visible": true,
           "properties": [
-            {
-              "name": "spriteId",
-              "type": "string",
-              "value": "signpost"
-            },
             {
               "name": "facing",
               "type": "string",
@@ -1623,11 +1628,6 @@
           "visible": true,
           "properties": [
             {
-              "name": "spriteId",
-              "type": "string",
-              "value": "signpost"
-            },
-            {
               "name": "facing",
               "type": "string",
               "value": "down"
@@ -1649,11 +1649,6 @@
           "height": 16,
           "visible": true,
           "properties": [
-            {
-              "name": "spriteId",
-              "type": "string",
-              "value": "signpost"
-            },
             {
               "name": "facing",
               "type": "string",

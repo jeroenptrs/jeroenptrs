@@ -1,9 +1,9 @@
 {
   "version": 1,
   "mapId": "indoors-hobbies",
-  "sourceHash": "5f9aa5e842614f955d46bf1802e616ec4001ce09beee277b5d93514c037a63ec",
+  "sourceHash": "8bd4931d5db6355e1b5e62af570336b7b7847ec8653676db5cbab8866fecf12e",
   "sources": {
-    "content/maps/indoors-hobbies.tmj": "cf3c006dbcd60991a94ba9b32a2b6d98c62d78736e900c025ea5b072925babf2",
+    "content/maps/indoors-hobbies.tmj": "c7dd49291329f447c0818e1794689c2792887828995e0529523a3bb42a3ba58f",
     "content/tilesets/overworld-final.tsj": "46d23810321d8616bfca2f9e3f339e57758bdb35867d6e8f548a0b3d68265bf3",
     "content/game/images/overworld-final.png": "33b95243748fb0598a388151add7d563470524a3ab2a58ec5c4a050b716de784",
     "content/tilesets/house.tsj": "93319a69acc028cbc643c461465ec7eae4a120f4a1aed509e0292548f0dd3b7f",
@@ -27,7 +27,7 @@
       "chunks": [
         {
           "file": "tile-layer-1.png",
-          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-1.png?h=5f9aa5e842",
+          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-1.png?h=8bd4931d5d",
           "x": 0,
           "y": 0,
           "width": 160,
@@ -48,7 +48,7 @@
       "chunks": [
         {
           "file": "tile-layer-2.png",
-          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-2.png?h=5f9aa5e842",
+          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-2.png?h=8bd4931d5d",
           "x": 0,
           "y": 0,
           "width": 160,
@@ -69,7 +69,7 @@
       "chunks": [
         {
           "file": "tile-layer-3.png",
-          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-3.png?h=5f9aa5e842",
+          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-3.png?h=8bd4931d5d",
           "x": 0,
           "y": 0,
           "width": 160,
@@ -79,5 +79,5 @@
       "animation": null
     }
   ],
-  "bakedAt": "2026-11-30T16:27:54.060Z"
+  "bakedAt": "2026-11-30T18:29:29.124Z"
 }

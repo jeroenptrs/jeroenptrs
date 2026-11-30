@@ -1421,8 +1421,8 @@
         1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         0,
         0,
         0,
@@ -1586,6 +1586,16 @@
               "name": "dialogue",
               "type": "string",
               "value": "Again, pleased to\nmeet you! Here's\nsome info about me\n---\nI was born on\nApril 6th 1992\n---\nI live in Limburg,\na Belgian Province\n---\nMy favourite color\nis teal and I have\na cat named Luna\n---\nTip: interacting\nwith the rooms\nreveals more info!"
+            },
+            {
+              "name": "npcId",
+              "type": "string",
+              "value": "jeroen"
+            },
+            {
+              "name": "facePlayerOnTalk",
+              "type": "bool",
+              "value": true
             }
           ]
         },

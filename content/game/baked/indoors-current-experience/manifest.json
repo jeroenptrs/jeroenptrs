@@ -1,9 +1,9 @@
 {
   "version": 1,
   "mapId": "indoors-current-experience",
-  "sourceHash": "e569a190a975bf14724d196325b2c093ec0e711b75c7f43a6369bed9deab2f2b",
+  "sourceHash": "0ffdbd9b4e961243888fa222983e4050082ff44aef3f40a48201649060c7607a",
   "sources": {
-    "content/maps/indoors-current-experience.tmj": "3badc099ab6fc1b459299512c9c214f59cd1b276761ee5722fdf2a9d0d8c687f",
+    "content/maps/indoors-current-experience.tmj": "c48f0c0bde25bd279e4ac96a9394472be8ad994debe29f540b72ac2777225d10",
     "content/tilesets/house.tsj": "93319a69acc028cbc643c461465ec7eae4a120f4a1aed509e0292548f0dd3b7f",
     "content/game/images/house.png": "070652f323a81019b9698dcab6b82bc2bcb420bbf3e1548f7f014a3b63fb3d95",
     "content/tilesets/gb-studio-indoors-bits.tsj": "acad4e7981a2b13edfddde95e6fcf51f54639890df3392623c676fdacbc7750c",
@@ -25,7 +25,7 @@
       "chunks": [
         {
           "file": "tile-layer-1.png",
-          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-1.png?h=e569a190a9",
+          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-1.png?h=0ffdbd9b4e",
           "x": 0,
           "y": 0,
           "width": 160,
@@ -46,7 +46,7 @@
       "chunks": [
         {
           "file": "tile-layer-3.png",
-          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-3.png?h=e569a190a9",
+          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-3.png?h=0ffdbd9b4e",
           "x": 0,
           "y": 0,
           "width": 160,
@@ -67,7 +67,7 @@
       "chunks": [
         {
           "file": "tile-layer-2.png",
-          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-2.png?h=e569a190a9",
+          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-2.png?h=0ffdbd9b4e",
           "x": 0,
           "y": 0,
           "width": 160,
@@ -88,7 +88,7 @@
       "chunks": [
         {
           "file": "tile-layer-4.png",
-          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-4.png?h=e569a190a9",
+          "src": "/__cms/assets/baked/indoors-current-experience/tile-layer-4.png?h=0ffdbd9b4e",
           "x": 0,
           "y": 0,
           "width": 160,
@@ -98,5 +98,5 @@
       "animation": null
     }
   ],
-  "bakedAt": "2026-11-30T16:27:53.982Z"
+  "bakedAt": "2026-11-30T18:29:29.057Z"
 }

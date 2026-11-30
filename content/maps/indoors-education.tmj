@@ -1582,6 +1582,16 @@
               "name": "dialogue",
               "type": "string",
               "value": "I graduated in\n2017 as a B.A.Sc.\n---\nInformation Techno\nlogy, specialized\nin Software MGMT\n---\nAlso received my\nScrum Master\n---\naccreditation\nin 2017 as well."
+            },
+            {
+              "name": "npcId",
+              "type": "string",
+              "value": "jeroen"
+            },
+            {
+              "name": "facePlayerOnTalk",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1595,11 +1605,6 @@
           "height": 16,
           "visible": true,
           "properties": [
-            {
-              "name": "spriteId",
-              "type": "string",
-              "value": "signpost"
-            },
             {
               "name": "facing",
               "type": "string",
@@ -1623,11 +1628,6 @@
           "visible": true,
           "properties": [
             {
-              "name": "spriteId",
-              "type": "string",
-              "value": "signpost"
-            },
-            {
               "name": "facing",
               "type": "string",
               "value": "down"
@@ -1650,11 +1650,6 @@
           "visible": true,
           "properties": [
             {
-              "name": "spriteId",
-              "type": "string",
-              "value": "signpost"
-            },
-            {
               "name": "facing",
               "type": "string",
               "value": "down"
@@ -1663,6 +1658,11 @@
               "name": "dialogue",
               "type": "string",
               "value": "At different work\nplaces, I've built\nup experience\n---\nwith - and remain\nincredibly\ninterested in -\n---\nAgile Processes,\nUI/UX and DX."
+            },
+            {
+              "name": "onInteract",
+              "type": "string",
+              "value": "face jeroen down"
             }
           ]
         },
@@ -1676,11 +1676,6 @@
           "height": 16,
           "visible": true,
           "properties": [
-            {
-              "name": "spriteId",
-              "type": "string",
-              "value": "signpost"
-            },
             {
               "name": "facing",
               "type": "string",

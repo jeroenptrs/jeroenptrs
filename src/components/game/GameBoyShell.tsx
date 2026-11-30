@@ -158,8 +158,6 @@ export function GameBoyShell({
   const dpadSize = px(100);
   const abBtnSize = px(44);
   const abGap = px(18);
-  const abTrayPadX = px(9);
-  const abTrayPadY = px(7);
   const selectWidth = px(42);
   const selectHeight = px(11);
   const showSideBattery = layout.bezelPadX >= 16;
@@ -502,7 +500,7 @@ export function GameBoyShell({
         </div>
       </div>
 
-      {/* Engraved wordmark directly beneath bezel (all uppercase, no suffix) */}
+      {/* Engraved wordmark directly beneath bezel (Jeroen’s RESUME BOY, no suffix) */}
       <div
         data-gameboy-wordmark="true"
         style={{
@@ -519,14 +517,13 @@ export function GameBoyShell({
         <span
           style={{
             fontFamily: "var(--font-sans)",
-            fontSize: px(10.5),
+            fontSize: px(11),
             fontWeight: 700,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
+            letterSpacing: "0.02em",
             color: COLORS.labelBlue,
           }}
         >
-          JEROEN
+          Jeroen’s
         </span>
         <span
           style={{
@@ -716,7 +713,7 @@ export function GameBoyShell({
             <span />
           </div>
 
-          {/* Angled B / A Action Buttons (authentic -21deg, B left / A right) */}
+          {/* Angled B / A Action Buttons directly on the chassis (-21deg, B left / A right) */}
           <div
             role="group"
             aria-label="Action buttons"
@@ -725,23 +722,20 @@ export function GameBoyShell({
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: px(6),
+              gap: px(8),
               transform: "rotate(-21deg)",
               transformOrigin: "center center",
-              marginRight: px(4),
+              marginRight: px(10),
               flexShrink: 0,
               touchAction: "none",
             }}
           >
             <div
+              data-gameboy-ab-buttons="true"
               style={{
                 display: "flex",
                 alignItems: "center",
                 gap: abGap,
-                padding: `${abTrayPadY}px ${abTrayPadX}px`,
-                borderRadius: 9999,
-                backgroundColor: COLORS.trayTint,
-                boxShadow: "inset 0 1px 3px rgba(0,0,0,0.2)",
               }}
             >
               <button
@@ -790,7 +784,6 @@ export function GameBoyShell({
                 display: "flex",
                 alignItems: "center",
                 gap: abGap,
-                paddingInline: abTrayPadX,
                 fontFamily: "var(--font-mono)",
                 fontSize: px(11),
                 fontWeight: 700,

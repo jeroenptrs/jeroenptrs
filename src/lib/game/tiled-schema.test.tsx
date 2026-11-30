@@ -26,12 +26,16 @@ import { decodePng, encodePng, preprocessPngChromaKey } from "./png-chroma";
 import {
   bundleToEngineTileMap,
   createDefaultTiledMap,
+  getBoolProp,
+  getStringProp,
+  hitboxCollides,
   isTileSolid,
   joinDialoguePages,
   moveWithCollision,
   playerHitboxForTileSize,
   resolveGameImageUrl,
   setTilesetSolidIds,
+  solidObjectHitbox,
   splitDialoguePages,
   validateTilesetJson,
 } from "./tiled-schema";
@@ -276,5 +280,45 @@ describe("Imported resume maps integrity", () => {
         expect(spawns.some((s) => s.name === targetSpawnName)).toBe(true);
       }
     }
+
+    // All sign objects across all maps use sprite: none (baked background art, no doubled overlay)
+    for (const [, tileMap] of bundles) {
+      for (const sign of getObjects(tileMap, "sign")) {
+        const sp = typeof sign.properties.spriteId === "string" ? sign.properties.spriteId : "";
+        expect(sp).toBe("");
+      }
+    }
+
+    // Current-experience counter NPC has facePlayerOnTalk enabled
+    const currentExp = bundles.get("indoors-current-experience")!;
+    const counterNpc = getObjects(currentExp, "npc").find((n) => n.name === "npc-4");
+    expect(counterNpc?.properties.facePlayerOnTalk).toBe(true);
+
+    // Education room sign-6 scripts Jeroen to face fixed down
+    const education = bundles.get("indoors-education")!;
+    const eduSign = getObjects(education, "sign").find((s) => s.name === "sign-6");
+    expect(eduSign?.properties.onInteract).toBe("face jeroen down");
+
+    // Solid object collision stops the player from walking through sprite-backed NPCs
+    const solidNpcBox = solidObjectHitbox({ x: 96, y: 72, width: 16, height: 16 });
+    const hobbies = bundles.get("indoors-hobbies")!;
+    const feet = playerHitboxForTileSize(hobbies.tileWidth, hobbies.tileHeight);
+    expect(hitboxCollides(hobbies, { x: 88, y: 72 }, feet, [solidNpcBox])).toBe(true);
+    const blocked = moveWithCollision(
+      hobbies,
+      { x: 80, y: 72 },
+      16,
+      0,
+      { width: 16, height: 16 },
+      feet,
+      [solidNpcBox],
+    );
+    expect(blocked.x).toBe(80);
+    expect(
+      getBoolProp([{ name: "facePlayerOnTalk", type: "bool", value: true }], "facePlayerOnTalk"),
+    ).toBe(true);
+    expect(getStringProp([{ name: "npcId", type: "string", value: "jeroen" }], "npcId")).toBe(
+      "jeroen",
+    );
   });
 });

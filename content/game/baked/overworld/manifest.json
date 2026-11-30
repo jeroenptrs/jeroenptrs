@@ -1,9 +1,9 @@
 {
   "version": 1,
   "mapId": "overworld",
-  "sourceHash": "b6a85ca9847866b5c3338e83e27fc319ed421f686d399db105887a05e7c104bc",
+  "sourceHash": "204a01b54eeb0330ebb97bf5a08d249005dbb50ce77354ac8b32364d17dc2033",
   "sources": {
-    "content/maps/overworld.tmj": "27607b49c3099fc254ead2adf9a7d2d64cc98cad3c3bfbda10c17d56f45e3dcf",
+    "content/maps/overworld.tmj": "78a40a1bbab542ee617d711904a390ffd0e7efc361e2285c0d4ab82b414dbffd",
     "content/tilesets/overworld-final.tsj": "46d23810321d8616bfca2f9e3f339e57758bdb35867d6e8f548a0b3d68265bf3",
     "content/game/images/overworld-final.png": "33b95243748fb0598a388151add7d563470524a3ab2a58ec5c4a050b716de784",
     "content/tilesets/tiles-final-layout.tsj": "23ab978fa6726d350ea4b58b4d4089ddaa8dd61c88689c670af4e779af8f4e1a",
@@ -29,7 +29,7 @@
       "chunks": [
         {
           "file": "tile-layer-1.png",
-          "src": "/__cms/assets/baked/overworld/tile-layer-1.png?h=b6a85ca984",
+          "src": "/__cms/assets/baked/overworld/tile-layer-1.png?h=204a01b54e",
           "x": 0,
           "y": 0,
           "width": 256,
@@ -50,7 +50,7 @@
       "chunks": [
         {
           "file": "tile-layer-2.png",
-          "src": "/__cms/assets/baked/overworld/tile-layer-2.png?h=b6a85ca984",
+          "src": "/__cms/assets/baked/overworld/tile-layer-2.png?h=204a01b54e",
           "x": 0,
           "y": 0,
           "width": 256,
@@ -71,7 +71,7 @@
       "chunks": [
         {
           "file": "tile-layer-3.png",
-          "src": "/__cms/assets/baked/overworld/tile-layer-3.png?h=b6a85ca984",
+          "src": "/__cms/assets/baked/overworld/tile-layer-3.png?h=204a01b54e",
           "x": 0,
           "y": 0,
           "width": 256,
@@ -81,5 +81,5 @@
       "animation": null
     }
   ],
-  "bakedAt": "2026-11-30T16:27:54.145Z"
+  "bakedAt": "2026-11-30T18:29:29.215Z"
 }

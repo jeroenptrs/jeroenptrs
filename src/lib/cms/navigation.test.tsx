@@ -234,9 +234,11 @@ describe("/resume Game Boy shell & gating", () => {
     }
     expect(html).toContain("MADE WITH HTML, CSS AND REACT");
     expect(html).not.toContain("DOT MATRIX WITH STEREO SOUND");
-    expect(html).toContain("JEROEN");
+    expect(html).toContain("Jeroen’s");
+    expect(html).not.toContain(">JEROEN<");
     expect(html).toContain("RESUME BOY");
     expect(html).not.toContain("DMG-01");
+    expect(html).toContain('data-gameboy-ab-buttons="true"');
     expect(html).toContain('data-gameboy-battery-btn="true"');
     expect(html).toContain('aria-label="Show controls"');
     expect(html).toContain('data-gameboy-power-label="true"');

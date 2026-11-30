@@ -185,10 +185,38 @@ While `useInput` is enabled, mapped keys do not scroll the page. For touch, call
 
 These live outside `src/engine/` because they belong to the specific game or CMS:
 
-- Collision and movement (`src/lib/game/tiled-schema.ts`).
+- Collision and movement (`src/lib/game/tiled-schema.ts`), including solid feet/body hitboxes for sprite-backed NPCs while `sprite: none` zones use the map's collision tile layer.
 - Node-side PNG baking and manifest I/O (`src/lib/game/tilemap-baker.ts`, `scripts/bake-maps.mjs`).
 - Dialogue overlays, transitions, and menus (`src/components/game/DialogueOverlay.tsx`, `src/lib/game/play-transition.ts`).
+- NPC directionality and lightweight interact scripting (`src/lib/game/interact-script.ts`). `src/engine/` never parses or executes scripts — it only reads plain Tiled object properties and renders whatever sprite frame the game passes in.
 - On-screen touch controls and sound.
+
+### Objects, NPC directionality, and `onInteract` scripting
+
+Interactable Tiled objects (`type: "npc"` and `type: "sign"`) support the following custom properties in Tiled and in the CMS map object inspector (`/cms/maps/$mapId`):
+
+- `spriteId` (`string`, optional): sprite sheet id from `content/sprites/`. Omit or set to `""` / `"none"` for baked background signs and indoor inspectables so play mode draws no overlaid sprite on top of the baked tile art while keeping collision and dialogue working.
+- `npcId` (`string`, optional on `npc`): stable identifier used by scripts (falls back to object `name` or numeric `id`, case-insensitive).
+- `facing` (`"up" | "down" | "left" | "right"`, default `"down"`): default facing direction for a sprite-backed NPC.
+- `facePlayerOnTalk` (`bool`, default `false` on `npc`): when `true`, talking directly to the NPC turns it toward the player for the duration of the dialogue and restores its default `facing` when the dialogue closes.
+- `onInteract` (`string`, optional on `npc` and `sign`): a compact, data-driven action list evaluated by `runInteractScript` in `src/lib/game/interact-script.ts`.
+
+Canonical `onInteract` syntax (statements separated by `;` or newlines; `#` starts a comment):
+
+```text
+face <npcId> <up|down|left|right|player>
+say [dialogueId]
+```
+
+A JSON array of action objects is also accepted for Tiled power users:
+
+```json
+[{ "type": "face", "npcId": "jeroen", "dir": "down" }, { "type": "say" }]
+```
+
+- `face` turns the matching NPC to a fixed cardinal direction (`up`, `down`, `left`, `right`) or toward the player (`player`). Explicit script `face` changes persist after the dialogue closes so room reactions remain visible.
+- `say` displays the referenced `dialogueId` (or the object's own `dialogue` property when omitted). If an `onInteract` script omits `say`, play mode automatically falls back to the object's `dialogue` property after running the script's actions.
+- Example: in `content/maps/indoors-education.tmj`, `sign-6` sets `onInteract: "face jeroen down"` so inspecting the object turns the room NPC (`npcId: "jeroen"`) to face fixed `down` before opening the sign's dialogue.
 
 ## Files
 

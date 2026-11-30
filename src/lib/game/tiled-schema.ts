@@ -254,6 +254,15 @@ export function getStringProp(
   return typeof val === "string" ? val : fallback;
 }
 
+export function getBoolProp(
+  properties: readonly TiledProperty[] | undefined,
+  name: string,
+  fallback = false,
+): boolean {
+  const val = getTiledProp(properties, name);
+  return typeof val === "boolean" ? val : fallback;
+}
+
 export function setTiledProp(
   properties: readonly TiledProperty[] | undefined,
   name: string,
@@ -1020,11 +1029,41 @@ export function summarizeTiledMap(id: string, map: TiledMapJson, filePath: strin
 // Collision, bounds, and warp checks for Play Mode
 // ---------------------------------------------------------------------------
 
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface Hitbox {
   offsetX: number;
   offsetY: number;
   width: number;
   height: number;
+}
+
+/**
+ * Feet/body collision box for a solid sprite object (e.g. NPC).
+ * Leaves the top ~6px passable for authentic 2.5D Y-sorted overlap while
+ * preventing the player from walking through the entity.
+ */
+export function solidObjectHitbox(obj: {
+  x: number;
+  y: number;
+  width?: number;
+  height?: number;
+}): Rect {
+  const w = Math.max(8, obj.width || 16);
+  const h = Math.max(8, obj.height || 16);
+  const padX = w >= 12 ? 2 : 0;
+  const topInset = h >= 12 ? 6 : 0;
+  return {
+    x: obj.x + padX,
+    y: obj.y + topInset,
+    width: Math.max(4, w - padX * 2),
+    height: Math.max(4, h - topInset),
+  };
 }
 
 /**
@@ -1066,7 +1105,12 @@ export function isTileSolid(map: TileMap, tileX: number, tileY: number): boolean
   return false;
 }
 
-export function hitboxCollides(map: TileMap, pos: Point, hitbox: Hitbox): boolean {
+export function hitboxCollides(
+  map: TileMap,
+  pos: Point,
+  hitbox: Hitbox,
+  solidObjects?: readonly Rect[],
+): boolean {
   const left = pos.x + hitbox.offsetX;
   const top = pos.y + hitbox.offsetY;
   const right = left + hitbox.width - 0.001;
@@ -1082,6 +1126,19 @@ export function hitboxCollides(map: TileMap, pos: Point, hitbox: Hitbox): boolea
       if (isTileSolid(map, tx, ty)) return true;
     }
   }
+
+  if (solidObjects && solidObjects.length > 0) {
+    const playerBox: Rect = {
+      x: left,
+      y: top,
+      width: hitbox.width,
+      height: hitbox.height,
+    };
+    for (const solid of solidObjects) {
+      if (rectanglesOverlap(playerBox, solid)) return true;
+    }
+  }
+
   return false;
 }
 
@@ -1095,6 +1152,7 @@ export function moveWithCollision(
   dy: number,
   spriteSize: { width: number; height: number },
   hitbox: Hitbox,
+  solidObjects?: readonly Rect[],
 ): Point {
   const maxX = Math.max(0, map.width * map.tileWidth - spriteSize.width);
   const maxY = Math.max(0, map.height * map.tileHeight - spriteSize.height);
@@ -1104,14 +1162,14 @@ export function moveWithCollision(
 
   if (dx !== 0) {
     const candidateX = Math.max(0, Math.min(maxX, nextX + dx));
-    if (!hitboxCollides(map, { x: candidateX, y: nextY }, hitbox)) {
+    if (!hitboxCollides(map, { x: candidateX, y: nextY }, hitbox, solidObjects)) {
       nextX = candidateX;
     }
   }
 
   if (dy !== 0) {
     const candidateY = Math.max(0, Math.min(maxY, nextY + dy));
-    if (!hitboxCollides(map, { x: nextX, y: candidateY }, hitbox)) {
+    if (!hitboxCollides(map, { x: nextX, y: candidateY }, hitbox, solidObjects)) {
       nextY = candidateY;
     }
   }

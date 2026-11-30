@@ -9,10 +9,12 @@ import {
   type Direction,
   type Tileset,
 } from "../../../../engine";
+import { normalizeSpriteId, parseInteractScript } from "../../../../lib/game/interact-script";
 import {
   MAX_MAP_DIMENSION,
   MIN_MAP_DIMENSION,
   bundleToEngineTileMap,
+  getBoolProp,
   getMapDisplayName,
   getMapNote,
   getMapObjects,
@@ -837,7 +839,7 @@ function MapEditorPage() {
             {/* Object overlays (spawns, NPCs, signs, warps) */}
             {objects.map((obj) => {
               const isSelected = obj.id === selectedObjectId;
-              const spriteId = getStringProp(obj.properties, "spriteId");
+              const spriteId = normalizeSpriteId(getStringProp(obj.properties, "spriteId"));
               const spRec =
                 obj.type === "spawn" && obj.name === "default"
                   ? playerSpriteRec
@@ -948,81 +950,175 @@ function MapEditorPage() {
                   </div>
                 </div>
 
-                {selectedObject.type === "npc" || selectedObject.type === "sign" ? (
-                  <>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-xs font-medium">Sprite</span>
-                        <select
-                          value={getStringProp(selectedObject.properties, "spriteId")}
-                          onChange={(event) =>
-                            updateSelectedObject((obj) => ({
-                              ...obj,
-                              properties: setTiledProp(
-                                obj.properties,
-                                "spriteId",
-                                event.target.value || undefined,
-                              ),
-                            }))
-                          }
-                          className="border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
-                        >
-                          <option value="">None (invisible zone)</option>
-                          {sprites.map((sp) => (
-                            <option key={sp.id} value={sp.id}>
-                              {sp.sprite.name} ({sp.id})
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                {selectedObject.type === "npc" || selectedObject.type === "sign"
+                  ? (() => {
+                      const selectedSpriteId = normalizeSpriteId(
+                        getStringProp(selectedObject.properties, "spriteId"),
+                      );
+                      const rawScript = getStringProp(selectedObject.properties, "onInteract");
+                      const parsedScript = parseInteractScript(rawScript);
 
-                      <label className="flex flex-col gap-1">
-                        <span className="text-xs font-medium">Facing</span>
-                        <select
-                          value={getStringProp(selectedObject.properties, "facing", "down")}
-                          onChange={(event) =>
-                            updateSelectedObject((obj) => ({
-                              ...obj,
-                              properties: setTiledProp(
-                                obj.properties,
-                                "facing",
-                                event.target.value as Direction,
-                              ),
-                            }))
-                          }
-                          className="border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
-                        >
-                          <option value="down">down</option>
-                          <option value="up">up</option>
-                          <option value="left">left</option>
-                          <option value="right">right</option>
-                        </select>
-                      </label>
-                    </div>
+                      return (
+                        <>
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <label className="flex flex-col gap-1">
+                              <span className="text-xs font-medium">Sprite</span>
+                              <select
+                                value={selectedSpriteId}
+                                onChange={(event) =>
+                                  updateSelectedObject((obj) => ({
+                                    ...obj,
+                                    properties: setTiledProp(
+                                      obj.properties,
+                                      "spriteId",
+                                      normalizeSpriteId(event.target.value) || undefined,
+                                    ),
+                                  }))
+                                }
+                                className="border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
+                              >
+                                <option value="">None (use baked tile / no overlay)</option>
+                                {sprites.map((sp) => (
+                                  <option key={sp.id} value={sp.id}>
+                                    {sp.sprite.name} ({sp.id})
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
 
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-medium">
-                        Dialogue (separate pages with a line containing <code>---</code>)
-                      </span>
-                      <textarea
-                        rows={6}
-                        value={getStringProp(selectedObject.properties, "dialogue")}
-                        placeholder="Dialogue text shown when interacting with this object..."
-                        onChange={(event) =>
-                          updateSelectedObject((obj) => ({
-                            ...obj,
-                            properties: setTiledProp(
-                              obj.properties,
-                              "dialogue",
-                              event.target.value || undefined,
-                            ),
-                          }))
-                        }
-                        className="w-full resize-y border border-rule bg-page p-3 font-mono text-xs leading-relaxed text-ink focus:border-link-hover focus:outline-none"
-                      />
-                    </label>
-                  </>
-                ) : null}
+                            {selectedObject.type === "npc" || selectedSpriteId ? (
+                              <label className="flex flex-col gap-1">
+                                <span className="text-xs font-medium">Default facing</span>
+                                <select
+                                  value={getStringProp(selectedObject.properties, "facing", "down")}
+                                  onChange={(event) =>
+                                    updateSelectedObject((obj) => ({
+                                      ...obj,
+                                      properties: setTiledProp(
+                                        obj.properties,
+                                        "facing",
+                                        event.target.value as Direction,
+                                      ),
+                                    }))
+                                  }
+                                  className="border border-rule bg-page px-2.5 py-1.5 text-small text-ink focus:border-link-hover focus:outline-none"
+                                >
+                                  <option value="down">down</option>
+                                  <option value="up">up</option>
+                                  <option value="left">left</option>
+                                  <option value="right">right</option>
+                                </select>
+                              </label>
+                            ) : null}
+                          </div>
+
+                          {selectedObject.type === "npc" ? (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end">
+                              <label className="flex flex-col gap-1">
+                                <span className="text-xs font-medium">NPC ID (for scripts)</span>
+                                <input
+                                  type="text"
+                                  value={getStringProp(selectedObject.properties, "npcId")}
+                                  placeholder={selectedObject.name || `npc-${selectedObject.id}`}
+                                  onChange={(event) =>
+                                    updateSelectedObject((obj) => ({
+                                      ...obj,
+                                      properties: setTiledProp(
+                                        obj.properties,
+                                        "npcId",
+                                        event.target.value.trim() || undefined,
+                                      ),
+                                    }))
+                                  }
+                                  className="border border-rule bg-page px-2.5 py-1.5 font-mono text-xs text-ink focus:border-link-hover focus:outline-none"
+                                />
+                              </label>
+
+                              <label className="flex cursor-pointer items-center gap-2 py-1.5 text-xs">
+                                <input
+                                  type="checkbox"
+                                  checked={getBoolProp(
+                                    selectedObject.properties,
+                                    "facePlayerOnTalk",
+                                    false,
+                                  )}
+                                  onChange={(event) =>
+                                    updateSelectedObject((obj) => ({
+                                      ...obj,
+                                      properties: setTiledProp(
+                                        obj.properties,
+                                        "facePlayerOnTalk",
+                                        event.target.checked ? true : undefined,
+                                      ),
+                                    }))
+                                  }
+                                  className="h-4 w-4 cursor-pointer accent-link-hover"
+                                />
+                                <span>Face player on talk</span>
+                              </label>
+                            </div>
+                          ) : null}
+
+                          <label className="flex flex-col gap-1">
+                            <span className="text-xs font-medium">
+                              On interact script{" "}
+                              <span className="font-mono font-normal opacity-75">
+                                (optional — e.g. <code>face jeroen down; say</code>)
+                              </span>
+                            </span>
+                            <input
+                              type="text"
+                              value={rawScript}
+                              placeholder="face <npcId> <up|down|left|right|player>; say <dialogueId>"
+                              onChange={(event) =>
+                                updateSelectedObject((obj) => ({
+                                  ...obj,
+                                  properties: setTiledProp(
+                                    obj.properties,
+                                    "onInteract",
+                                    event.target.value || undefined,
+                                  ),
+                                }))
+                              }
+                              className="w-full border border-rule bg-page px-2.5 py-1.5 font-mono text-xs text-ink focus:border-link-hover focus:outline-none"
+                            />
+                            {parsedScript.errors.length > 0 ? (
+                              <span role="alert" className="font-mono text-[11px] text-red-500">
+                                {parsedScript.errors.join(" ")}
+                              </span>
+                            ) : parsedScript.actions.length > 0 ? (
+                              <span className="font-mono text-[11px] opacity-75">
+                                {parsedScript.actions.length} valid action
+                                {parsedScript.actions.length === 1 ? "" : "s"}
+                              </span>
+                            ) : null}
+                          </label>
+
+                          <label className="flex flex-col gap-1">
+                            <span className="text-xs font-medium">
+                              Dialogue (separate pages with a line containing <code>---</code>)
+                            </span>
+                            <textarea
+                              rows={6}
+                              value={getStringProp(selectedObject.properties, "dialogue")}
+                              placeholder="Dialogue text shown when interacting with this object..."
+                              onChange={(event) =>
+                                updateSelectedObject((obj) => ({
+                                  ...obj,
+                                  properties: setTiledProp(
+                                    obj.properties,
+                                    "dialogue",
+                                    event.target.value || undefined,
+                                  ),
+                                }))
+                              }
+                              className="w-full resize-y border border-rule bg-page p-3 font-mono text-xs leading-relaxed text-ink focus:border-link-hover focus:outline-none"
+                            />
+                          </label>
+                        </>
+                      );
+                    })()
+                  : null}
 
                 {selectedObject.type === "warp" ? (
                   <dl className="grid grid-cols-2 gap-2 font-mono text-xs">

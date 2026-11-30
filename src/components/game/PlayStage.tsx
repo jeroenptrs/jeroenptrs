@@ -21,6 +21,12 @@ import {
   type LoadedDialogueConfig,
 } from "../../lib/game/dialogue-schema";
 import {
+  isObjectInteractable,
+  normalizeSpriteId,
+  resolveObjectDefaultFacing,
+  runInteractScript,
+} from "../../lib/game/interact-script";
+import {
   collectSceneImageUrls,
   evaluateStepWarps,
   getWarpFadeTimings,
@@ -37,6 +43,7 @@ import {
   moveWithCollision,
   playerHitboxForTileSize,
   rectanglesOverlap,
+  solidObjectHitbox,
   type LoadedMapBundle,
   type SpriteRecord,
 } from "../../lib/game/tiled-schema";
@@ -594,10 +601,41 @@ function PlayWorld({
   }, [engineMap, spawnName]);
 
   const warps = useMemo(() => getObjects(engineMap, "warp"), [engineMap]);
+  const npcs = useMemo(() => getObjects(engineMap, "npc"), [engineMap]);
   const interactables = useMemo(
-    () => [...getObjects(engineMap, "npc"), ...getObjects(engineMap, "sign")],
-    [engineMap],
+    () => [...npcs, ...getObjects(engineMap, "sign")],
+    [engineMap, npcs],
   );
+  const solidObjects = useMemo(
+    () =>
+      interactables
+        .filter(
+          (obj) =>
+            normalizeSpriteId(obj.properties.spriteId) !== "" && obj.properties.solid !== false,
+        )
+        .map((obj) => solidObjectHitbox(obj)),
+    [interactables],
+  );
+  const renderedInteractablesCount = useMemo(
+    () =>
+      interactables.filter((obj) => {
+        const spId = normalizeSpriteId(obj.properties.spriteId);
+        return spId !== "" && Boolean(sprites[spId]);
+      }).length,
+    [interactables, sprites],
+  );
+
+  const [npcFacings, setNpcFacings] = useState<Record<number, Direction>>(() => {
+    const initial: Record<number, Direction> = {};
+    for (const obj of interactables) {
+      if (obj.type === "npc" || normalizeSpriteId(obj.properties.spriteId) !== "") {
+        initial[obj.id] = resolveObjectDefaultFacing(obj);
+      }
+    }
+    return initial;
+  });
+  const tempFacingRestoreRef = useRef<Record<number, Direction>>({});
+  const prevDialogueOpenRef = useRef(dialogueOpen);
 
   const bounds = useMemo(
     () => ({
@@ -664,12 +702,46 @@ function PlayWorld({
   const dialogueOpenRef = useRef(dialogueOpen);
   dialogueOpenRef.current = dialogueOpen;
 
+  // Restore any temporary `facePlayerOnTalk` direction overrides when dialogue closes.
+  useEffect(() => {
+    const wasOpen = prevDialogueOpenRef.current;
+    prevDialogueOpenRef.current = dialogueOpen;
+    if (wasOpen && !dialogueOpen) {
+      const toRestore = tempFacingRestoreRef.current;
+      const entries = Object.entries(toRestore);
+      if (entries.length > 0) {
+        tempFacingRestoreRef.current = {};
+        setNpcFacings((prev) => {
+          const next = { ...prev };
+          for (const [idStr, dir] of entries) {
+            next[Number(idStr)] = dir;
+          }
+          return next;
+        });
+      }
+    }
+  }, [dialogueOpen]);
+
   useEffect(() => {
     if (stageRef.current) {
       stageRef.current.dataset.playerX = String(Math.round(playerRef.current.x));
       stageRef.current.dataset.playerY = String(Math.round(playerRef.current.y));
     }
   }, [stageRef]);
+
+  useEffect(() => {
+    if (!stageRef.current) return;
+    const summary: Record<string, Direction> = {};
+    for (const npc of npcs) {
+      const key =
+        typeof npc.properties.npcId === "string" && npc.properties.npcId.trim()
+          ? npc.properties.npcId.trim()
+          : npc.name || String(npc.id);
+      summary[key] = npcFacings[npc.id] ?? resolveObjectDefaultFacing(npc);
+    }
+    stageRef.current.dataset.npcFacings = JSON.stringify(summary);
+    stageRef.current.dataset.renderedObjectSprites = String(renderedInteractablesCount);
+  }, [npcFacings, npcs, renderedInteractablesCount, stageRef]);
 
   useGameLoop((dt) => {
     if (frozenRef.current || freezeRef.current) return;
@@ -694,8 +766,7 @@ function PlayWorld({
         height: hitbox.height + 4,
       };
       for (const obj of interactables) {
-        const text = typeof obj.properties.dialogue === "string" ? obj.properties.dialogue : "";
-        if (!text.trim()) continue;
+        if (!isObjectInteractable(obj)) continue;
         const box = {
           x: obj.x,
           y: obj.y,
@@ -703,10 +774,41 @@ function PlayWorld({
           height: Math.max(8, obj.height || 16),
         };
         if (rectanglesOverlap(probe, box)) {
-          onDialogueChange({
-            speaker: obj.name || (obj.type === "sign" ? "Sign" : "NPC"),
-            text,
+          const result = runInteractScript({
+            target: obj,
+            npcs,
+            allInteractables: interactables,
+            playerCenter: {
+              x: state.x + spriteSize.width / 2,
+              y: state.y + spriteSize.height / 2,
+            },
           });
+          if (import.meta.env.DEV && result.errors.length > 0) {
+            console.warn(
+              `[play] Invalid onInteract script on "${obj.name || obj.id}": ${result.errors.join("; ")}`,
+            );
+          }
+          if (result.facingChanges.length > 0) {
+            setNpcFacings((prev) => {
+              const next = { ...prev };
+              for (const change of result.facingChanges) {
+                if (change.temporary && result.dialogue) {
+                  const targetNpc = npcs.find((n) => n.id === change.objectId);
+                  if (targetNpc && !(change.objectId in tempFacingRestoreRef.current)) {
+                    tempFacingRestoreRef.current[change.objectId] =
+                      resolveObjectDefaultFacing(targetNpc);
+                  }
+                } else if (!change.temporary) {
+                  delete tempFacingRestoreRef.current[change.objectId];
+                }
+                next[change.objectId] = change.facing;
+              }
+              return next;
+            });
+          }
+          if (result.dialogue) {
+            onDialogueChange(result.dialogue);
+          }
           return;
         }
       }
@@ -726,6 +828,7 @@ function PlayWorld({
         move.y * PLAYER_SPEED * dt,
         spriteSize,
         hitbox,
+        solidObjects,
       );
       state.x = next.x;
       state.y = next.y;
@@ -813,17 +916,11 @@ function PlayWorld({
       })}
       <Layer z={SPRITE_LAYER_Z}>
         {interactables.map((obj) => {
-          const spId = typeof obj.properties.spriteId === "string" ? obj.properties.spriteId : "";
+          const spId = normalizeSpriteId(obj.properties.spriteId);
           if (!spId) return null;
           const sp = sprites[spId];
           if (!sp) return null;
-          const facing: Direction =
-            obj.properties.facing === "up" ||
-            obj.properties.facing === "down" ||
-            obj.properties.facing === "left" ||
-            obj.properties.facing === "right"
-              ? obj.properties.facing
-              : "down";
+          const facing: Direction = npcFacings[obj.id] ?? resolveObjectDefaultFacing(obj);
           const dirCfg = sp.sprite.directions[facing];
           return (
             <Sprite
