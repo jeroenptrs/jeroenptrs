@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   compareHistoryEntries,
+  formatHistoryDatePart,
   formatHistoryDateRange,
+  formatHistoryDisplayRange,
   parseHistoryLinks,
   parseHistoryMarkdown,
   serializeHistoryLinks,
@@ -52,14 +54,67 @@ describe("professional history serialization & validation", () => {
     expect(parseHistoryLinks(encoded)).toEqual(links);
   });
 
+  it("accepts year-only (YYYY), YYYY-MM, and YYYY-MM-DD dates and formats them cleanly", () => {
+    const yearOnly = validateHistoryInput({
+      company: "Twipe",
+      title: "Frontend Developer",
+      startDate: "2021",
+      endDate: "2025",
+    });
+    expect(yearOnly.startDate).toBe("2021");
+    expect(yearOnly.endDate).toBe("2025");
+
+    const yearCurrent = validateHistoryInput({
+      company: "DeltaBlue",
+      title: "Product Development Lead",
+      startDate: "2025",
+      endDate: "",
+    });
+    expect(yearCurrent.startDate).toBe("2025");
+    expect(yearCurrent.endDate).toBe("");
+
+    const mixedSameYear = validateHistoryInput({
+      company: "Acme",
+      title: "Engineer",
+      startDate: "2021-05",
+      endDate: "2021",
+    });
+    expect(mixedSameYear.endDate).toBe("2021");
+
+    expect(formatHistoryDatePart("2021")).toBe("2021");
+    expect(formatHistoryDatePart("2021-05")).toBe("May 2021");
+    expect(formatHistoryDatePart("2025-01-13")).toBe("Jan 2025");
+    expect(formatHistoryDisplayRange("2021", "2025")).toBe("2021 – 2025");
+    expect(formatHistoryDisplayRange("2021", "")).toBe("2021 – Present");
+    expect(formatHistoryDisplayRange("2021", "2025-01-13")).toBe("2021 – Jan 2025");
+    expect(formatHistoryDisplayRange("2025-01-13", "")).toBe("Jan 2025 – Present");
+  });
+
   it("rejects invalid dates, reversed ranges, and non-http links", () => {
     expect(() =>
       validateHistoryInput({
         company: "Acme",
         title: "Engineer",
-        startDate: "2024",
+        startDate: "24",
       }),
     ).toThrow(/start date/i);
+
+    expect(() =>
+      validateHistoryInput({
+        company: "Acme",
+        title: "Engineer",
+        startDate: "2024-13",
+      }),
+    ).toThrow(/start date/i);
+
+    expect(() =>
+      validateHistoryInput({
+        company: "Acme",
+        title: "Engineer",
+        startDate: "2024",
+        endDate: "2023",
+      }),
+    ).toThrow(/earlier than start date/i);
 
     expect(() =>
       validateHistoryInput({

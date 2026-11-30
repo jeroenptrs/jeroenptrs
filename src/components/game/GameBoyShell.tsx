@@ -187,6 +187,9 @@ export function GameBoyShell({
           data-gameboy-power-label="true"
           style={{
             marginLeft: px(28),
+            display: "inline-flex",
+            alignItems: "center",
+            gap: px(3),
             fontFamily: "var(--font-mono)",
             fontSize: px(7),
             fontWeight: 600,
@@ -197,7 +200,8 @@ export function GameBoyShell({
             whiteSpace: "nowrap",
           }}
         >
-          ◀ OFF·ON ▶
+          <span>◀ OFF</span>
+          <span>ON ▶</span>
         </span>
       </div>
 

@@ -88,7 +88,7 @@ function MapPlayPage() {
           {sceneInfo && sceneInfo.tilesWidth > 0 ? (
             <p className="font-mono text-xs tabular-nums">
               {sceneInfo.tilesWidth}×{sceneInfo.tilesHeight} tiles ({sceneInfo.tileWidth}×
-              {sceneInfo.tileHeight}px) · viewport {GAME_VIEWPORT_WIDTH}×{GAME_VIEWPORT_HEIGHT}{" "}
+              {sceneInfo.tileHeight}px), viewport {GAME_VIEWPORT_WIDTH}×{GAME_VIEWPORT_HEIGHT}{" "}
               native px
             </p>
           ) : null}
@@ -184,9 +184,10 @@ function MapPlayPage() {
               >
                 ←
               </button>
-              <span className="flex h-9 w-9 items-center justify-center border border-rule/50 text-xs">
-                ·
-              </span>
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center border border-rule/50"
+              />
               <button
                 type="button"
                 aria-label="Move right"

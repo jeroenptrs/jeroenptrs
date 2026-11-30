@@ -453,7 +453,7 @@ function MapEditorPage() {
               type="submit"
               className="cursor-pointer border border-rule px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-link-hover hover:text-link-hover"
             >
-              Resize ({map.width}×{map.height} · {map.tilewidth}px tiles)
+              Resize ({map.width}×{map.height}, {map.tilewidth}px tiles)
             </button>
           </form>
         </div>
@@ -672,9 +672,9 @@ function MapEditorPage() {
             <h1 className="font-serif text-title font-medium tracking-tight text-headline">
               {displayName}
             </h1>
-            <p className="font-mono text-xs">
-              {bundle.filePath}
-              {dirty ? " · unsaved changes" : ""}
+            <p className="flex flex-wrap items-baseline gap-x-3 font-mono text-xs">
+              <span>{bundle.filePath}</span>
+              {dirty ? <span>unsaved changes</span> : null}
             </p>
           </div>
 
@@ -745,8 +745,8 @@ function MapEditorPage() {
           </div>
           <span className="font-mono tabular-nums">
             {hoverCell
-              ? `Tile (${hoverCell.x}, ${hoverCell.y}) · px (${hoverCell.x * map.tilewidth}, ${hoverCell.y * map.tileheight})`
-              : "Click/drag to paint · right-click to erase"}
+              ? `Tile (${hoverCell.x}, ${hoverCell.y}), px (${hoverCell.x * map.tilewidth}, ${hoverCell.y * map.tileheight})`
+              : "Click/drag to paint, right-click to erase"}
           </span>
         </div>
 
@@ -939,11 +939,11 @@ function MapEditorPage() {
                   </label>
                   <div className="flex flex-col justify-end font-mono text-xs tabular-nums">
                     <span>
-                      type: {selectedObject.type} · id: {selectedObject.id}
+                      type: {selectedObject.type}, id: {selectedObject.id}
                     </span>
                     <span>
-                      pos: ({selectedObject.x}, {selectedObject.y}) px · size:{" "}
-                      {selectedObject.width}×{selectedObject.height}
+                      pos: ({selectedObject.x}, {selectedObject.y}) px, size: {selectedObject.width}
+                      ×{selectedObject.height}
                     </span>
                   </div>
                 </div>

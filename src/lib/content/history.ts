@@ -50,7 +50,19 @@ const HISTORY_FIELD_ORDER = [
   "slug",
 ] as const;
 
-const DATE_PATTERN = /^\d{4}-\d{2}(?:-\d{2})?$/;
+const DATE_PATTERN = /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/;
+
+function expandStartDateBound(value: string): string {
+  if (/^\d{4}$/.test(value)) return `${value}-01-01`;
+  if (/^\d{4}-\d{2}$/.test(value)) return `${value}-01`;
+  return value;
+}
+
+function expandEndDateBound(value: string): string {
+  if (/^\d{4}$/.test(value)) return `${value}-12-31`;
+  if (/^\d{4}-\d{2}$/.test(value)) return `${value}-31`;
+  return value;
+}
 
 export function parseHistoryLinks(raw: unknown): HistoryLink[] {
   if (Array.isArray(raw)) {
@@ -130,12 +142,12 @@ export function validateHistoryInput(
     throw new Error("Title is required.");
   }
   if (!startDate || !DATE_PATTERN.test(startDate)) {
-    throw new Error("Start date must use YYYY-MM or YYYY-MM-DD format.");
+    throw new Error("Start date must use YYYY, YYYY-MM, or YYYY-MM-DD format.");
   }
   if (endDate && !DATE_PATTERN.test(endDate)) {
-    throw new Error("End date must be empty or use YYYY-MM or YYYY-MM-DD format.");
+    throw new Error("End date must be empty or use YYYY, YYYY-MM, or YYYY-MM-DD format.");
   }
-  if (endDate && endDate < startDate) {
+  if (endDate && expandEndDateBound(endDate) < expandStartDateBound(startDate)) {
     throw new Error("End date cannot be earlier than start date.");
   }
 
@@ -172,8 +184,12 @@ export function parseHistoryMarkdown(
 ): HistoryEntry {
   const { frontmatter, body } = parseMarkdownDocument(raw);
 
-  const str = (key: string): string =>
-    typeof frontmatter[key] === "string" ? (frontmatter[key] as string).trim() : "";
+  const str = (key: string): string => {
+    const value = frontmatter[key];
+    if (typeof value === "string") return value.trim();
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+    return "";
+  };
 
   const slug = slugify(str("slug")) || fileSlug;
 
@@ -221,8 +237,9 @@ const monthYearFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-function formatHistoryDatePart(value: string): string {
+export function formatHistoryDatePart(value: string): string {
   const trimmed = value.trim();
+  if (/^\d{4}$/.test(trimmed)) return trimmed;
   const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(trimmed);
   if (!match) return trimmed;
   const year = Number(match[1]);
@@ -237,7 +254,10 @@ export function formatHistoryDateRange(startDate: string, endDate: string): stri
   return endDate ? `${startDate} – ${endDate}` : `${startDate} – Present`;
 }
 
-/** Formats a history date range for public display (e.g. "Jan 2025 – Present"). */
+/**
+ * Formats a history date range for public display (e.g. "2021 – 2025",
+ * "2021 – Present", or "Jan 2025 – Present").
+ */
 export function formatHistoryDisplayRange(startDate: string, endDate: string): string {
   if (!startDate) return "";
   const start = formatHistoryDatePart(startDate);

@@ -102,8 +102,10 @@ function PlayableResumeView() {
             />
           )}
         </GameBoyShell>
-        <p className="mt-2.5 hidden text-center font-mono text-xs opacity-75 sm:block">
-          Arrows / WASD to walk · Z / Space / Enter to talk · X / Esc to close
+        <p className="mt-2.5 hidden flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center font-mono text-xs opacity-75 sm:flex">
+          <span>Arrows / WASD to walk</span>
+          <span>Z / Space / Enter to talk</span>
+          <span>X / Esc to close</span>
         </p>
       </div>
     </SiteLayout>

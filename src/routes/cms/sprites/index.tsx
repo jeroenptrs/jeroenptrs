@@ -390,7 +390,7 @@ function SpritesManagerPage() {
                         {rec.sprite.name}
                       </span>
                       <span className="font-mono text-xs tabular-nums">
-                        {rec.sprite.frameWidth}×{rec.sprite.frameHeight} · {rec.sprite.columns} cols
+                        {rec.sprite.frameWidth}×{rec.sprite.frameHeight}, {rec.sprite.columns} cols
                       </span>
                     </span>
                   </button>
@@ -500,7 +500,7 @@ function SpritesManagerPage() {
 
             <div className="flex flex-col gap-2 overflow-auto">
               <span className="font-mono text-xs">
-                Sheet ({draft.imageWidth}×{draft.imageHeight}px · {totalFrames} frames)
+                Sheet ({draft.imageWidth}×{draft.imageHeight}px, {totalFrames} frames)
               </span>
               <div
                 style={{

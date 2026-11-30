@@ -146,8 +146,10 @@ describe("CMS navigation: Posts | Resume | History", () => {
   });
 });
 
-describe("Public homepage History section", () => {
-  it("formats display date ranges cleanly and renders History above Writing", async () => {
+describe("Public homepage Résumé section", () => {
+  it("formats year-only and full ranges, puts company before role, uses Résumé heading, ink company links, and zero dot separators", async () => {
+    expect(formatHistoryDisplayRange("2021", "2025")).toBe("2021 – 2025");
+    expect(formatHistoryDisplayRange("2021", "")).toBe("2021 – Present");
     expect(formatHistoryDisplayRange("2025-01-13", "")).toBe("Jan 2025 – Present");
     expect(formatHistoryDisplayRange("2021-05", "2025-01-13")).toBe("May 2021 – Jan 2025");
 
@@ -157,7 +159,7 @@ describe("Public homepage History section", () => {
         filePath: "content/history/deltablue-lead.md",
         company: "DeltaBlue",
         title: "Product Development Lead",
-        startDate: "2025-01-13",
+        startDate: "2025",
         endDate: "",
         location: "Hasselt, Belgium",
         order: 1,
@@ -179,12 +181,23 @@ describe("Public homepage History section", () => {
     const articlesPos = html.indexOf('data-home-articles="true"');
     expect(historyPos).toBeGreaterThan(-1);
     expect(articlesPos).toBeGreaterThan(historyPos);
-    expect(html).toContain("DeltaBlue");
-    expect(html).toContain("Product Development Lead");
-    expect(html).toContain("Jan 2025 – Present");
+    expect(html).toContain(">Résumé</h2>");
+    expect(html).toContain("2025 – Present");
     expect(html).toContain("Hasselt, Belgium");
     expect(html).toContain("https://delta.blue");
+    expect(html).toContain('class="link"');
+    expect(html).not.toContain("link-headline");
     expect(html).toContain("Leading product engineering.");
+
+    // Company appears before role
+    const companyPos = html.indexOf(">DeltaBlue<");
+    const rolePos = html.indexOf(">Product Development Lead<");
+    expect(companyPos).toBeGreaterThan(-1);
+    expect(rolePos).toBeGreaterThan(companyPos);
+
+    // Never render floating dot separators
+    expect(html).not.toContain("·");
+    expect(html).not.toContain("•");
   });
 });
 

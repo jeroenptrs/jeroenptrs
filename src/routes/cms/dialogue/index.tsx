@@ -397,7 +397,7 @@ function DialogueEditorPage() {
               >
                 {tilesets.map((ts) => (
                   <option key={ts.id} value={ts.id}>
-                    {ts.tileset.name} ({ts.id}.tsj · {ts.tileset.tilewidth}×{ts.tileset.tileheight}
+                    {ts.tileset.name} ({ts.id}.tsj, {ts.tileset.tilewidth}×{ts.tileset.tileheight}
                     px)
                   </option>
                 ))}
@@ -1146,9 +1146,11 @@ function DialogueEditorPage() {
         >
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-small font-semibold">Live 160×144 Preview</h2>
-            <span className="font-mono text-xs tabular-nums">
-              Page {previewState.pageIndex + 1} / {previewState.totalPages}
-              {previewState.revealed ? " · ready" : " · typing"}
+            <span className="flex items-baseline gap-2.5 font-mono text-xs tabular-nums">
+              <span>
+                Page {previewState.pageIndex + 1} / {previewState.totalPages}
+              </span>
+              <span>{previewState.revealed ? "ready" : "typing"}</span>
             </span>
           </div>
 

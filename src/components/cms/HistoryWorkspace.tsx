@@ -350,9 +350,11 @@ export function HistoryWorkspace({ selectedSlug }: { selectedSlug?: string }) {
                         isSelected ? "font-semibold" : "font-normal"
                       }`}
                     >
-                      {entry.title}
+                      {entry.company || entry.title}
                     </span>
-                    <span className="truncate text-xs">{entry.company}</span>
+                    {entry.company && entry.title ? (
+                      <span className="truncate text-xs">{entry.title}</span>
+                    ) : null}
                     <span className="flex items-baseline gap-2 text-xs tabular-nums">
                       <span>#{entry.order}</span>
                       <span>{formatHistoryDateRange(entry.startDate, entry.endDate)}</span>
@@ -362,7 +364,7 @@ export function HistoryWorkspace({ selectedSlug }: { selectedSlug?: string }) {
                   <div className="flex shrink-0 flex-col gap-0.5 pr-1 text-xs">
                     <button
                       type="button"
-                      aria-label={`Move ${entry.title} up`}
+                      aria-label={`Move ${entry.company || entry.title} up`}
                       disabled={saving || index === 0}
                       onClick={() => void handleMove(index, -1)}
                       className="cursor-pointer px-1 font-mono hover:text-link-hover disabled:opacity-30"
@@ -371,7 +373,7 @@ export function HistoryWorkspace({ selectedSlug }: { selectedSlug?: string }) {
                     </button>
                     <button
                       type="button"
-                      aria-label={`Move ${entry.title} down`}
+                      aria-label={`Move ${entry.company || entry.title} down`}
                       disabled={saving || index === entries.length - 1}
                       onClick={() => void handleMove(index, 1)}
                       className="cursor-pointer px-1 font-mono hover:text-link-hover disabled:opacity-30"
@@ -483,7 +485,7 @@ export function HistoryWorkspace({ selectedSlug }: { selectedSlug?: string }) {
                 type="text"
                 required
                 value={draft.startDate}
-                placeholder="YYYY-MM (or YYYY-MM-DD)"
+                placeholder="YYYY, YYYY-MM, or YYYY-MM-DD"
                 onChange={(event) => updateDraftField("startDate", event.target.value)}
                 className="w-full border border-rule bg-page px-3 py-2 font-mono text-small tabular-nums text-ink focus:border-link-hover focus:outline-none"
               />
@@ -513,7 +515,9 @@ export function HistoryWorkspace({ selectedSlug }: { selectedSlug?: string }) {
                 type="text"
                 disabled={draft.currentRole}
                 value={draft.currentRole ? "" : draft.endDate}
-                placeholder={draft.currentRole ? "Present" : "YYYY-MM (leave empty if current)"}
+                placeholder={
+                  draft.currentRole ? "Present" : "YYYY, YYYY-MM, or YYYY-MM-DD (empty if current)"
+                }
                 onChange={(event) => updateDraftField("endDate", event.target.value)}
                 className="w-full border border-rule bg-page px-3 py-2 font-mono text-small tabular-nums text-ink focus:border-link-hover focus:outline-none disabled:opacity-50"
               />

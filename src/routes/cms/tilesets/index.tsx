@@ -324,10 +324,14 @@ function TilesetsManagerPage() {
                     <span className={`font-serif text-small ${selected ? "font-semibold" : ""}`}>
                       {rec.tileset.name}
                     </span>
-                    <span className="font-mono text-xs tabular-nums">
-                      {rec.tileset.tilewidth}×{rec.tileset.tileheight}px · {rec.tileset.tilecount}{" "}
-                      tiles
-                      {rec.solidTileIds.length > 0 ? ` · ${rec.solidTileIds.length} solid` : ""}
+                    <span className="flex flex-wrap gap-x-2 font-mono text-xs tabular-nums">
+                      <span>
+                        {rec.tileset.tilewidth}×{rec.tileset.tileheight}px
+                      </span>
+                      <span>{rec.tileset.tilecount} tiles</span>
+                      {rec.solidTileIds.length > 0 ? (
+                        <span>{rec.solidTileIds.length} solid</span>
+                      ) : null}
                     </span>
                   </button>
                 </li>
@@ -497,10 +501,15 @@ function TilesetsManagerPage() {
         </div>
 
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-rule pt-4 text-xs">
-          <span className="font-mono tabular-nums">
-            {draft.image ? `${draft.image} · ` : ""}
-            {draft.imageWidth}×{draft.imageHeight}px · {columns} cols × {rows} rows ({tileCount}{" "}
-            tiles) · {draft.solidIds.length} solid
+          <span className="flex flex-wrap gap-x-3 font-mono tabular-nums">
+            {draft.image ? <span>{draft.image}</span> : null}
+            <span>
+              {draft.imageWidth}×{draft.imageHeight}px
+            </span>
+            <span>
+              {columns} cols × {rows} rows ({tileCount} tiles)
+            </span>
+            <span>{draft.solidIds.length} solid</span>
           </span>
           <span className="flex items-center gap-2">
             <span>Zoom</span>
