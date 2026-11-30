@@ -21,6 +21,7 @@ import {
   listPrivateImages,
   listSprites,
   listTilesets,
+  readBakedMapImage,
   readDialogueConfig,
   readHistoryEntry,
   readMap,
@@ -39,6 +40,7 @@ import {
 
 const API_PREFIX = "/__cms/api";
 const ASSETS_IMAGES_PREFIX = "/__cms/assets/images/";
+const ASSETS_BAKED_PREFIX = "/__cms/assets/baked/";
 
 interface WritePayload {
   frontmatter?: FrontmatterRecord;
@@ -228,6 +230,39 @@ export function localCmsPlugin(): Plugin {
 
       server.middlewares.use((req, res, next) => {
         const rawUrl = req.url ?? "";
+
+        // Private dev-only baked map layer serving: GET /__cms/assets/baked/<mapId>/<file>.png
+        if (rawUrl.startsWith(ASSETS_BAKED_PREFIX)) {
+          if ((req.method ?? "GET") !== "GET") {
+            sendJson(res, 405, { error: "Method not allowed" });
+            return;
+          }
+          void (async () => {
+            const url = new URL(rawUrl, "http://localhost");
+            const rest = url.pathname.slice(ASSETS_BAKED_PREFIX.length);
+            const parts = rest.split("/").filter(Boolean).map(decodeURIComponent);
+            if (parts.length !== 2) {
+              res.statusCode = 404;
+              res.end("Not found");
+              return;
+            }
+            const buffer = await readBakedMapImage(rootDir, parts[0], parts[1]);
+            if (!buffer) {
+              res.statusCode = 404;
+              res.end("Not found");
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "image/png");
+            res.setHeader("Cache-Control", "no-store");
+            res.setHeader("X-Robots-Tag", "noindex, nofollow");
+            res.end(buffer);
+          })().catch((error: unknown) => {
+            res.statusCode = 500;
+            res.end(error instanceof Error ? error.message : "Failed to read baked layer image");
+          });
+          return;
+        }
 
         // Private dev-only asset serving: GET /__cms/assets/images/<file>.png
         if (rawUrl.startsWith(ASSETS_IMAGES_PREFIX)) {

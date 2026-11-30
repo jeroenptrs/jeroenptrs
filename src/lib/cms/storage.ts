@@ -19,6 +19,7 @@ import {
   type LoadedDialogueConfig,
 } from "../game/dialogue-schema";
 import { preprocessPngChromaKey } from "../game/png-chroma";
+import { bakeMapLayers, readFreshBakedManifest, resolveSafeBakedFile } from "../game/tilemap-baker";
 import {
   DEFAULT_PLAYER_SPRITE_ID,
   DEFAULT_TILESET_ID,
@@ -131,6 +132,23 @@ export async function listPrivateImages(rootDir: string): Promise<string[]> {
 
 export async function readPrivateImage(rootDir: string, fileName: string): Promise<Buffer | null> {
   const resolved = resolveSafeImageFile(rootDir, fileName);
+  if (!resolved) return null;
+  try {
+    return await readFile(resolved.absFile);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function readBakedMapImage(
+  rootDir: string,
+  mapId: string,
+  fileName: string,
+): Promise<Buffer | null> {
+  const resolved = resolveSafeBakedFile(rootDir, mapId, fileName);
   if (!resolved) return null;
   try {
     return await readFile(resolved.absFile);
@@ -524,11 +542,16 @@ export async function readMap(rootDir: string, id: string): Promise<LoadedMapBun
     }
   }
 
+  const freshness = await readFreshBakedManifest(rootDir, id, map, tilesets);
+
   return {
     id,
     filePath: resolved.relFile,
     map,
     tilesets,
+    baked: freshness.fresh ? freshness.manifest : null,
+    bakedFresh: freshness.fresh,
+    ...(freshness.reason ? { bakedReason: freshness.reason } : {}),
   };
 }
 
@@ -611,6 +634,12 @@ export async function createMap(
   await mkdir(resolved.absDir, { recursive: true });
   await writeFile(resolved.absFile, `${JSON.stringify(nextMap, null, 2)}\n`, "utf-8");
 
+  try {
+    await bakeMapLayers(rootDir, id);
+  } catch (error) {
+    console.warn(`[cms] Could not bake created map "${id}":`, error);
+  }
+
   const loaded = await readMap(rootDir, id);
   if (!loaded) {
     throw new CmsStorageError(500, "Created map could not be read back.");
@@ -650,6 +679,12 @@ export async function updateMap(
   };
 
   await writeFile(currentResolved.absFile, `${JSON.stringify(validated, null, 2)}\n`, "utf-8");
+
+  try {
+    await bakeMapLayers(rootDir, currentId);
+  } catch (error) {
+    console.warn(`[cms] Could not bake updated map "${currentId}":`, error);
+  }
 
   const reloaded = await readMap(rootDir, currentId);
   if (!reloaded) {

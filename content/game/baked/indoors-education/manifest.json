@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "mapId": "indoors-education",
+  "sourceHash": "3f9e29095169f0d85d8421bcd35f20927dcd8ef8b986e5b521f2ed399ed68837",
+  "sources": {
+    "content/maps/indoors-education.tmj": "cff1654a8dc9e4c164990bdf7b89cc5ec9bd3ce7ca254436bec2c9704217e190",
+    "content/tilesets/house.tsj": "93319a69acc028cbc643c461465ec7eae4a120f4a1aed509e0292548f0dd3b7f",
+    "content/game/images/house.png": "070652f323a81019b9698dcab6b82bc2bcb420bbf3e1548f7f014a3b63fb3d95",
+    "content/tilesets/gb-studio-indoors-bits.tsj": "acad4e7981a2b13edfddde95e6fcf51f54639890df3392623c676fdacbc7750c",
+    "content/game/images/gb-studio-indoors-bits.png": "71572843422773cc8b3098919394419f26140a9a5be604e2fba1a81af0915482"
+  },
+  "chunkMaxPx": 2048,
+  "mapWidthPx": 160,
+  "mapHeightPx": 144,
+  "layers": [
+    {
+      "layerIndex": 0,
+      "name": "Tile Layer 1",
+      "slug": "tile-layer-1",
+      "depthBand": "below",
+      "z": 10,
+      "opacity": 1,
+      "width": 160,
+      "height": 144,
+      "chunks": [
+        {
+          "file": "tile-layer-1.png",
+          "src": "/__cms/assets/baked/indoors-education/tile-layer-1.png?h=3f9e290951",
+          "x": 0,
+          "y": 0,
+          "width": 160,
+          "height": 144
+        }
+      ],
+      "animation": null
+    },
+    {
+      "layerIndex": 1,
+      "name": "Tile Layer 3",
+      "slug": "tile-layer-3",
+      "depthBand": "below",
+      "z": 11,
+      "opacity": 1,
+      "width": 160,
+      "height": 144,
+      "chunks": [
+        {
+          "file": "tile-layer-3.png",
+          "src": "/__cms/assets/baked/indoors-education/tile-layer-3.png?h=3f9e290951",
+          "x": 0,
+          "y": 0,
+          "width": 160,
+          "height": 144
+        }
+      ],
+      "animation": null
+    },
+    {
+      "layerIndex": 2,
+      "name": "Tile Layer 2",
+      "slug": "tile-layer-2",
+      "depthBand": "below",
+      "z": 12,
+      "opacity": 1,
+      "width": 160,
+      "height": 144,
+      "chunks": [
+        {
+          "file": "tile-layer-2.png",
+          "src": "/__cms/assets/baked/indoors-education/tile-layer-2.png?h=3f9e290951",
+          "x": 0,
+          "y": 0,
+          "width": 160,
+          "height": 144
+        }
+      ],
+      "animation": null
+    }
+  ],
+  "bakedAt": "2026-11-30T16:27:54.008Z"
+}

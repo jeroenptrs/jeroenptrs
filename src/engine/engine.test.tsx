@@ -1,7 +1,9 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
+import { BakedLayer } from "./BakedLayer";
 import { Camera } from "./Camera";
 import { createInput } from "./input";
+import { LOOP_ORDER, MAX_DT, createLoop } from "./loop";
 import {
   clampCamera,
   findTileset,
@@ -332,5 +334,153 @@ describe("server render", () => {
     // Frame 5 of a sheet with 4 columns is column 1 of row 1.
     expect(html).toContain("background-position:-16px -16px");
     expect(html).toContain("z-index:24");
+  });
+
+  it("renders BakedLayer with single image, chunked images, and animated strips", () => {
+    const html = renderToString(
+      <Viewport width={160} height={144}>
+        <Camera follow={() => ({ x: 80, y: 72 })} bounds={{ width: 256, height: 192 }}>
+          <BakedLayer name="ground" src="/baked/ground.png" width={256} height={192} z={0} />
+          <Layer z={100}>
+            <Sprite sheet="/assets/hero.png" width={16} height={16} columns={4} x={16} y={8} />
+          </Layer>
+          <BakedLayer
+            name="water"
+            chunks={[
+              { x: 0, y: 0, width: 128, height: 192, src: "/baked/water-0-0.png" },
+              { x: 128, y: 0, width: 128, height: 192, src: "/baked/water-1-0.png" },
+            ]}
+            z={200}
+            animation={{ frames: 4, clockMs: 250 }}
+          />
+        </Camera>
+      </Viewport>,
+    );
+
+    expect(html.match(/data-engine="baked-layer"/g)).toHaveLength(2);
+    expect(html.match(/data-engine="baked-chunk"/g)).toHaveLength(3);
+    expect(html).toContain('src="/baked/ground.png"');
+    expect(html).toContain("image-rendering:pixelated");
+    expect(html).toContain("background-size:512px 192px");
+  });
+});
+
+describe("createLoop (variable & fixed timestep)", () => {
+  function createMockScheduler() {
+    let nextId = 1;
+    const pending = new Map<number, (time: number) => void>();
+    const cancelled: number[] = [];
+    return {
+      pending,
+      cancelled,
+      requestFrame: (cb: (time: number) => void) => {
+        const id = nextId++;
+        pending.set(id, cb);
+        return id;
+      },
+      cancelFrame: (id: number) => {
+        pending.delete(id);
+        cancelled.push(id);
+      },
+    };
+  }
+
+  it("preserves variable timestep MAX_DT cap and runs ticks in order", () => {
+    const sched = createMockScheduler();
+    const loop = createLoop({ step: "variable", ...sched });
+    const dts: number[] = [];
+    const orderLog: string[] = [];
+
+    const u1 = loop.addTick((dt, _t, ctx) => {
+      dts.push(dt);
+      orderLog.push(`update:${ctx.mode}:${ctx.alpha}`);
+    }, LOOP_ORDER.update);
+    const u2 = loop.addTick(() => {
+      orderLog.push("camera");
+    }, LOOP_ORDER.camera);
+
+    loop.frame(1000); // first frame -> dt = 0
+    loop.frame(1020); // +20ms -> dt = 0.02
+    loop.frame(6020); // +5000ms background tab -> capped at MAX_DT
+
+    expect(dts[0]).toBe(0);
+    expect(dts[1]).toBeCloseTo(0.02, 6);
+    expect(dts[2]).toBeCloseTo(MAX_DT, 6);
+    expect(orderLog.slice(0, 2)).toEqual(["update:variable:1", "camera"]);
+
+    u1();
+    expect(sched.cancelled).toHaveLength(0);
+    u2();
+    // Unsubscribing the last tick cancels the pending animation frame (StrictMode safe).
+    expect(sched.cancelled).toHaveLength(1);
+    expect(sched.pending.size).toBe(0);
+  });
+
+  it("runs fixed simulation ticks with exact 1/hz dt, catch-up, and render alpha", () => {
+    const sched = createMockScheduler();
+    const loop = createLoop({ step: { type: "fixed", hz: 60 }, ...sched });
+    const simDts: number[] = [];
+    const alphas: number[] = [];
+
+    const u1 = loop.addTick((dt) => simDts.push(dt), LOOP_ORDER.update);
+    const u2 = loop.addTick((_dt, _t, ctx) => alphas.push(ctx.alpha), LOOP_ORDER.camera);
+
+    // Frame 0: establishes baseline timestamp, 0 sim steps
+    loop.frame(1000);
+    expect(simDts).toHaveLength(0);
+    expect(alphas).toEqual([0]);
+
+    // Frame 1: +25ms at 60Hz (16.6667ms/step) -> 1 sim step, leftover 8.3333ms -> alpha = 0.5
+    loop.frame(1025);
+    expect(simDts).toHaveLength(1);
+    expect(simDts[0]).toBeCloseTo(1 / 60, 6);
+    expect(alphas[1]).toBeCloseTo(0.5, 4);
+
+    // Frame 2: +25ms again (total 50ms = 3 * 16.6667ms) -> 2 more sim steps, leftover ~0 -> alpha ~0
+    loop.frame(1050);
+    expect(simDts).toHaveLength(3);
+    expect(alphas[2]).toBeCloseTo(0, 4);
+
+    u1();
+    u2();
+    expect(sched.pending.size).toBe(0);
+  });
+
+  it("caps fixed steps at maxSteps and bounds leftover accumulator against spiral of death", () => {
+    const sched = createMockScheduler();
+    // 120Hz (8.33ms/step) with maxSteps=3; a 66.67ms (MAX_DT) frame wants 8 steps, must cap at 3.
+    const loop = createLoop({ step: { type: "fixed", hz: 120, maxSteps: 3 }, ...sched });
+    let simCount = 0;
+    let lastAlpha = -1;
+
+    const u1 = loop.addTick(() => {
+      simCount += 1;
+    }, LOOP_ORDER.update);
+    const u2 = loop.addTick((_dt, _t, ctx) => {
+      lastAlpha = ctx.alpha;
+    }, LOOP_ORDER.sprites);
+
+    loop.frame(1000);
+    loop.frame(1500); // huge jump -> capped at MAX_DT -> wants 8 steps -> capped at 3!
+    expect(simCount).toBe(3);
+    expect(lastAlpha).toBeGreaterThanOrEqual(0);
+    expect(lastAlpha).toBeLessThan(1);
+
+    // Next normal 8.33ms frame must run only 1 step (proving accumulator did NOT retain 5 backlog steps!).
+    const before = simCount;
+    loop.frame(1508.5);
+    expect(simCount - before).toBeLessThanOrEqual(2);
+
+    // Stopping clears subscribers and cancels rAF cleanly.
+    loop.stop();
+    expect(loop.size()).toBe(0);
+    expect(sched.pending.size).toBe(0);
+    u1();
+    u2();
+  });
+
+  it("rejects invalid fixed hz or maxSteps", () => {
+    expect(() => createLoop({ step: { type: "fixed", hz: 0 } })).toThrow(/hz/i);
+    expect(() => createLoop({ step: { type: "fixed", hz: 60, maxSteps: 0 } })).toThrow(/maxSteps/i);
   });
 });

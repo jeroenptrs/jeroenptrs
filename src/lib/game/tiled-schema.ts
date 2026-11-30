@@ -8,6 +8,7 @@ import {
   type TileMap,
 } from "../../engine";
 import { SLUG_PATTERN } from "../content/registry";
+import type { BakedMapManifest } from "./baked-manifest";
 
 export const DEFAULT_TILE_SIZE = 16;
 export const DEFAULT_MAP_WIDTH = 16;
@@ -185,6 +186,12 @@ export interface LoadedMapBundle {
   filePath: string;
   map: TiledMapJson;
   tilesets: Record<string, TilesetRecord>;
+  /** Verified fresh baked layer manifest for play mode, or null when missing/stale. */
+  baked?: BakedMapManifest | null;
+  /** Whether `baked` matched the live map/tileset source hashes. */
+  bakedFresh?: boolean;
+  /** Optional diagnostic note when baked layers were skipped or stale. */
+  bakedReason?: string;
 }
 
 // ---------------------------------------------------------------------------

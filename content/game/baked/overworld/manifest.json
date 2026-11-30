@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "mapId": "overworld",
+  "sourceHash": "b6a85ca9847866b5c3338e83e27fc319ed421f686d399db105887a05e7c104bc",
+  "sources": {
+    "content/maps/overworld.tmj": "27607b49c3099fc254ead2adf9a7d2d64cc98cad3c3bfbda10c17d56f45e3dcf",
+    "content/tilesets/overworld-final.tsj": "46d23810321d8616bfca2f9e3f339e57758bdb35867d6e8f548a0b3d68265bf3",
+    "content/game/images/overworld-final.png": "33b95243748fb0598a388151add7d563470524a3ab2a58ec5c4a050b716de784",
+    "content/tilesets/tiles-final-layout.tsj": "23ab978fa6726d350ea4b58b4d4089ddaa8dd61c88689c670af4e779af8f4e1a",
+    "content/game/images/tiles-final-layout.png": "a3725d75d95bb094034addb13ebf122fe08779694864f58bbb4bd32ae9a98f59",
+    "content/tilesets/sml-appartment-final.tsj": "74e0278a18ba12c8dd27229b50ebedaf1c40a2ba9397fd494f66a3afab1a44d4",
+    "content/game/images/sml-appartment-final.png": "2518f5267d4732cb296900dc80ae401bb0d8c5521a81f68db03a3c688c0df1bd",
+    "content/tilesets/sml-house-final.tsj": "9fd0398b7dcd9425eb23b30c17d92e0872b65a4f2b9773c5748cbf8d97e53f3f",
+    "content/game/images/sml-house-final.png": "3ca25d06192dc1c7dd1197eb42e518a9ce9a944169bf3d1ba9ff918266065191"
+  },
+  "chunkMaxPx": 2048,
+  "mapWidthPx": 256,
+  "mapHeightPx": 192,
+  "layers": [
+    {
+      "layerIndex": 0,
+      "name": "Tile Layer 1",
+      "slug": "tile-layer-1",
+      "depthBand": "below",
+      "z": 10,
+      "opacity": 1,
+      "width": 256,
+      "height": 192,
+      "chunks": [
+        {
+          "file": "tile-layer-1.png",
+          "src": "/__cms/assets/baked/overworld/tile-layer-1.png?h=b6a85ca984",
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 192
+        }
+      ],
+      "animation": null
+    },
+    {
+      "layerIndex": 1,
+      "name": "Tile Layer 2",
+      "slug": "tile-layer-2",
+      "depthBand": "below",
+      "z": 11,
+      "opacity": 1,
+      "width": 256,
+      "height": 192,
+      "chunks": [
+        {
+          "file": "tile-layer-2.png",
+          "src": "/__cms/assets/baked/overworld/tile-layer-2.png?h=b6a85ca984",
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 192
+        }
+      ],
+      "animation": null
+    },
+    {
+      "layerIndex": 2,
+      "name": "Tile Layer 3",
+      "slug": "tile-layer-3",
+      "depthBand": "below",
+      "z": 12,
+      "opacity": 1,
+      "width": 256,
+      "height": 192,
+      "chunks": [
+        {
+          "file": "tile-layer-3.png",
+          "src": "/__cms/assets/baked/overworld/tile-layer-3.png?h=b6a85ca984",
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 192
+        }
+      ],
+      "animation": null
+    }
+  ],
+  "bakedAt": "2026-11-30T16:27:54.145Z"
+}

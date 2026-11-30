@@ -1,4 +1,5 @@
 import type { Direction, MapObject, Point } from "../../engine";
+import { collectBakedManifestImageUrls } from "./baked-manifest";
 import {
   getMapPlayerSpriteId,
   rectanglesOverlap,
@@ -146,6 +147,10 @@ export function collectSceneImageUrls(
 
   for (const ts of Object.values(bundle.tilesets)) {
     if (ts.imageUrl) urls.add(ts.imageUrl);
+  }
+
+  for (const bakedUrl of collectBakedManifestImageUrls(bundle.baked)) {
+    urls.add(bakedUrl);
   }
 
   const playerSpriteId = getMapPlayerSpriteId(bundle.map);

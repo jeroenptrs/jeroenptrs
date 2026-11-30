@@ -1,3 +1,9 @@
+export {
+  BakedLayer,
+  type BakedChunk,
+  type BakedLayerAnimation,
+  type BakedLayerProps,
+} from "./BakedLayer";
 export { Camera, useCamera, type CameraProps, type CameraStore } from "./Camera";
 export {
   DEFAULT_KEY_MAP,
@@ -9,7 +15,20 @@ export {
   type KeyMap,
   type UseInputOptions,
 } from "./input";
-export { LOOP_ORDER, addTick, useGameLoop, type GameLoopOptions, type Tick } from "./loop";
+export {
+  DEFAULT_MAX_FIXED_STEPS,
+  LOOP_ORDER,
+  MAX_DT,
+  addTick,
+  createLoop,
+  useGameLoop,
+  type CreateLoopOptions,
+  type GameLoop,
+  type GameLoopOptions,
+  type LoopStepMode,
+  type Tick,
+  type TickContext,
+} from "./loop";
 export {
   TILED_FLIP_DIAGONAL,
   TILED_FLIP_HORIZONTAL,

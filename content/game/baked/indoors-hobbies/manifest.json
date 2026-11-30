@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "mapId": "indoors-hobbies",
+  "sourceHash": "5f9aa5e842614f955d46bf1802e616ec4001ce09beee277b5d93514c037a63ec",
+  "sources": {
+    "content/maps/indoors-hobbies.tmj": "cf3c006dbcd60991a94ba9b32a2b6d98c62d78736e900c025ea5b072925babf2",
+    "content/tilesets/overworld-final.tsj": "46d23810321d8616bfca2f9e3f339e57758bdb35867d6e8f548a0b3d68265bf3",
+    "content/game/images/overworld-final.png": "33b95243748fb0598a388151add7d563470524a3ab2a58ec5c4a050b716de784",
+    "content/tilesets/house.tsj": "93319a69acc028cbc643c461465ec7eae4a120f4a1aed509e0292548f0dd3b7f",
+    "content/game/images/house.png": "070652f323a81019b9698dcab6b82bc2bcb420bbf3e1548f7f014a3b63fb3d95",
+    "content/tilesets/gb-studio-indoors-bits.tsj": "acad4e7981a2b13edfddde95e6fcf51f54639890df3392623c676fdacbc7750c",
+    "content/game/images/gb-studio-indoors-bits.png": "71572843422773cc8b3098919394419f26140a9a5be604e2fba1a81af0915482"
+  },
+  "chunkMaxPx": 2048,
+  "mapWidthPx": 160,
+  "mapHeightPx": 144,
+  "layers": [
+    {
+      "layerIndex": 0,
+      "name": "Tile Layer 1",
+      "slug": "tile-layer-1",
+      "depthBand": "below",
+      "z": 10,
+      "opacity": 1,
+      "width": 160,
+      "height": 144,
+      "chunks": [
+        {
+          "file": "tile-layer-1.png",
+          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-1.png?h=5f9aa5e842",
+          "x": 0,
+          "y": 0,
+          "width": 160,
+          "height": 144
+        }
+      ],
+      "animation": null
+    },
+    {
+      "layerIndex": 1,
+      "name": "Tile Layer 2",
+      "slug": "tile-layer-2",
+      "depthBand": "below",
+      "z": 11,
+      "opacity": 1,
+      "width": 160,
+      "height": 144,
+      "chunks": [
+        {
+          "file": "tile-layer-2.png",
+          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-2.png?h=5f9aa5e842",
+          "x": 0,
+          "y": 0,
+          "width": 160,
+          "height": 144
+        }
+      ],
+      "animation": null
+    },
+    {
+      "layerIndex": 2,
+      "name": "Tile Layer 3",
+      "slug": "tile-layer-3",
+      "depthBand": "below",
+      "z": 12,
+      "opacity": 1,
+      "width": 160,
+      "height": 144,
+      "chunks": [
+        {
+          "file": "tile-layer-3.png",
+          "src": "/__cms/assets/baked/indoors-hobbies/tile-layer-3.png?h=5f9aa5e842",
+          "x": 0,
+          "y": 0,
+          "width": 160,
+          "height": 144
+        }
+      ],
+      "animation": null
+    }
+  ],
+  "bakedAt": "2026-11-30T16:27:54.060Z"
+}

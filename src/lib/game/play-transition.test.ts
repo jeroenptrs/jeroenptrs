@@ -204,6 +204,40 @@ describe("play-transition helpers", () => {
             imageUrl: "/game/tilesets/room.png",
           },
         },
+        bakedFresh: true,
+        baked: {
+          version: 1,
+          mapId: "test-room",
+          sourceHash: "abc123",
+          sources: {},
+          chunkMaxPx: 2048,
+          mapWidthPx: 128,
+          mapHeightPx: 128,
+          bakedAt: "2026-11-30T00:00:00.000Z",
+          layers: [
+            {
+              layerIndex: 0,
+              name: "ground",
+              slug: "ground",
+              depthBand: "below",
+              z: 10,
+              opacity: 1,
+              width: 128,
+              height: 128,
+              animation: null,
+              chunks: [
+                {
+                  file: "ground.png",
+                  src: "/__cms/assets/baked/test-room/ground.png?h=abc123",
+                  x: 0,
+                  y: 0,
+                  width: 128,
+                  height: 128,
+                },
+              ],
+            },
+          ],
+        },
       };
 
       const sprites: Record<string, SpriteRecord> = {
@@ -285,6 +319,7 @@ describe("play-transition helpers", () => {
       };
 
       expect(collectSceneImageUrls(bundle, sprites).sort()).toEqual([
+        "/__cms/assets/baked/test-room/ground.png?h=abc123",
         "/game/sprites/npc.png",
         "/game/sprites/player.png",
         "/game/tilesets/room.png",

@@ -5,6 +5,7 @@ import {
   type DialogueOverlayHandle,
 } from "../../../../components/game/DialogueOverlay";
 import {
+  BakedLayer,
   Camera,
   Layer,
   Sprite,
@@ -16,6 +17,11 @@ import {
   type Direction,
   type Input,
 } from "../../../../engine";
+import {
+  SPRITE_LAYER_Z,
+  resolveMapLayerPlans,
+  type BakedLayerEntry,
+} from "../../../../lib/game/baked-manifest";
 import {
   createDefaultDialogueStyleConfig,
   type LoadedDialogueConfig,
@@ -655,10 +661,28 @@ function PlayWorld({
 }) {
   const { bundle, spawnName, facing: requestedFacing } = scene;
   const engineMap = useMemo(() => bundleToEngineTileMap(bundle), [bundle]);
-  const visualLayers = useMemo(
-    () => engineMap.tileLayers.filter((layer) => layer.visible && layer.name !== "collision"),
-    [engineMap],
-  );
+  const layerPlans = useMemo(() => resolveMapLayerPlans(bundle.map), [bundle.map]);
+  const tileLayersByName = useMemo(() => {
+    const byName = new Map(engineMap.tileLayers.map((layer) => [layer.name, layer]));
+    return byName;
+  }, [engineMap]);
+  const bakedLayersByIndex = useMemo(() => {
+    const byIndex = new Map<number, BakedLayerEntry>();
+    if (bundle.bakedFresh && bundle.baked) {
+      for (const entry of bundle.baked.layers) {
+        byIndex.set(entry.layerIndex, entry);
+      }
+    }
+    return byIndex;
+  }, [bundle.baked, bundle.bakedFresh]);
+
+  useEffect(() => {
+    if (import.meta.env.DEV && !bundle.bakedFresh) {
+      console.warn(
+        `[play] Baked tilemap layers for "${bundle.id}" unavailable (${bundle.bakedReason ?? "missing or stale"}); falling back to live DOM <TileLayer>.`,
+      );
+    }
+  }, [bundle.bakedFresh, bundle.bakedReason, bundle.id]);
 
   const playerSpriteRec = useMemo(() => {
     const id = getMapPlayerSpriteId(bundle.map);
@@ -865,10 +889,36 @@ function PlayWorld({
 
   return (
     <Camera follow={followPlayer} bounds={bounds} pixelSnap={pixelSnap}>
-      {visualLayers.map((layer, index) => (
-        <TileLayer key={layer.name} map={engineMap} layer={layer} z={index} />
-      ))}
-      <Layer z={visualLayers.length + 1}>
+      {layerPlans.map((plan) => {
+        const baked = plan.bake ? bakedLayersByIndex.get(plan.layerIndex) : undefined;
+        if (baked) {
+          return (
+            <BakedLayer
+              key={`baked-${plan.layerIndex}-${plan.slug}`}
+              name={baked.name}
+              chunks={baked.chunks}
+              z={plan.z}
+              opacity={plan.opacity}
+              animation={
+                baked.animation?.animated
+                  ? { frames: baked.animation.frames, clockMs: baked.animation.clockMs }
+                  : undefined
+              }
+            />
+          );
+        }
+        const liveLayer = tileLayersByName.get(plan.name);
+        if (!liveLayer) return null;
+        return (
+          <TileLayer
+            key={`live-${plan.layerIndex}-${plan.name}`}
+            map={engineMap}
+            layer={liveLayer}
+            z={plan.z}
+          />
+        );
+      })}
+      <Layer z={SPRITE_LAYER_Z}>
         {interactables.map((obj) => {
           const spId = typeof obj.properties.spriteId === "string" ? obj.properties.spriteId : "";
           if (!spId) return null;
