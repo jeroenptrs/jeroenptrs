@@ -239,6 +239,10 @@ describe("/resume Game Boy shell & gating", () => {
     expect(html).toContain("RESUME BOY");
     expect(html).not.toContain("DMG-01");
     expect(html).toContain('data-gameboy-ab-buttons="true"');
+    // D-pad must not cast per-arm outer box-shadows or an asymmetric center radial-gradient
+    expect(html).not.toContain("0 3px 4px rgba(0,0,0,0.28)");
+    expect(html).not.toContain("radial-gradient(circle at 35% 35%");
+    expect(html).toContain('data-gameboy-dpad-dimple="true"');
     expect(html).toContain('data-gameboy-battery-btn="true"');
     expect(html).toContain('aria-label="Show controls"');
     expect(html).toContain('data-gameboy-power-label="true"');

@@ -155,7 +155,7 @@ export function GameBoyShell({
   const px = (base: number) => Math.round(base * s * 100) / 100;
 
   const topBarHeight = px(17);
-  const dpadSize = px(100);
+  const dpadSize = Math.max(60, Math.round((100 * s) / 3) * 3);
   const abBtnSize = px(44);
   const abGap = px(18);
   const selectWidth = px(42);
@@ -565,7 +565,7 @@ export function GameBoyShell({
             justifyContent: "space-between",
           }}
         >
-          {/* Cross D-Pad directly on the chassis */}
+          {/* Cross D-Pad directly on the chassis — unified silhouette shadow only, no per-arm outer shadows */}
           <div
             role="group"
             aria-label="Directional pad"
@@ -578,6 +578,7 @@ export function GameBoyShell({
               gridTemplateRows: "repeat(3, 1fr)",
               flexShrink: 0,
               touchAction: "none",
+              filter: "drop-shadow(0 2px 3px rgba(0, 0, 0, 0.26))",
             }}
           >
             <span />
@@ -596,7 +597,7 @@ export function GameBoyShell({
                 backgroundColor: up.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
                 boxShadow: up.pressed
                   ? "inset 0 2px 3px rgba(0,0,0,0.45)"
-                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                  : "inset 0 2px 0 rgba(255,255,255,0.12)",
                 transform: up.pressed ? "translateY(1px)" : undefined,
               }}
             >
@@ -624,7 +625,7 @@ export function GameBoyShell({
                 backgroundColor: left.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
                 boxShadow: left.pressed
                   ? "inset 2px 0 3px rgba(0,0,0,0.45)"
-                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                  : "inset 0 2px 0 rgba(255,255,255,0.12)",
                 transform: left.pressed ? "translateX(1px)" : undefined,
               }}
             >
@@ -638,6 +639,7 @@ export function GameBoyShell({
 
             <div
               aria-hidden="true"
+              data-gameboy-dpad-center="true"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -646,12 +648,12 @@ export function GameBoyShell({
               }}
             >
               <span
+                data-gameboy-dpad-dimple="true"
                 style={{
-                  width: px(18),
-                  height: px(18),
+                  width: px(16),
+                  height: px(16),
                   borderRadius: "50%",
-                  background: "radial-gradient(circle at 35% 35%, #2b2c33, #45464f)",
-                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.45)",
+                  backgroundColor: "rgba(0, 0, 0, 0.16)",
                 }}
               />
             </div>
@@ -671,7 +673,7 @@ export function GameBoyShell({
                 backgroundColor: right.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
                 boxShadow: right.pressed
                   ? "inset -2px 0 3px rgba(0,0,0,0.45)"
-                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                  : "inset 0 2px 0 rgba(255,255,255,0.12)",
                 transform: right.pressed ? "translateX(-1px)" : undefined,
               }}
             >
@@ -697,9 +699,7 @@ export function GameBoyShell({
                 borderRadius: `0 0 ${px(4)}px ${px(4)}px`,
                 cursor: "pointer",
                 backgroundColor: down.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                boxShadow: down.pressed
-                  ? "inset 0 -2px 3px rgba(0,0,0,0.45)"
-                  : "0 3px 4px rgba(0,0,0,0.28)",
+                boxShadow: down.pressed ? "inset 0 -2px 3px rgba(0,0,0,0.45)" : "none",
                 transform: down.pressed ? "translateY(-1px)" : undefined,
               }}
             >
