@@ -318,7 +318,7 @@ function DialogueEditorPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-5xl px-gutter py-10">
+      <div className="w-full py-2">
         <p className="text-small">Loading dialogue overlay editor...</p>
       </div>
     );
@@ -327,7 +327,7 @@ function DialogueEditorPage() {
   const paletteScale = 4;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-gutter py-10">
+    <div data-cms-page="dialogue" className="flex w-full flex-1 flex-col gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
         <div className="flex flex-col gap-0.5">
           <h1 className="font-serif text-title font-medium tracking-tight text-headline">
@@ -370,7 +370,7 @@ function DialogueEditorPage() {
 
       {statusMessage ? <p className="text-small">{statusMessage}</p> : null}
 
-      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_28rem] lg:grid-cols-[minmax(0,1fr)_32rem]">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_28rem] xl:grid-cols-[minmax(0,1fr)_33rem]">
         {/* Left column: Frame tileset, slot assignment, font, colors, layout */}
         <div className="flex min-w-0 flex-col gap-6">
           {/* 1. Tileset & 9-slice slot picker */}
@@ -527,7 +527,7 @@ function DialogueEditorPage() {
                   2. Click a tile to assign to{" "}
                   <span className="font-mono">{SLOT_LABELS[activeSlot]}</span>
                 </span>
-                <div className="max-h-60 overflow-auto border border-rule bg-[#f4f2ec] p-3">
+                <div className="max-h-72 overflow-auto border border-rule bg-page p-4">
                   <div
                     className="inline-grid gap-1"
                     style={{
@@ -1140,7 +1140,10 @@ function DialogueEditorPage() {
         </div>
 
         {/* Right column: Sticky 160x144 live viewport preview + sample text */}
-        <aside className="flex flex-col gap-4 border border-rule p-5 md:sticky md:top-6">
+        <aside
+          data-dialogue-preview-pane="true"
+          className="flex flex-col gap-4 border border-rule p-5 lg:sticky lg:top-[5.25rem]"
+        >
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-small font-semibold">Live 160×144 Preview</h2>
             <span className="font-mono text-xs tabular-nums">

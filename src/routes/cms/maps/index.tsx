@@ -177,7 +177,10 @@ function MapsListPage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-10 px-gutter py-10 md:grid-cols-[17rem_1fr]">
+    <div
+      data-cms-page="maps"
+      className="grid w-full flex-1 grid-cols-1 gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]"
+    >
       <aside className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
           <h2 className="text-small font-semibold">New map</h2>

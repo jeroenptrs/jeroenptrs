@@ -4,7 +4,9 @@ This document tracks the interactive-resume maps, tilesets, sprites, and image f
 
 ## Path & Storage Convention
 
-All game content lives under `content/` so unverified third-party art is **never** shipped inside `public/` on production deploys. In development (`vp dev`), `localCmsPlugin` (`apply: "serve"`) serves private PNGs at `GET /__cms/assets/images/<file>`.
+All game content lives under `content/` so unverified third-party art is **never** shipped inside `public/` on production deploys. In development (`vp dev`), `localCmsPlugin` (`apply: "serve"`) serves private PNGs at `GET /__cms/assets/images/<file>` and baked layers at `GET /__cms/assets/baked/<mapId>/<file>`.
+
+> **Playable `/resume` route**: `/resume` renders the interactive DMG Game Boy shell over the same dev-only asset API and is gated behind `import.meta.env.DEV` with `noindex, nofollow` (showing a short stub in production builds). Making `/resume` public in production will require either licensing/replacing unverified art and copying the needed baked maps, sprites, and dialogue UI assets into static worker assets during build, or serving them from a dedicated public asset bucket.
 
 | Directory                   | Contents                                                                                                                 | Desktop Tiled path resolution                                                                                                |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,7 @@
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
+import { ResumeCmsShell } from "../components/cms/ResumeCmsShell";
 import { SiteLayout } from "../components/SiteLayout";
+import { isResumeCmsPath } from "../lib/cms/navigation";
 
 export const Route = createFileRoute("/cms")({
   head: () => ({
@@ -11,8 +13,16 @@ export const Route = createFileRoute("/cms")({
   component: CmsLayout,
 });
 
-function CmsLayout() {
-  if (!import.meta.env.DEV) {
+export function CmsLayoutView({
+  isDev,
+  pathname,
+  children,
+}: {
+  isDev: boolean;
+  pathname: string;
+  children: React.ReactNode;
+}) {
+  if (!isDev) {
     return (
       <SiteLayout showHomeLink>
         <section className="mt-section mb-section flex flex-col gap-2">
@@ -31,10 +41,17 @@ function CmsLayout() {
     );
   }
 
+  const inResumeSection = isResumeCmsPath(pathname);
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-page font-sans text-body text-ink antialiased">
-      <header className="w-full border-b border-rule">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-baseline justify-between gap-6 px-gutter py-5">
+      <header className="sticky top-0 z-30 w-full border-b border-rule bg-page">
+        <div
+          data-cms-header-width={inResumeSection ? "wide" : "narrow"}
+          className={`mx-auto flex w-full flex-wrap items-baseline justify-between gap-6 px-gutter py-4 ${
+            inResumeSection ? "max-w-[96rem]" : "max-w-5xl"
+          }`}
+        >
           <div className="flex flex-wrap items-baseline gap-6">
             <Link
               to="/cms"
@@ -46,49 +63,29 @@ function CmsLayout() {
               <Link
                 to="/cms"
                 activeOptions={{ exact: true }}
-                activeProps={{ className: "text-small font-semibold text-headline" }}
-                inactiveProps={{ className: "link text-small" }}
+                data-cms-tab="posts"
+                className={
+                  !inResumeSection ? "text-small font-semibold text-headline" : "link text-small"
+                }
               >
                 Posts
               </Link>
               <Link
                 to="/cms/maps"
-                activeProps={{ className: "text-small font-semibold text-headline" }}
-                inactiveProps={{ className: "link text-small" }}
+                data-cms-tab="resume"
+                aria-current={inResumeSection ? "page" : undefined}
+                className={
+                  inResumeSection ? "text-small font-semibold text-headline" : "link text-small"
+                }
               >
-                Maps
-              </Link>
-              <Link
-                to="/cms/tilesets"
-                activeProps={{ className: "text-small font-semibold text-headline" }}
-                inactiveProps={{ className: "link text-small" }}
-              >
-                Tilesets
-              </Link>
-              <Link
-                to="/cms/sprites"
-                activeProps={{ className: "text-small font-semibold text-headline" }}
-                inactiveProps={{ className: "link text-small" }}
-              >
-                Sprites
-              </Link>
-              <Link
-                to="/cms/dialogue"
-                activeProps={{ className: "text-small font-semibold text-headline" }}
-                inactiveProps={{ className: "link text-small" }}
-              >
-                Dialogue
-              </Link>
-              <Link
-                to="/cms/history"
-                activeProps={{ className: "text-small font-semibold text-headline" }}
-                inactiveProps={{ className: "link text-small" }}
-              >
-                History
+                Resume
               </Link>
             </nav>
           </div>
           <div className="flex items-baseline gap-5 text-small">
+            <Link to="/resume" className="link">
+              Game Boy
+            </Link>
             <Link to="/" className="link">
               Home
             </Link>
@@ -100,8 +97,21 @@ function CmsLayout() {
       </header>
 
       <div className="flex flex-1 flex-col">
-        <Outlet />
+        {inResumeSection ? (
+          <ResumeCmsShell pathname={pathname}>{children}</ResumeCmsShell>
+        ) : (
+          children
+        )}
       </div>
     </div>
+  );
+}
+
+function CmsLayout() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return (
+    <CmsLayoutView isDev={import.meta.env.DEV} pathname={pathname}>
+      <Outlet />
+    </CmsLayoutView>
   );
 }

@@ -323,7 +323,7 @@ function MapEditorPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-5xl px-gutter py-10">
+      <div className="w-full py-2">
         <p className="text-small">Loading map...</p>
       </div>
     );
@@ -331,7 +331,7 @@ function MapEditorPage() {
 
   if (!bundle || !engineMap) {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-gutter py-10">
+      <div className="flex w-full flex-col gap-4 py-2">
         <p role="alert" className="text-small">
           {errorMessage ?? "Map not found."}
         </p>
@@ -381,7 +381,10 @@ function MapEditorPage() {
       : null;
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-8 px-gutter py-10 md:grid-cols-[18rem_1fr]">
+    <div
+      data-cms-page="map-editor"
+      className="grid w-full flex-1 grid-cols-1 gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]"
+    >
       <aside className="flex min-w-0 flex-col gap-5">
         <div className="flex flex-col gap-3 border-b border-rule pb-4">
           <label className="flex flex-col gap-1">

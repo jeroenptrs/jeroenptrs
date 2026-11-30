@@ -301,6 +301,30 @@ describe("createInput", () => {
     input.press("a");
     expect(input.consume("a")).toBe(true);
   });
+
+  it("handles press, release, and reset across all Game Boy shell actions", () => {
+    const input = createInput();
+    for (const action of ["up", "down", "left", "right", "a", "b", "start", "select"] as const) {
+      input.press(action);
+      expect(input.isDown(action)).toBe(true);
+      expect(input.consume(action)).toBe(true);
+      expect(input.consume(action)).toBe(false);
+      input.release(action);
+      expect(input.isDown(action)).toBe(false);
+    }
+
+    input.press("left");
+    input.press("a");
+    input.press("start");
+    expect(input.direction()).toBe("left");
+    expect(input.isDown("a")).toBe(true);
+    expect(input.isDown("start")).toBe(true);
+    input.reset();
+    expect(input.direction()).toBeNull();
+    expect(input.vector()).toEqual({ x: 0, y: 0 });
+    expect(input.isDown("a")).toBe(false);
+    expect(input.isDown("start")).toBe(false);
+  });
 });
 
 describe("server render", () => {

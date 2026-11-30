@@ -294,7 +294,10 @@ export function HistoryWorkspace({ selectedSlug }: { selectedSlug?: string }) {
     : `${HISTORY_DIRECTORY}/<slug>.md`;
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-10 px-gutter py-10 md:grid-cols-[17rem_1fr]">
+    <div
+      data-cms-page="history"
+      className="grid w-full flex-1 grid-cols-1 gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]"
+    >
       <aside className="flex flex-col gap-5">
         <div className="flex items-baseline justify-between">
           <h2 className="text-small font-semibold">Professional history</h2>
