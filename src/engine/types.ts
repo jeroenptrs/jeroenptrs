@@ -20,12 +20,19 @@ export interface Tileset {
   readonly margin: number;
   /** The gap between two tiles in the image. */
   readonly spacing: number;
+  /** Optional per-tile custom properties keyed by local tile id (`0..tileCount-1`). */
+  readonly tileProperties?: Readonly<Record<number, Properties>>;
 }
 
 export interface TileLayerData {
   readonly name: string;
-  /** Global tile ids in row-major order. 0 means an empty cell. */
+  /** Global tile ids in row-major order (flip bits cleared). 0 means an empty cell. */
   readonly data: Uint32Array;
+  /**
+   * Optional per-cell 3-bit Tiled flip/rotation flags in row-major order:
+   * bit 2 (4) = horizontal flip, bit 1 (2) = vertical flip, bit 0 (1) = diagonal flip.
+   */
+  readonly flags?: Uint8Array;
   readonly visible: boolean;
   readonly opacity: number;
   readonly properties: Properties;

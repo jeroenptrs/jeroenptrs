@@ -11,10 +11,17 @@ export {
 } from "./input";
 export { LOOP_ORDER, addTick, useGameLoop, type GameLoopOptions, type Tick } from "./loop";
 export {
+  TILED_FLIP_DIAGONAL,
+  TILED_FLIP_HORIZONTAL,
+  TILED_FLIP_VERTICAL,
+  TILED_GID_MASK,
   clampCamera,
+  extractTileFlags,
   findTileset,
   pickPixelRatio,
   snap,
+  stripTileFlags,
+  tileFlipTransform,
   tileSourcePosition,
   visibleChunks,
   type ChunkRange,
@@ -24,7 +31,13 @@ export {
 export { Sprite, type SpriteProps, type SpriteState } from "./Sprite";
 export { createStore, type Store } from "./store";
 export { Layer, TileLayer, type LayerProps, type TileLayerProps } from "./TileLayer";
-export { getObjects, getTileLayer, parseTiledMap, type ParseTiledOptions } from "./tiled";
+export {
+  getObjects,
+  getTileLayer,
+  parseTiledMap,
+  parseTiledTileset,
+  type ParseTiledOptions,
+} from "./tiled";
 export type {
   MapObject,
   ObjectLayerData,

@@ -1,3 +1,4 @@
+import { extractTileFlags, stripTileFlags } from "./math";
 import type {
   MapObject,
   ObjectLayerData,
@@ -8,18 +9,17 @@ import type {
   Tileset,
 } from "./types";
 
-/**
- * Tiled stores flip and rotation flags in the top four bits of a tile id.
- * The engine does not draw flipped tiles, so the parser removes the flags.
- */
-const GID_MASK = 0x0fffffff;
-
 export interface ParseTiledOptions {
   /**
    * Maps the image path from the Tiled file to a URL that the browser loads.
-   * Tiled writes the path relative to the map file.
+   * Tiled writes the path relative to the map or external tileset file.
    */
-  resolveImage: (path: string) => string;
+  resolveImage: (path: string, context?: { tilesetSource?: string }) => string;
+  /**
+   * Resolves an external Tiled JSON tileset (`.tsj`) referenced by `source`.
+   * When omitted, external tilesets throw an error explaining how to embed them.
+   */
+  resolveTileset?: (source: string) => unknown;
 }
 
 type Json = Record<string, unknown>;
@@ -57,11 +57,33 @@ function parseProperties(source: Json): Properties {
   return result;
 }
 
-function parseTileset(source: Json, options: ParseTiledOptions): Tileset {
-  if (typeof source.source === "string") {
+function parseTileProperties(source: Json): Readonly<Record<number, Properties>> | undefined {
+  const tileEntries = records(source.tiles);
+  if (tileEntries.length === 0) return undefined;
+  const map: Record<number, Properties> = {};
+  let hasAny = false;
+  for (const entry of tileEntries) {
+    const id = entry.id;
+    if (typeof id !== "number" || !Number.isInteger(id) || id < 0) continue;
+    const props = parseProperties(entry);
+    if (Object.keys(props).length > 0) {
+      map[id] = props;
+      hasAny = true;
+    }
+  }
+  return hasAny ? map : undefined;
+}
+
+/** Parses a Tiled JSON tileset (`.tsj` or embedded) into an engine `Tileset`. */
+export function parseTiledTileset(
+  source: unknown,
+  firstGid: number,
+  resolveImage: (path: string, context?: { tilesetSource?: string }) => string,
+  tilesetSource?: string,
+): Tileset {
+  if (!isRecord(source)) {
     throw new Error(
-      `Tiled map: the tileset "${source.source}" is an external file. ` +
-        "In Tiled, select the tileset and choose Embed Tileset, then export again.",
+      `Tiled map: external tileset "${tilesetSource ?? ""}" did not resolve to a JSON object.`,
     );
   }
   const image = source.image;
@@ -71,16 +93,33 @@ function parseTileset(source: Json, options: ParseTiledOptions): Tileset {
         "Image-collection tilesets are not supported.",
     );
   }
+  const tileProperties = parseTileProperties(source);
   return {
-    firstGid: num(source, "firstgid"),
-    image: options.resolveImage(image),
+    firstGid,
+    image: resolveImage(image, tilesetSource ? { tilesetSource } : undefined),
     tileWidth: num(source, "tilewidth"),
     tileHeight: num(source, "tileheight"),
     columns: num(source, "columns"),
     tileCount: num(source, "tilecount"),
     margin: num(source, "margin", 0),
     spacing: num(source, "spacing", 0),
+    ...(tileProperties ? { tileProperties } : {}),
   };
+}
+
+function parseTilesetRef(source: Json, options: ParseTiledOptions): Tileset {
+  const firstGid = num(source, "firstgid");
+  if (typeof source.source === "string") {
+    if (!options.resolveTileset) {
+      throw new Error(
+        `Tiled map: the tileset "${source.source}" is an external file. ` +
+          "In Tiled, select the tileset and choose Embed Tileset, then export again.",
+      );
+    }
+    const external = options.resolveTileset(source.source);
+    return parseTiledTileset(external, firstGid, options.resolveImage, source.source);
+  }
+  return parseTiledTileset(source, firstGid, options.resolveImage);
 }
 
 function parseTileLayer(source: Json, cellCount: number): TileLayerData {
@@ -98,13 +137,24 @@ function parseTileLayer(source: Json, cellCount: number): TileLayerData {
     );
   }
   const cells = new Uint32Array(cellCount);
+  let flags: Uint8Array | undefined;
   for (let index = 0; index < cellCount; index++) {
-    const gid: unknown = data[index];
-    cells[index] = typeof gid === "number" ? (gid & GID_MASK) >>> 0 : 0;
+    const raw: unknown = data[index];
+    if (typeof raw !== "number") {
+      cells[index] = 0;
+      continue;
+    }
+    cells[index] = stripTileFlags(raw);
+    const tileFlags = extractTileFlags(raw);
+    if (tileFlags !== 0) {
+      flags ??= new Uint8Array(cellCount);
+      flags[index] = tileFlags;
+    }
   }
   return {
     name,
     data: cells,
+    ...(flags ? { flags } : {}),
     visible: source.visible !== false,
     opacity: num(source, "opacity", 1),
     properties: parseProperties(source),
@@ -134,10 +184,11 @@ function parseObjectLayer(source: Json): ObjectLayerData {
 }
 
 /**
- * Converts a Tiled JSON map into a `TileMap`.
+ * Converts a Tiled JSON map (`.tmj`) into a `TileMap`.
  *
- * Supported: orthogonal maps of a fixed size, CSV tile layers, object layers,
- * and embedded tilesets that use one image. Group layers are flattened.
+ * Supported: orthogonal maps of a fixed size, CSV tile layers with flip/rotation
+ * flags, object layers, embedded single-image tilesets, and external `.tsj`
+ * tilesets (when `resolveTileset` is provided). Group layers are flattened.
  */
 export function parseTiledMap(json: unknown, options: ParseTiledOptions): TileMap {
   if (!isRecord(json)) throw new Error("Tiled map: the input is not an object.");
@@ -165,7 +216,7 @@ export function parseTiledMap(json: unknown, options: ParseTiledOptions): TileMa
   visit(records(json.layers));
 
   const tilesets = records(json.tilesets)
-    .map((tileset) => parseTileset(tileset, options))
+    .map((tileset) => parseTilesetRef(tileset, options))
     .sort((a, b) => a.firstGid - b.firstGid);
 
   return {

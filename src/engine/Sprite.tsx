@@ -9,6 +9,8 @@ export interface SpriteState {
   y: number;
   /** The index of the frame in the sheet. Frames count in row-major order. */
   frame?: number;
+  /** Mirrors the sprite horizontally (useful for 6-frame GB Studio sheets). */
+  flipX?: boolean;
 }
 
 export interface SpriteProps {
@@ -19,10 +21,15 @@ export interface SpriteProps {
   height: number;
   /** The number of frames per row in the sheet. Defaults to 1. */
   columns?: number;
+  /** Gap around the outer edge of the sprite sheet. Defaults to 0. */
+  margin?: number;
+  /** Gap between adjacent frames in the sprite sheet. Defaults to 0. */
+  spacing?: number;
   /** The position and frame of a sprite that does not move every frame. */
   x?: number;
   y?: number;
   frame?: number;
+  flipX?: boolean;
   /**
    * Returns the position and frame of a sprite that moves. The sprite calls
    * this function every frame and writes the result to the DOM directly. When
@@ -50,7 +57,18 @@ const SPRITE_STYLE: CSSProperties = {
 
 /** Draws one frame of a sprite sheet at a position in the world. */
 export function Sprite(props: SpriteProps) {
-  const { sheet, width, height, columns = 1, track, z, label, className } = props;
+  const {
+    sheet,
+    width,
+    height,
+    columns = 1,
+    margin = 0,
+    spacing = 0,
+    track,
+    z,
+    label,
+    className,
+  } = props;
   const { devicePixels } = useViewport();
   const element = useRef<HTMLDivElement>(null);
   const applied = useRef("");
@@ -59,15 +77,24 @@ export function Sprite(props: SpriteProps) {
     const x = snap(state.x, devicePixels);
     const y = snap(state.y, devicePixels);
     const frame = state.frame ?? 0;
+    const col = frame % columns;
+    const row = Math.floor(frame / columns);
+    const srcX = margin + col * (width + spacing);
+    const srcY = margin + row * (height + spacing);
+    const transform = state.flipX
+      ? `translate3d(${x}px, ${y}px, 0) scaleX(-1)`
+      : `translate3d(${x}px, ${y}px, 0)`;
     return {
-      transform: `translate3d(${x}px, ${y}px, 0)`,
-      backgroundPosition: `${-(frame % columns) * width}px ${-Math.floor(frame / columns) * height}px`,
+      transform,
+      backgroundPosition: `${-srcX}px ${-srcY}px`,
       zIndex: z ?? Math.round(state.y + height),
     };
   };
 
   const current = (): SpriteState =>
-    track === undefined ? { x: props.x ?? 0, y: props.y ?? 0, frame: props.frame } : track();
+    track === undefined
+      ? { x: props.x ?? 0, y: props.y ?? 0, frame: props.frame, flipX: props.flipX }
+      : track();
 
   useGameLoop(
     () => {

@@ -1,6 +1,14 @@
 import { memo, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { useCamera } from "./Camera";
-import { findTileset, tileSourcePosition, visibleChunks, type ChunkRange } from "./math";
+import {
+  extractTileFlags,
+  findTileset,
+  stripTileFlags,
+  tileFlipTransform,
+  tileSourcePosition,
+  visibleChunks,
+  type ChunkRange,
+} from "./math";
 import type { Point, TileLayerData, TileMap } from "./types";
 import { useViewport } from "./Viewport";
 
@@ -64,14 +72,18 @@ const Chunk = memo(function Chunk({ map, layer, column, row, chunkSize }: ChunkP
 
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
-      const gid = layer.data[y * map.width + x] ?? 0;
+      const idx = y * map.width + x;
+      const rawGid = layer.data[idx] ?? 0;
+      const gid = stripTileFlags(rawGid);
       if (gid === 0) continue;
       const tileset = findTileset(map.tilesets, gid);
       if (tileset === undefined) continue;
       const source = tileSourcePosition(tileset, gid);
+      const flags = (layer.flags?.[idx] ?? 0) | extractTileFlags(rawGid);
+      const transform = tileFlipTransform(flags);
       tiles.push(
         <div
-          key={y * map.width + x}
+          key={idx}
           style={{
             ...TILE_STYLE,
             left: (x - x0) * map.tileWidth,
@@ -81,6 +93,7 @@ const Chunk = memo(function Chunk({ map, layer, column, row, chunkSize }: ChunkP
             height: tileset.tileHeight,
             backgroundImage: `url(${JSON.stringify(tileset.image)})`,
             backgroundPosition: `${-source.x}px ${-source.y}px`,
+            ...(transform ? { transform, transformOrigin: "center" } : {}),
           }}
         />,
       );

@@ -99,8 +99,52 @@ export function visibleChunks(input: ChunkRangeInput): ChunkRange {
   };
 }
 
+/** Bit flags used by Tiled in the top 3 bits of a 32-bit global tile id. */
+export const TILED_FLIP_HORIZONTAL = 0x80000000;
+export const TILED_FLIP_VERTICAL = 0x40000000;
+export const TILED_FLIP_DIAGONAL = 0x20000000;
+export const TILED_GID_MASK = 0x0fffffff;
+
+/** Strips Tiled flip/rotation flags from a raw global tile id. */
+export function stripTileFlags(rawGid: number): number {
+  return (rawGid & TILED_GID_MASK) >>> 0;
+}
+
+/** Extracts the compact 3-bit flip/rotation mask (H=4, V=2, D=1) from a raw Tiled GID. */
+export function extractTileFlags(rawGid: number): number {
+  return (rawGid >>> 29) & 0x7;
+}
+
+/**
+ * Returns the CSS transform for a 3-bit Tiled flip/rotation mask (`H=4, V=2, D=1`),
+ * or `undefined` when unflipped.
+ */
+export function tileFlipTransform(flags: number): string | undefined {
+  switch (flags & 0x7) {
+    case 0:
+      return undefined;
+    case 1: // D
+      return "matrix(0, 1, 1, 0, 0, 0)";
+    case 2: // V
+      return "scale(1, -1)";
+    case 3: // V | D (270° CW / 90° CCW)
+      return "matrix(0, -1, 1, 0, 0, 0)";
+    case 4: // H
+      return "scale(-1, 1)";
+    case 5: // H | D (90° CW)
+      return "matrix(0, 1, -1, 0, 0, 0)";
+    case 6: // H | V (180°)
+      return "scale(-1, -1)";
+    case 7: // H | V | D
+      return "matrix(0, -1, -1, 0, 0, 0)";
+    default:
+      return undefined;
+  }
+}
+
 /** Returns the tileset that owns a global tile id. */
-export function findTileset(tilesets: readonly Tileset[], gid: number): Tileset | undefined {
+export function findTileset(tilesets: readonly Tileset[], rawGid: number): Tileset | undefined {
+  const gid = stripTileFlags(rawGid);
   let found: Tileset | undefined;
   for (const tileset of tilesets) {
     if (tileset.firstGid > gid) break;
@@ -111,8 +155,8 @@ export function findTileset(tilesets: readonly Tileset[], gid: number): Tileset 
 }
 
 /** Returns the top-left corner of a tile inside the image of its tileset. */
-export function tileSourcePosition(tileset: Tileset, gid: number): Point {
-  const local = gid - tileset.firstGid;
+export function tileSourcePosition(tileset: Tileset, rawGid: number): Point {
+  const local = stripTileFlags(rawGid) - tileset.firstGid;
   const column = local % tileset.columns;
   const row = Math.floor(local / tileset.columns);
   return {
