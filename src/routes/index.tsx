@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArticleList } from "../components/ArticleList";
+import { HistorySection } from "../components/HistorySection";
 import { SiteLayout } from "../components/SiteLayout";
 import { getAllBlogPosts } from "../lib/content/blog";
+import { getAllHistoryEntries } from "../lib/content/history-loader";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
 function HomePage() {
+  const historyEntries = getAllHistoryEntries();
   const posts = getAllBlogPosts({ includeDrafts: false });
 
   return (
@@ -19,7 +22,8 @@ function HomePage() {
         <p className="text-body">Product Development Lead at DeltaBlue</p>
       </section>
 
-      <ArticleList posts={posts} />
+      <HistorySection entries={historyEntries} />
+      <ArticleList posts={posts} heading="Writing" />
     </SiteLayout>
   );
 }

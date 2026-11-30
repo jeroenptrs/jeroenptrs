@@ -383,9 +383,9 @@ function MapEditorPage() {
   return (
     <div
       data-cms-page="map-editor"
-      className="grid w-full flex-1 grid-cols-1 gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]"
+      className="grid w-full flex-1 grid-cols-1 gap-8 md:grid-cols-[16.5rem_minmax(0,1fr)]"
     >
-      <aside className="flex min-w-0 flex-col gap-5">
+      <aside className="flex w-full max-w-sm min-w-0 flex-col gap-5">
         <div className="flex flex-col gap-3 border-b border-rule pb-4">
           <label className="flex flex-col gap-1">
             <span className="text-xs font-medium">Map name</span>

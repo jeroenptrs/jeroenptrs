@@ -1,30 +1,44 @@
 import { useState, type ReactNode } from "react";
 import type { Action, Input } from "../../engine";
+import {
+  GAMEBOY_BASE_HEIGHT,
+  GAMEBOY_BASE_WIDTH,
+  computeGameBoyLayout,
+  type GameBoyLayout,
+} from "../../lib/game/gameboy-layout";
 
 export interface GameBoyShellProps {
   /** Engine Input instance wired to both keyboard and the on-screen shell buttons. */
   input: Input;
   /** The 160x144 `<Viewport>` / `<PlayStage>` rendered inside the screen bezel. */
-  children: ReactNode;
+  children: ReactNode | ((layout: GameBoyLayout) => ReactNode);
+  /** Computed single-scale DMG geometry. Defaults to canonical 1.0x (376x618). */
+  layout?: GameBoyLayout;
   /** Optional accessible label for the handheld region. */
   label?: string;
 }
 
+const DEFAULT_LAYOUT = computeGameBoyLayout({
+  availableWidth: GAMEBOY_BASE_WIDTH,
+  availableHeight: GAMEBOY_BASE_HEIGHT,
+});
+
 const COLORS = {
   body: "#c4c1bc",
-  bodyDark: "#ada9a3",
-  bodyLight: "#d8d5d0",
+  bodyDark: "#a8a49e",
   bezel: "#87848b",
-  bezelDark: "#6d6a72",
   stripePurple: "#9f4374",
   stripeBlue: "#413479",
-  batteryLed: "#c43c35",
+  batteryLed: "#d6362e",
+  screenCavity: "#0f1912",
   buttonDark: "#3a3b43",
   buttonDarkPressed: "#26272d",
   buttonPurple: "#9b2257",
   buttonPurplePressed: "#7a1b45",
   labelBlue: "#36386c",
-  trayTint: "rgba(135, 132, 139, 0.22)",
+  trayTint: "rgba(135, 132, 139, 0.24)",
+  dpadWell: "rgba(46, 47, 53, 0.08)",
+  groove: "rgba(0, 0, 0, 0.13)",
 } as const;
 
 function useShellButton(input: Input, action: Action) {
@@ -76,14 +90,17 @@ function useShellButton(input: Input, action: Action) {
 }
 
 /**
- * Pure HTML/CSS/React DMG Game Boy handheld shell ported from the private Expo
- * groundwork. Scales fluidly around a pixel-perfect integer-scaled 160x144
- * `<Viewport>` screen: centered on desktop viewports, and ~95% width × ~80%
- * viewport height on small mobile screens so the site header remains visible.
+ * Pure HTML/CSS/React DMG-01 Game Boy handheld shell.
+ *
+ * Uses one continuous ~90:148 geometry driven by a single uniform `layout.scale`
+ * (no separate mobile/desktop DOM fork, no `overflow: hidden` clipping), with
+ * the 160x144 `<Viewport>` rendered untransformed and centered inside the dark
+ * screen cavity at an exact integer device-pixel scale.
  */
 export function GameBoyShell({
   input,
   children,
+  layout = DEFAULT_LAYOUT,
   label = "Playable Game Boy resume",
 }: GameBoyShellProps) {
   const up = useShellButton(input, "up");
@@ -95,303 +112,589 @@ export function GameBoyShell({
   const btnSelect = useShellButton(input, "select");
   const btnStart = useShellButton(input, "start");
 
+  const s = layout.scale;
+  const px = (base: number) => Math.round(base * s * 100) / 100;
+
+  const topBarHeight = px(18);
+  const dpadSize = px(102);
+  const abBtnSize = px(44);
+  const abGap = px(18);
+  const abTrayPadX = px(9);
+  const abTrayPadY = px(7);
+  const selectWidth = px(42);
+  const selectHeight = px(11);
+  const showSideBattery = layout.bezelPadX >= 14;
+
   return (
     <section
       aria-label={label}
       data-gameboy-shell="true"
-      className="relative mx-auto flex h-[80dvh] min-h-[540px] max-h-[720px] w-[95vw] max-[356px]:w-full flex-col justify-between overflow-hidden rounded-[14px] rounded-br-[48px] px-3 pt-4 pb-5 select-none max-[356px]:px-2 sm:h-auto sm:min-h-[630px] sm:max-h-none sm:w-[424px] sm:rounded-[18px] sm:rounded-br-[58px] sm:px-5 sm:pt-5 sm:pb-7"
+      data-gb-scale={s.toFixed(3)}
       style={{
+        position: "relative",
+        display: "flex",
+        flexDirection: "column",
+        boxSizing: "border-box",
+        width: layout.shellWidth,
+        height: layout.shellHeight,
+        marginInline: "auto",
+        borderRadius: `${px(14)}px ${px(14)}px ${px(56)}px ${px(14)}px`,
         backgroundColor: COLORS.body,
-        boxShadow:
-          "inset 2px 2px 0 rgba(255,255,255,0.45), inset -3px -3px 0 rgba(0,0,0,0.16), 0 14px 32px rgba(0,0,0,0.28)",
         border: `1px solid ${COLORS.bodyDark}`,
+        boxShadow:
+          "inset 2px 2px 0 rgba(255,255,255,0.48), inset -3px -3px 0 rgba(0,0,0,0.16), 0 14px 36px rgba(0,0,0,0.3)",
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        flexShrink: 0,
       }}
     >
-      {/* Top DMG chassis groove accent */}
+      {/* Top DMG chassis mold groove + inset OFF·ON indicator */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 left-0 h-3 border-b"
-        style={{ borderColor: "rgba(0,0,0,0.12)" }}
+        data-gameboy-topbar="true"
+        style={{
+          position: "relative",
+          height: topBarHeight,
+          width: "100%",
+          borderBottom: `1px solid ${COLORS.groove}`,
+          display: "flex",
+          alignItems: "center",
+          boxSizing: "border-box",
+          flexShrink: 0,
+        }}
       >
         <span
-          className="absolute top-0.5 left-5 font-mono text-[7px] font-semibold tracking-widest uppercase"
-          style={{ color: "rgba(54, 56, 108, 0.55)" }}
+          style={{
+            position: "absolute",
+            left: px(20),
+            top: 0,
+            bottom: 0,
+            width: 1,
+            backgroundColor: COLORS.groove,
+          }}
+        />
+        <span
+          style={{
+            position: "absolute",
+            right: px(20),
+            top: 0,
+            bottom: 0,
+            width: 1,
+            backgroundColor: COLORS.groove,
+          }}
+        />
+        <span
+          data-gameboy-power-label="true"
+          style={{
+            marginLeft: px(28),
+            fontFamily: "var(--font-mono)",
+            fontSize: px(7),
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "rgba(54, 56, 108, 0.62)",
+            lineHeight: 1,
+            whiteSpace: "nowrap",
+          }}
         >
           ◀ OFF·ON ▶
         </span>
       </div>
 
-      {/* Screen bezel / lens shield */}
+      {/* Grey DMG screen bezel / lens shield */}
       <div
         data-gameboy-bezel="true"
-        className="mt-2 flex w-full flex-col rounded-[8px] rounded-br-[28px] px-3 pt-2.5 pb-3.5 sm:rounded-[10px] sm:rounded-br-[34px] sm:px-[30px] sm:pt-3 sm:pb-5"
         style={{
+          width: layout.bezelWidth,
+          marginTop: px(6),
+          marginInline: "auto",
+          boxSizing: "border-box",
+          borderRadius: `${px(9)}px ${px(9)}px ${px(30)}px ${px(9)}px`,
           backgroundColor: COLORS.bezel,
-          boxShadow: "inset 0 1px 3px rgba(0,0,0,0.35)",
+          boxShadow: "inset 0 1px 3px rgba(0,0,0,0.36)",
+          paddingTop: px(7),
+          paddingBottom: px(14),
+          paddingLeft: layout.bezelPadX,
+          paddingRight: layout.bezelPadX,
+          display: "flex",
+          flexDirection: "column",
+          flexShrink: 0,
         }}
       >
-        {/* Classic DMG magenta & blue stripes */}
-        <div className="mb-2 flex items-center gap-2">
-          {/* Compact mobile battery dot so mobile bezel keeps full 320px screen width */}
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 shrink-0 rounded-full sm:hidden"
-            style={{
-              backgroundColor: COLORS.batteryLed,
-              boxShadow: "0 0 6px rgba(196, 60, 53, 0.75)",
-            }}
-          />
-          <div className="flex flex-1 flex-col gap-[3px]">
-            <div className="h-[2px] w-full" style={{ backgroundColor: COLORS.stripePurple }} />
-            <div className="h-[2px] w-full" style={{ backgroundColor: COLORS.stripeBlue }} />
+        {/* Classic DMG magenta + navy stripes & DOT MATRIX header */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: px(7),
+            marginBottom: px(6),
+            minHeight: px(12),
+          }}
+        >
+          {!showSideBattery ? (
+            <span
+              aria-hidden="true"
+              style={{
+                width: px(6),
+                height: px(6),
+                borderRadius: "50%",
+                backgroundColor: COLORS.batteryLed,
+                boxShadow: "0 0 6px rgba(214, 54, 46, 0.85)",
+                flexShrink: 0,
+              }}
+            />
+          ) : null}
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: px(2.5) }}>
+            <div style={{ height: Math.max(1.5, px(2)), backgroundColor: COLORS.stripePurple }} />
+            <div style={{ height: Math.max(1.5, px(2)), backgroundColor: COLORS.stripeBlue }} />
           </div>
           <span
             aria-hidden="true"
-            className="hidden shrink-0 font-mono text-[7px] tracking-wider uppercase sm:inline"
-            style={{ color: "rgba(255,255,255,0.72)" }}
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: px(6.4),
+              letterSpacing: "0.05em",
+              textTransform: "uppercase",
+              color: "rgba(255,255,255,0.78)",
+              whiteSpace: "nowrap",
+              lineHeight: 1,
+              flexShrink: 0,
+            }}
           >
             DOT MATRIX WITH STEREO SOUND
           </span>
-          <div className="flex w-5 flex-col gap-[3px] sm:w-8">
-            <div className="h-[2px] w-full" style={{ backgroundColor: COLORS.stripePurple }} />
-            <div className="h-[2px] w-full" style={{ backgroundColor: COLORS.stripeBlue }} />
+          <div style={{ width: px(24), display: "flex", flexDirection: "column", gap: px(2.5) }}>
+            <div style={{ height: Math.max(1.5, px(2)), backgroundColor: COLORS.stripePurple }} />
+            <div style={{ height: Math.max(1.5, px(2)), backgroundColor: COLORS.stripeBlue }} />
           </div>
         </div>
 
-        {/* Screen cavity + desktop side battery LED */}
-        <div className="relative flex w-full items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="absolute left-[-23px] hidden flex-col items-center gap-1 sm:flex"
-          >
-            <span
-              className="h-2 w-2 rounded-full"
+        {/* Screen cavity + left BATT LED */}
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {showSideBattery ? (
+            <div
+              aria-hidden="true"
+              data-gameboy-battery="true"
               style={{
-                backgroundColor: COLORS.batteryLed,
-                boxShadow: "0 0 6px rgba(196, 60, 53, 0.8)",
+                position: "absolute",
+                left: -layout.bezelPadX,
+                width: layout.bezelPadX,
+                top: "40%",
+                transform: "translateY(-50%)",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: px(3),
+                pointerEvents: "none",
               }}
-            />
-            <span
-              className="font-mono text-[6px] tracking-wider uppercase"
-              style={{ color: "rgba(255,255,255,0.68)" }}
             >
-              BATT
-            </span>
-          </div>
+              <span
+                style={{
+                  width: px(7),
+                  height: px(7),
+                  borderRadius: "50%",
+                  backgroundColor: COLORS.batteryLed,
+                  boxShadow:
+                    "inset 1px 1px 1px rgba(255,255,255,0.35), 0 0 6px rgba(214, 54, 46, 0.85)",
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: px(5.2),
+                  letterSpacing: "0.04em",
+                  textTransform: "uppercase",
+                  color: "rgba(255,255,255,0.75)",
+                  lineHeight: 1,
+                }}
+              >
+                BATT
+              </span>
+            </div>
+          ) : null}
 
           <div
             data-gameboy-screen-cavity="true"
-            className="flex w-full items-center justify-center overflow-hidden rounded-[2px] bg-[#0f1912]"
             style={{
-              boxShadow: "inset 0 2px 5px rgba(0,0,0,0.6)",
+              width: layout.screenSlotWidth,
+              height: layout.screenSlotHeight,
+              borderRadius: px(2),
+              backgroundColor: COLORS.screenCavity,
+              boxShadow: "inset 0 2px 5px rgba(0,0,0,0.65)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
             }}
           >
-            {children}
+            {typeof children === "function" ? children(layout) : children}
           </div>
         </div>
       </div>
 
-      {/* Engraved brand mark below bezel */}
-      <div className="mt-1.5 flex items-baseline gap-1.5 px-1">
+      {/* Engraved DMG wordmark directly beneath bezel */}
+      <div
+        data-gameboy-wordmark="true"
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          gap: px(6),
+          marginTop: px(7),
+          paddingLeft: layout.outerPadX + px(4),
+          paddingRight: layout.outerPadX + px(4),
+          lineHeight: 1.1,
+          flexShrink: 0,
+        }}
+      >
         <span
-          className="font-sans text-[11px] font-bold tracking-wider uppercase"
-          style={{ color: COLORS.labelBlue }}
+          style={{
+            fontFamily: "var(--font-sans)",
+            fontSize: px(10),
+            fontWeight: 700,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            color: COLORS.labelBlue,
+          }}
         >
           JEROEN
         </span>
         <span
-          className="font-serif text-[13px] font-semibold italic"
-          style={{ color: COLORS.labelBlue }}
+          style={{
+            fontFamily: "var(--font-serif)",
+            fontSize: px(13.5),
+            fontWeight: 600,
+            fontStyle: "italic",
+            color: COLORS.labelBlue,
+          }}
         >
           RESUME BOY
         </span>
         <span
-          className="font-mono text-[8px] font-semibold tracking-wider uppercase opacity-70"
-          style={{ color: COLORS.labelBlue }}
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: px(7.5),
+            fontWeight: 600,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            color: COLORS.labelBlue,
+            opacity: 0.72,
+          }}
         >
           DMG-01
         </span>
       </div>
 
-      {/* Controls deck: D-Pad + angled B/A + Select/Start + Speaker */}
-      <div className="flex flex-1 flex-col justify-between pt-3 sm:pt-5">
+      {/* Controls deck: D-Pad + Angled B/A + Select/Start + Bottom-Right Speaker */}
+      <div
+        style={{
+          position: "relative",
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          paddingTop: px(18),
+          paddingBottom: px(18),
+          paddingLeft: px(18),
+          paddingRight: px(16),
+          boxSizing: "border-box",
+          touchAction: "none",
+        }}
+      >
+        {/* Row 1: Cross D-Pad (left) and angled B/A action buttons (right) */}
         <div
-          className="flex w-full items-center justify-between px-1 sm:px-2"
-          style={{ touchAction: "none" }}
+          style={{
+            display: "flex",
+            width: "100%",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
         >
-          {/* Classic DMG Cross D-Pad */}
+          {/* Classic DMG Cross D-Pad inside subtle recessed well */}
           <div
             role="group"
             aria-label="Directional pad"
-            className="relative grid h-[108px] w-[108px] grid-cols-3 grid-rows-3 sm:h-[114px] sm:w-[114px]"
-            style={{ touchAction: "none" }}
+            data-gameboy-dpad="true"
+            style={{
+              position: "relative",
+              width: dpadSize + px(10),
+              height: dpadSize + px(10),
+              borderRadius: "50%",
+              backgroundColor: COLORS.dpadWell,
+              boxShadow: "inset 0 1px 2px rgba(0,0,0,0.12)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              touchAction: "none",
+            }}
           >
-            <span />
-            <button
-              type="button"
-              aria-label="Up"
-              {...up.props}
-              className="flex cursor-pointer items-start justify-center rounded-t-[4px] pt-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover"
-              style={{
-                backgroundColor: up.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                boxShadow: up.pressed
-                  ? "inset 0 2px 3px rgba(0,0,0,0.45)"
-                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
-                transform: up.pressed ? "translateY(1px)" : undefined,
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="text-[9px] leading-none"
-                style={{ color: "rgba(255,255,255,0.28)" }}
-              >
-                ▲
-              </span>
-            </button>
-            <span />
-
-            <button
-              type="button"
-              aria-label="Left"
-              {...left.props}
-              className="flex cursor-pointer items-center justify-start rounded-l-[4px] pl-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover"
-              style={{
-                backgroundColor: left.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                boxShadow: left.pressed
-                  ? "inset 2px 0 3px rgba(0,0,0,0.45)"
-                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
-                transform: left.pressed ? "translateX(1px)" : undefined,
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="text-[9px] leading-none"
-                style={{ color: "rgba(255,255,255,0.28)" }}
-              >
-                ◀
-              </span>
-            </button>
-
             <div
-              aria-hidden="true"
-              className="flex items-center justify-center"
-              style={{ backgroundColor: COLORS.buttonDark }}
+              style={{
+                display: "grid",
+                width: dpadSize,
+                height: dpadSize,
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gridTemplateRows: "repeat(3, 1fr)",
+              }}
             >
-              <span
-                className="h-5 w-5 rounded-full"
+              <span />
+              <button
+                type="button"
+                aria-label="Up"
+                {...up.props}
                 style={{
-                  background: "radial-gradient(circle at 35% 35%, #2b2c33, #45464f)",
-                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.45)",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "center",
+                  paddingTop: px(5),
+                  border: 0,
+                  borderRadius: `${px(4)}px ${px(4)}px 0 0`,
+                  cursor: "pointer",
+                  backgroundColor: up.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                  boxShadow: up.pressed
+                    ? "inset 0 2px 3px rgba(0,0,0,0.45)"
+                    : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                  transform: up.pressed ? "translateY(1px)" : undefined,
                 }}
-              />
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
+                >
+                  ▲
+                </span>
+              </button>
+              <span />
+
+              <button
+                type="button"
+                aria-label="Left"
+                {...left.props}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  paddingLeft: px(5),
+                  border: 0,
+                  borderRadius: `${px(4)}px 0 0 ${px(4)}px`,
+                  cursor: "pointer",
+                  backgroundColor: left.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                  boxShadow: left.pressed
+                    ? "inset 2px 0 3px rgba(0,0,0,0.45)"
+                    : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                  transform: left.pressed ? "translateX(1px)" : undefined,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
+                >
+                  ◀
+                </span>
+              </button>
+
+              <div
+                aria-hidden="true"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: COLORS.buttonDark,
+                }}
+              >
+                <span
+                  style={{
+                    width: px(18),
+                    height: px(18),
+                    borderRadius: "50%",
+                    background: "radial-gradient(circle at 35% 35%, #2b2c33, #45464f)",
+                    boxShadow: "inset 0 1px 3px rgba(0,0,0,0.45)",
+                  }}
+                />
+              </div>
+
+              <button
+                type="button"
+                aria-label="Right"
+                {...right.props}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  paddingRight: px(5),
+                  border: 0,
+                  borderRadius: `0 ${px(4)}px ${px(4)}px 0`,
+                  cursor: "pointer",
+                  backgroundColor: right.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                  boxShadow: right.pressed
+                    ? "inset -2px 0 3px rgba(0,0,0,0.45)"
+                    : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                  transform: right.pressed ? "translateX(-1px)" : undefined,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
+                >
+                  ▶
+                </span>
+              </button>
+
+              <span />
+              <button
+                type="button"
+                aria-label="Down"
+                {...down.props}
+                style={{
+                  display: "flex",
+                  alignItems: "flex-end",
+                  justifyContent: "center",
+                  paddingBottom: px(5),
+                  border: 0,
+                  borderRadius: `0 0 ${px(4)}px ${px(4)}px`,
+                  cursor: "pointer",
+                  backgroundColor: down.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                  boxShadow: down.pressed
+                    ? "inset 0 -2px 3px rgba(0,0,0,0.45)"
+                    : "0 3px 4px rgba(0,0,0,0.28)",
+                  transform: down.pressed ? "translateY(-1px)" : undefined,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
+                >
+                  ▼
+                </span>
+              </button>
+              <span />
             </div>
-
-            <button
-              type="button"
-              aria-label="Right"
-              {...right.props}
-              className="flex cursor-pointer items-center justify-end rounded-r-[4px] pr-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover"
-              style={{
-                backgroundColor: right.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                boxShadow: right.pressed
-                  ? "inset -2px 0 3px rgba(0,0,0,0.45)"
-                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
-                transform: right.pressed ? "translateX(-1px)" : undefined,
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="text-[9px] leading-none"
-                style={{ color: "rgba(255,255,255,0.28)" }}
-              >
-                ▶
-              </span>
-            </button>
-
-            <span />
-            <button
-              type="button"
-              aria-label="Down"
-              {...down.props}
-              className="flex cursor-pointer items-end justify-center rounded-b-[4px] pb-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover"
-              style={{
-                backgroundColor: down.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                boxShadow: down.pressed
-                  ? "inset 0 -2px 3px rgba(0,0,0,0.45)"
-                  : "0 3px 4px rgba(0,0,0,0.28)",
-                transform: down.pressed ? "translateY(-1px)" : undefined,
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="text-[9px] leading-none"
-                style={{ color: "rgba(255,255,255,0.28)" }}
-              >
-                ▼
-              </span>
-            </button>
-            <span />
           </div>
 
-          {/* Angled B / A Action Buttons (authentic DMG -21deg) */}
+          {/* Angled B / A Action Buttons (authentic DMG -21deg, B left / A right) */}
           <div
             role="group"
             aria-label="Action buttons"
-            className="flex flex-col items-center gap-1.5"
-            style={{ transform: "rotate(-21deg)", touchAction: "none" }}
+            data-gameboy-ab="true"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: px(6),
+              transform: "rotate(-21deg)",
+              transformOrigin: "center center",
+              marginRight: px(4),
+              flexShrink: 0,
+              touchAction: "none",
+            }}
           >
             <div
-              className="flex items-center gap-4 rounded-full px-2.5 py-2 sm:gap-5 sm:px-3"
               style={{
+                display: "flex",
+                alignItems: "center",
+                gap: abGap,
+                padding: `${abTrayPadY}px ${abTrayPadX}px`,
+                borderRadius: 9999,
                 backgroundColor: COLORS.trayTint,
-                boxShadow: "inset 0 1px 3px rgba(0,0,0,0.18)",
+                boxShadow: "inset 0 1px 3px rgba(0,0,0,0.2)",
               }}
             >
               <button
                 type="button"
                 aria-label="B button"
                 {...btnB.props}
-                className="h-11 w-11 cursor-pointer rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover sm:h-12 sm:w-12"
                 style={{
+                  display: "block",
+                  width: abBtnSize,
+                  height: abBtnSize,
+                  border: 0,
+                  borderRadius: "50%",
+                  cursor: "pointer",
                   backgroundColor: btnB.pressed ? COLORS.buttonPurplePressed : COLORS.buttonPurple,
                   boxShadow: btnB.pressed
                     ? "inset 0 2px 4px rgba(0,0,0,0.5)"
                     : "inset 0 2px 2px rgba(255,255,255,0.25), 0 4px 5px rgba(0,0,0,0.3)",
                   transform: btnB.pressed ? "scale(0.95)" : undefined,
+                  flexShrink: 0,
                 }}
               />
               <button
                 type="button"
                 aria-label="A button"
                 {...btnA.props}
-                className="h-11 w-11 cursor-pointer rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover sm:h-12 sm:w-12"
                 style={{
+                  display: "block",
+                  width: abBtnSize,
+                  height: abBtnSize,
+                  border: 0,
+                  borderRadius: "50%",
+                  cursor: "pointer",
                   backgroundColor: btnA.pressed ? COLORS.buttonPurplePressed : COLORS.buttonPurple,
                   boxShadow: btnA.pressed
                     ? "inset 0 2px 4px rgba(0,0,0,0.5)"
                     : "inset 0 2px 2px rgba(255,255,255,0.25), 0 4px 5px rgba(0,0,0,0.3)",
                   transform: btnA.pressed ? "scale(0.95)" : undefined,
+                  flexShrink: 0,
                 }}
               />
             </div>
+
+            {/* Labels aligned with exact button widths & gap so B sits dead-center under B and A under A */}
             <div
               aria-hidden="true"
-              className="flex w-full justify-around px-2 font-mono text-[11px] font-bold tracking-widest"
-              style={{ color: COLORS.labelBlue }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: abGap,
+                paddingInline: abTrayPadX,
+                fontFamily: "var(--font-mono)",
+                fontSize: px(11),
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                color: COLORS.labelBlue,
+                lineHeight: 1,
+              }}
             >
-              <span>B</span>
-              <span>A</span>
+              <span data-gb-label="b" style={{ width: abBtnSize, textAlign: "center" }}>
+                B
+              </span>
+              <span data-gb-label="a" style={{ width: abBtnSize, textAlign: "center" }}>
+                A
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Select / Start pills + bottom-right speaker grille */}
-        <div className="relative mt-4 flex items-end justify-center pb-1 sm:mt-6">
+        {/* Row 2: Angled SELECT / START pills + Bottom-right 6-slot diagonal speaker grille */}
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+            paddingTop: px(12),
+            paddingBottom: px(4),
+          }}
+        >
           <div
             role="group"
             aria-label="Select and Start buttons"
-            className="flex items-center gap-4 sm:gap-5"
-            style={{ touchAction: "none" }}
+            data-gameboy-select-start="true"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: px(16),
+              transform: `translateX(${px(-12)}px)`,
+              touchAction: "none",
+            }}
           >
             {(
               [
@@ -401,22 +704,33 @@ export function GameBoyShell({
             ).map(([id, text, hook]) => (
               <div
                 key={id}
-                className="flex flex-col items-center gap-1"
-                style={{ transform: "rotate(-21deg)" }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: px(4),
+                  transform: "rotate(-21deg)",
+                }}
               >
                 <div
-                  className="rounded-full p-1"
                   style={{
+                    borderRadius: 9999,
+                    padding: px(3.5),
                     backgroundColor: COLORS.trayTint,
-                    boxShadow: "inset 0 1px 2px rgba(0,0,0,0.18)",
+                    boxShadow: "inset 0 1px 2px rgba(0,0,0,0.2)",
                   }}
                 >
                   <button
                     type="button"
                     aria-label={text}
                     {...hook.props}
-                    className="block h-3 w-11 cursor-pointer rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover sm:w-12"
                     style={{
+                      display: "block",
+                      width: selectWidth,
+                      height: selectHeight,
+                      border: 0,
+                      borderRadius: 9999,
+                      cursor: "pointer",
                       backgroundColor: hook.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
                       boxShadow: hook.pressed
                         ? "inset 0 1px 3px rgba(0,0,0,0.5)"
@@ -427,8 +741,17 @@ export function GameBoyShell({
                 </div>
                 <span
                   aria-hidden="true"
-                  className="font-mono text-[8px] font-bold tracking-widest uppercase"
-                  style={{ color: COLORS.labelBlue }}
+                  data-gb-label={id}
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: px(7.5),
+                    fontWeight: 700,
+                    letterSpacing: "0.09em",
+                    textTransform: "uppercase",
+                    color: COLORS.labelBlue,
+                    lineHeight: 1,
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   {text}
                 </span>
@@ -436,17 +759,29 @@ export function GameBoyShell({
             ))}
           </div>
 
-          {/* Classic DMG 6-slot speaker grille in bottom-right corner */}
+          {/* Classic DMG 6-slot diagonal speaker grille, fully inside bottom-right body */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-2 bottom-0 flex gap-1.5"
-            style={{ transform: "rotate(-28deg)" }}
+            data-gameboy-speaker="true"
+            style={{
+              position: "absolute",
+              right: px(10),
+              bottom: px(2),
+              display: "flex",
+              gap: px(6),
+              transform: "rotate(-28deg)",
+              transformOrigin: "center center",
+              pointerEvents: "none",
+            }}
           >
             {[0, 1, 2, 3, 4, 5].map((slot) => (
               <span
                 key={slot}
-                className="h-8 w-[4px] rounded-full sm:h-9"
                 style={{
+                  display: "block",
+                  width: px(4.5),
+                  height: px(34),
+                  borderRadius: 9999,
                   backgroundColor: "rgba(46, 47, 53, 0.28)",
                   boxShadow: "inset 1px 1px 1px rgba(0,0,0,0.35), 1px 0 0 rgba(255,255,255,0.35)",
                 }}

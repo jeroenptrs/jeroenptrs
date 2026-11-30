@@ -134,7 +134,7 @@ function MapPlayPage() {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="flex flex-col items-center gap-4 border border-rule p-6">
           <PlayStage
             mapId={mapId}

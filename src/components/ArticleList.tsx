@@ -4,19 +4,30 @@ import type { BlogPost } from "../lib/content/types";
 
 interface ArticleListProps {
   posts: readonly BlogPost[];
+  heading?: string;
 }
 
-export function ArticleList({ posts }: ArticleListProps) {
+export function ArticleList({ posts, heading }: ArticleListProps) {
   if (posts.length === 0) {
     return (
-      <section aria-label="Articles" className="mt-section mb-section">
+      <section aria-label="Articles" data-home-articles="true" className="mt-section mb-section">
+        {heading ? (
+          <h2 className="mb-5 border-b border-rule pb-2 text-small font-medium text-ink">
+            {heading}
+          </h2>
+        ) : null}
         <p className="text-small">No articles published yet.</p>
       </section>
     );
   }
 
   return (
-    <section aria-label="Articles" className="mt-section mb-section">
+    <section aria-label="Articles" data-home-articles="true" className="mt-section mb-section">
+      {heading ? (
+        <h2 className="mb-5 border-b border-rule pb-2 text-small font-medium text-ink">
+          {heading}
+        </h2>
+      ) : null}
       <ul className="flex flex-col gap-item">
         {posts.map((post) => (
           <li

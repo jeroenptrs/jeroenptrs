@@ -12,29 +12,20 @@ export interface ResumeCmsShellProps {
 }
 
 /**
- * Shared wide workspace shell for all Resume CMS routes (Maps, Tilesets, Sprites,
- * Dialogue, History). Keeps navigation in a persistent left sidebar and lets
- * editors use the full wide canvas width instead of the narrow post column.
+ * Shared workspace shell for Resume CMS routes (Maps, Tilesets, Sprites,
+ * Dialogue). Renders a persistent left sidebar at >= 880px and a compact nav
+ * strip on narrow screens while keeping content neatly contained at all widths.
  */
 export function ResumeCmsShell({ pathname, children }: ResumeCmsShellProps) {
   const activeSection = getActiveResumeCmsSection(pathname);
   const activeMap = getActiveResumeMapContext(pathname);
 
   return (
-    <div
-      data-cms-shell="resume-wide"
-      className="mx-auto grid w-full max-w-[96rem] flex-1 grid-cols-1 gap-8 px-gutter py-8 md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)]"
-    >
-      <aside
-        aria-label="Resume CMS sections"
-        className="flex flex-col gap-5 border-b border-rule pb-5 md:sticky md:top-[5.25rem] md:self-start md:border-r md:border-b-0 md:pr-6 md:pb-0"
-      >
+    <div data-cms-shell="resume-wide" className="cms-resume-shell flex-1">
+      <aside aria-label="Resume CMS sections" className="cms-resume-sidebar">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-[11px] tracking-wider uppercase opacity-75">Resume</span>
-          <nav
-            aria-label="Resume sections"
-            className="flex flex-wrap gap-x-4 gap-y-1 md:flex-col md:gap-1"
-          >
+          <nav aria-label="Resume sections" className="cms-resume-nav">
             {RESUME_CMS_NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -88,7 +79,7 @@ export function ResumeCmsShell({ pathname, children }: ResumeCmsShellProps) {
           </nav>
         </div>
 
-        <div className="hidden border-t border-rule pt-4 md:flex md:flex-col md:gap-1.5">
+        <div className="cms-resume-sidebar-footer">
           <Link to="/resume" className="link text-xs">
             Open /resume Game Boy
           </Link>

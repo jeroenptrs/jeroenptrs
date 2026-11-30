@@ -1,7 +1,7 @@
 import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 import { ResumeCmsShell } from "../components/cms/ResumeCmsShell";
 import { SiteLayout } from "../components/SiteLayout";
-import { isResumeCmsPath } from "../lib/cms/navigation";
+import { getActiveCmsTopTab } from "../lib/cms/navigation";
 
 export const Route = createFileRoute("/cms")({
   head: () => ({
@@ -41,7 +41,8 @@ export function CmsLayoutView({
     );
   }
 
-  const inResumeSection = isResumeCmsPath(pathname);
+  const activeTab = getActiveCmsTopTab(pathname);
+  const inResumeSection = activeTab === "resume";
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-page font-sans text-body text-ink antialiased">
@@ -49,7 +50,7 @@ export function CmsLayoutView({
         <div
           data-cms-header-width={inResumeSection ? "wide" : "narrow"}
           className={`mx-auto flex w-full flex-wrap items-baseline justify-between gap-6 px-gutter py-4 ${
-            inResumeSection ? "max-w-[96rem]" : "max-w-5xl"
+            inResumeSection ? "max-w-7xl" : "max-w-5xl"
           }`}
         >
           <div className="flex flex-wrap items-baseline gap-6">
@@ -64,8 +65,11 @@ export function CmsLayoutView({
                 to="/cms"
                 activeOptions={{ exact: true }}
                 data-cms-tab="posts"
+                aria-current={activeTab === "posts" ? "page" : undefined}
                 className={
-                  !inResumeSection ? "text-small font-semibold text-headline" : "link text-small"
+                  activeTab === "posts"
+                    ? "text-small font-semibold text-headline"
+                    : "link text-small"
                 }
               >
                 Posts
@@ -73,12 +77,26 @@ export function CmsLayoutView({
               <Link
                 to="/cms/maps"
                 data-cms-tab="resume"
-                aria-current={inResumeSection ? "page" : undefined}
+                aria-current={activeTab === "resume" ? "page" : undefined}
                 className={
-                  inResumeSection ? "text-small font-semibold text-headline" : "link text-small"
+                  activeTab === "resume"
+                    ? "text-small font-semibold text-headline"
+                    : "link text-small"
                 }
               >
                 Resume
+              </Link>
+              <Link
+                to="/cms/history"
+                data-cms-tab="history"
+                aria-current={activeTab === "history" ? "page" : undefined}
+                className={
+                  activeTab === "history"
+                    ? "text-small font-semibold text-headline"
+                    : "link text-small"
+                }
+              >
+                History
               </Link>
             </nav>
           </div>

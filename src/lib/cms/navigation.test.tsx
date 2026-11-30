@@ -7,14 +7,19 @@ import {
 } from "@tanstack/react-router";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
+import { ArticleList } from "../../components/ArticleList";
+import { HistorySection } from "../../components/HistorySection";
 import { GameBoyShell } from "../../components/game/GameBoyShell";
 import { createInput } from "../../engine";
+import { formatHistoryDisplayRange, type HistoryEntry } from "../../lib/content/history";
 import { CmsLayoutView } from "../../routes/cms";
 import { RESUME_ROUTE_META, ResumePageView } from "../../routes/resume";
 import {
   RESUME_CMS_NAV_ITEMS,
+  getActiveCmsTopTab,
   getActiveResumeCmsSection,
   getActiveResumeMapContext,
+  isHistoryCmsPath,
   isResumeCmsPath,
 } from "./navigation";
 
@@ -35,11 +40,21 @@ async function renderInRouter(element: React.ReactElement, initialPath = "/cms")
   return renderToString(<RouterProvider router={router} />);
 }
 
-describe("CMS Resume navigation & wide shell", () => {
-  it("treats all Resume child routes as active under the Resume tab and keeps Posts separate", () => {
+describe("CMS navigation: Posts | Resume | History", () => {
+  it("keeps Posts, Resume, and History as three separate top-level CMS sections", () => {
+    expect(getActiveCmsTopTab("/cms")).toBe("posts");
+    expect(getActiveCmsTopTab("/cms/")).toBe("posts");
     expect(isResumeCmsPath("/cms")).toBe(false);
-    expect(isResumeCmsPath("/cms/")).toBe(false);
+    expect(isHistoryCmsPath("/cms")).toBe(false);
     expect(getActiveResumeCmsSection("/cms")).toBeNull();
+
+    // History is its own top-level CMS section, NOT under Resume
+    expect(getActiveCmsTopTab("/cms/history")).toBe("history");
+    expect(getActiveCmsTopTab("/cms/history/deltablue-lead")).toBe("history");
+    expect(isHistoryCmsPath("/cms/history")).toBe(true);
+    expect(isHistoryCmsPath("/cms/history/twipe")).toBe(true);
+    expect(isResumeCmsPath("/cms/history")).toBe(false);
+    expect(getActiveResumeCmsSection("/cms/history")).toBeNull();
 
     const resumeRoutes = [
       ["/cms/maps", "maps"],
@@ -48,12 +63,12 @@ describe("CMS Resume navigation & wide shell", () => {
       ["/cms/tilesets", "tilesets"],
       ["/cms/sprites", "sprites"],
       ["/cms/dialogue", "dialogue"],
-      ["/cms/history", "history"],
-      ["/cms/history/deltablue-lead", "history"],
     ] as const;
 
     for (const [pathname, expectedSection] of resumeRoutes) {
+      expect(getActiveCmsTopTab(pathname)).toBe("resume");
       expect(isResumeCmsPath(pathname)).toBe(true);
+      expect(isHistoryCmsPath(pathname)).toBe(false);
       expect(getActiveResumeCmsSection(pathname)).toBe(expectedSection);
     }
 
@@ -71,11 +86,10 @@ describe("CMS Resume navigation & wide shell", () => {
       "tilesets",
       "sprites",
       "dialogue",
-      "history",
     ]);
   });
 
-  it("renders Posts | Resume top nav with narrow header on /cms and wide sidebar shell on Resume routes", async () => {
+  it("renders Posts | Resume | History header and excludes History from Resume sidebar", async () => {
     const postsHtml = await renderInRouter(
       <CmsLayoutView isDev pathname="/cms">
         <div>posts-body</div>
@@ -83,10 +97,20 @@ describe("CMS Resume navigation & wide shell", () => {
       "/cms",
     );
     expect(postsHtml).toContain('data-cms-header-width="narrow"');
-    expect(postsHtml).toContain('data-cms-tab="posts"');
+    expect(postsHtml).toContain('data-cms-tab="posts" aria-current="page"');
     expect(postsHtml).toContain('data-cms-tab="resume"');
+    expect(postsHtml).toContain('data-cms-tab="history"');
     expect(postsHtml).not.toContain('data-cms-shell="resume-wide"');
-    expect(postsHtml).not.toContain('data-resume-nav="history"');
+
+    const historyHtml = await renderInRouter(
+      <CmsLayoutView isDev pathname="/cms/history">
+        <div>history-body</div>
+      </CmsLayoutView>,
+      "/cms/history",
+    );
+    expect(historyHtml).toContain('data-cms-header-width="narrow"');
+    expect(historyHtml).toContain('data-cms-tab="history" aria-current="page"');
+    expect(historyHtml).not.toContain('data-cms-shell="resume-wide"');
 
     const dialogueHtml = await renderInRouter(
       <CmsLayoutView isDev pathname="/cms/dialogue">
@@ -98,7 +122,7 @@ describe("CMS Resume navigation & wide shell", () => {
     expect(dialogueHtml).toContain('data-cms-shell="resume-wide"');
     expect(dialogueHtml).toContain('data-cms-tab="resume" aria-current="page"');
     expect(dialogueHtml).toContain('data-resume-nav="dialogue" aria-current="page"');
-    expect(dialogueHtml).toContain('data-resume-nav="history"');
+    expect(dialogueHtml).not.toContain('data-resume-nav="history"');
 
     const mapPlayHtml = await renderInRouter(
       <CmsLayoutView isDev pathname="/cms/maps/overworld/play">
@@ -122,6 +146,48 @@ describe("CMS Resume navigation & wide shell", () => {
   });
 });
 
+describe("Public homepage History section", () => {
+  it("formats display date ranges cleanly and renders History above Writing", async () => {
+    expect(formatHistoryDisplayRange("2025-01-13", "")).toBe("Jan 2025 – Present");
+    expect(formatHistoryDisplayRange("2021-05", "2025-01-13")).toBe("May 2021 – Jan 2025");
+
+    const sampleEntries: HistoryEntry[] = [
+      {
+        slug: "deltablue-lead",
+        filePath: "content/history/deltablue-lead.md",
+        company: "DeltaBlue",
+        title: "Product Development Lead",
+        startDate: "2025-01-13",
+        endDate: "",
+        location: "Hasselt, Belgium",
+        order: 1,
+        links: [{ label: "DeltaBlue", url: "https://delta.blue" }],
+        dialogue: "",
+        body: "Leading product engineering.",
+      },
+    ];
+
+    const html = await renderInRouter(
+      <>
+        <HistorySection entries={sampleEntries} />
+        <ArticleList posts={[]} heading="Writing" />
+      </>,
+      "/",
+    );
+
+    const historyPos = html.indexOf('data-home-history="true"');
+    const articlesPos = html.indexOf('data-home-articles="true"');
+    expect(historyPos).toBeGreaterThan(-1);
+    expect(articlesPos).toBeGreaterThan(historyPos);
+    expect(html).toContain("DeltaBlue");
+    expect(html).toContain("Product Development Lead");
+    expect(html).toContain("Jan 2025 – Present");
+    expect(html).toContain("Hasselt, Belgium");
+    expect(html).toContain("https://delta.blue");
+    expect(html).toContain("Leading product engineering.");
+  });
+});
+
 describe("/resume Game Boy shell & gating", () => {
   it("marks /resume as noindex, nofollow", () => {
     expect(RESUME_ROUTE_META).toContainEqual({ name: "robots", content: "noindex, nofollow" });
@@ -139,7 +205,7 @@ describe("/resume Game Boy shell & gating", () => {
     expect(devHtml).not.toContain('data-resume-stub="true"');
   });
 
-  it("renders all 8 Game Boy controls and responsive mobile/desktop sizing classes", () => {
+  it("renders all 8 DMG controls, labels, power indicator, and speaker grille without overflow clipping", () => {
     const input = createInput();
     const html = renderToString(
       <GameBoyShell input={input}>
@@ -150,8 +216,13 @@ describe("/resume Game Boy shell & gating", () => {
     for (const btn of ["up", "down", "left", "right", "a", "b", "start", "select"]) {
       expect(html).toContain(`data-gb-button="${btn}"`);
     }
-    expect(html).toContain("w-[95vw]");
-    expect(html).toContain("h-[80dvh]");
-    expect(html).toContain("sm:w-[424px]");
+    expect(html).toContain('data-gameboy-power-label="true"');
+    expect(html).toContain('data-gameboy-speaker="true"');
+    expect(html).toContain('data-gb-label="b"');
+    expect(html).toContain('data-gb-label="a"');
+    expect(html).toContain('data-gb-label="select"');
+    expect(html).toContain('data-gb-label="start"');
+    expect(html).not.toContain("overflow-hidden");
+    expect(html).not.toContain("sm:min-h-[630px]");
   });
 });

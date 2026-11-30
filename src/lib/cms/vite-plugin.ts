@@ -186,11 +186,88 @@ export function localCmsPlugin(): Plugin {
       rootDir = config.root;
     },
     configureServer(server) {
-      // Prevent browser or Cloudflare edge caching/content-negotiation collisions on dev CSS.
+      const stylesAbsPath = path.resolve(rootDir, "src/styles.css");
+      const srcDirPrefix = `${path.resolve(rootDir, "src")}${path.sep}`;
+      const designDirPrefix = `${path.resolve(rootDir, "design")}${path.sep}`;
+      let cssRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const invalidateDevStylesheet = () => {
+        const graphs: Array<{
+          getModulesByFile?: (file: string) => Set<unknown> | undefined;
+          urlToModuleMap?: Map<string, unknown>;
+          invalidateModule: (mod: unknown) => void;
+        }> = [];
+
+        if (server.moduleGraph) {
+          graphs.push(server.moduleGraph as unknown as (typeof graphs)[number]);
+        }
+        const envs = (
+          server as unknown as {
+            environments?: Record<string, { moduleGraph?: (typeof graphs)[number] }>;
+          }
+        ).environments;
+        if (envs) {
+          for (const env of Object.values(envs)) {
+            if (env?.moduleGraph && !graphs.includes(env.moduleGraph)) {
+              graphs.push(env.moduleGraph);
+            }
+          }
+        }
+
+        for (const graph of graphs) {
+          const byFile = graph.getModulesByFile?.(stylesAbsPath);
+          if (byFile) {
+            for (const mod of byFile) {
+              graph.invalidateModule(mod);
+            }
+          }
+          if (graph.urlToModuleMap) {
+            for (const [url, mod] of graph.urlToModuleMap.entries()) {
+              if (url.startsWith("/src/styles.css")) {
+                graph.invalidateModule(mod);
+              }
+            }
+          }
+        }
+
+        if (cssRefreshTimer) clearTimeout(cssRefreshTimer);
+        cssRefreshTimer = setTimeout(() => {
+          cssRefreshTimer = null;
+          server.ws.send({
+            type: "custom",
+            event: "app:css-refresh",
+            data: { ts: Date.now() },
+          });
+        }, 60);
+      };
+
+      const onSourceFileChange = (filePath: string) => {
+        const resolved = path.resolve(filePath);
+        if (!resolved.startsWith(srcDirPrefix) && !resolved.startsWith(designDirPrefix)) {
+          return;
+        }
+        if (!/\.(?:tsx?|css|html|md)$/.test(resolved)) return;
+        invalidateDevStylesheet();
+      };
+
+      server.watcher.on("add", onSourceFileChange);
+      server.watcher.on("change", onSourceFileChange);
+      server.watcher.on("unlink", onSourceFileChange);
+
+      // Prevent browser or Cloudflare edge caching/content-negotiation collisions on dev assets
+      // served behind the preview tunnel (CSS, HTML routes, and transformed JS/TSX modules).
       server.middlewares.use((req, res, next) => {
         const rawUrl = req.url ?? "";
         const pathname = rawUrl.split("?")[0] ?? "";
-        if (pathname === "/src/styles.css" || pathname === "/@tanstack-start/styles.css") {
+        const isStylesheet =
+          pathname === "/src/styles.css" || pathname === "/@tanstack-start/styles.css";
+        const isDevAssetOrHtml =
+          isStylesheet ||
+          pathname.startsWith("/src/") ||
+          pathname.startsWith("/@") ||
+          !pathname.includes(".");
+
+        if (isDevAssetOrHtml) {
           const origSetHeader = res.setHeader.bind(res);
           const origWriteHead = res.writeHead.bind(res);
 
@@ -198,21 +275,23 @@ export function localCmsPlugin(): Plugin {
             origSetHeader("Cache-Control", "no-store, no-cache, must-revalidate");
             origSetHeader("CDN-Cache-Control", "no-store");
             origSetHeader("Cloudflare-CDN-Cache-Control", "no-store");
-            const existingVary = res.getHeader("Vary");
-            const varyParts = new Set(
-              String(existingVary ?? "")
-                .split(",")
-                .map((part) => part.trim())
-                .filter(Boolean),
-            );
-            varyParts.add("Origin");
-            varyParts.add("Accept");
-            origSetHeader("Vary", Array.from(varyParts).join(", "));
+            if (isStylesheet) {
+              const existingVary = res.getHeader("Vary");
+              const varyParts = new Set(
+                String(existingVary ?? "")
+                  .split(",")
+                  .map((part) => part.trim())
+                  .filter(Boolean),
+              );
+              varyParts.add("Origin");
+              varyParts.add("Accept");
+              origSetHeader("Vary", Array.from(varyParts).join(", "));
+            }
           };
 
           res.setHeader = ((name: string, value: number | string | readonly string[]) => {
             const lower = name.toLowerCase();
-            if (lower === "cache-control" || lower === "etag") {
+            if (lower === "cache-control" || (isStylesheet && lower === "etag")) {
               return res;
             }
             return origSetHeader(name, value);

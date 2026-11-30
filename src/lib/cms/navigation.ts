@@ -1,9 +1,11 @@
-export type ResumeCmsSectionId = "maps" | "tilesets" | "sprites" | "dialogue" | "history";
+export type CmsTopTabId = "posts" | "resume" | "history";
+
+export type ResumeCmsSectionId = "maps" | "tilesets" | "sprites" | "dialogue";
 
 export interface ResumeCmsNavItem {
   readonly id: ResumeCmsSectionId;
   readonly label: string;
-  readonly to: "/cms/maps" | "/cms/tilesets" | "/cms/sprites" | "/cms/dialogue" | "/cms/history";
+  readonly to: "/cms/maps" | "/cms/tilesets" | "/cms/sprites" | "/cms/dialogue";
 }
 
 export const RESUME_CMS_NAV_ITEMS: readonly ResumeCmsNavItem[] = [
@@ -11,7 +13,6 @@ export const RESUME_CMS_NAV_ITEMS: readonly ResumeCmsNavItem[] = [
   { id: "tilesets", label: "Tilesets", to: "/cms/tilesets" },
   { id: "sprites", label: "Sprites", to: "/cms/sprites" },
   { id: "dialogue", label: "Dialogue", to: "/cms/dialogue" },
-  { id: "history", label: "History", to: "/cms/history" },
 ] as const;
 
 function normalizePath(pathname: string): string {
@@ -22,7 +23,7 @@ function normalizePath(pathname: string): string {
 
 /**
  * Returns the active Resume CMS sidebar section for `pathname`, or `null` when
- * outside the Resume section (e.g. on `/cms` Posts).
+ * outside the Resume section (e.g. on `/cms` Posts or `/cms/history`).
  */
 export function getActiveResumeCmsSection(pathname: string): ResumeCmsSectionId | null {
   const path = normalizePath(pathname);
@@ -30,16 +31,33 @@ export function getActiveResumeCmsSection(pathname: string): ResumeCmsSectionId 
   if (path === "/cms/tilesets" || path.startsWith("/cms/tilesets/")) return "tilesets";
   if (path === "/cms/sprites" || path.startsWith("/cms/sprites/")) return "sprites";
   if (path === "/cms/dialogue" || path.startsWith("/cms/dialogue/")) return "dialogue";
-  if (path === "/cms/history" || path.startsWith("/cms/history/")) return "history";
   return null;
 }
 
 /**
- * True whenever the current CMS pathname belongs to the Resume section (and
- * therefore activates the top-level "Resume" header tab and wide sidebar shell).
+ * True when the current CMS pathname belongs to the History section (`/cms/history*`).
+ */
+export function isHistoryCmsPath(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return path === "/cms/history" || path.startsWith("/cms/history/");
+}
+
+/**
+ * True whenever the current CMS pathname belongs to the Resume section (Maps,
+ * Tilesets, Sprites, Dialogue) and therefore activates the Resume header tab
+ * and Resume sidebar shell.
  */
 export function isResumeCmsPath(pathname: string): boolean {
   return getActiveResumeCmsSection(pathname) !== null;
+}
+
+/**
+ * Returns which of the three top-level CMS header tabs is active for `pathname`.
+ */
+export function getActiveCmsTopTab(pathname: string): CmsTopTabId {
+  if (isHistoryCmsPath(pathname)) return "history";
+  if (isResumeCmsPath(pathname)) return "resume";
+  return "posts";
 }
 
 /**

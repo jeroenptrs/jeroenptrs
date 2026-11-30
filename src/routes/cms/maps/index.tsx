@@ -179,9 +179,9 @@ function MapsListPage() {
   return (
     <div
       data-cms-page="maps"
-      className="grid w-full flex-1 grid-cols-1 gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]"
+      className="grid w-full flex-1 grid-cols-1 gap-8 md:grid-cols-[16.5rem_minmax(0,1fr)]"
     >
-      <aside className="flex flex-col gap-5">
+      <aside className="flex w-full max-w-sm flex-col gap-5">
         <div className="flex flex-col gap-1">
           <h2 className="text-small font-semibold">New map</h2>
           <p className="text-xs">
@@ -292,7 +292,7 @@ function MapsListPage() {
         </form>
       </aside>
 
-      <section className="flex min-w-0 flex-col gap-6">
+      <section className="flex min-w-0 max-w-3xl flex-col gap-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
           <div className="flex flex-col gap-0.5">
             <h1 className="font-serif text-title font-medium tracking-tight text-headline">

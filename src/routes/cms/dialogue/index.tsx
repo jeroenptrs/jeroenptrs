@@ -370,9 +370,9 @@ function DialogueEditorPage() {
 
       {statusMessage ? <p className="text-small">{statusMessage}</p> : null}
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_28rem] xl:grid-cols-[minmax(0,1fr)_33rem]">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
         {/* Left column: Frame tileset, slot assignment, font, colors, layout */}
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 max-w-2xl flex-col gap-6">
           {/* 1. Tileset & 9-slice slot picker */}
           <section className="flex flex-col gap-4 border border-rule p-5">
             <div className="flex items-baseline justify-between gap-3">

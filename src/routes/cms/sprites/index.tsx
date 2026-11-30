@@ -329,9 +329,9 @@ function SpritesManagerPage() {
   return (
     <div
       data-cms-page="sprites"
-      className="grid w-full flex-1 grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]"
+      className="grid w-full flex-1 grid-cols-1 gap-8 md:grid-cols-[14.5rem_minmax(0,1fr)]"
     >
-      <aside className="flex flex-col gap-5">
+      <aside className="flex w-full max-w-sm flex-col gap-5">
         <div className="flex items-baseline justify-between">
           <h2 className="text-small font-semibold">Sprite sheets</h2>
           <button
@@ -401,7 +401,7 @@ function SpritesManagerPage() {
         )}
       </aside>
 
-      <section className="flex min-w-0 flex-col gap-6">
+      <section className="flex min-w-0 max-w-3xl flex-col gap-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
           <div className="flex flex-col gap-0.5">
             <h1 className="font-serif text-title font-medium tracking-tight text-headline">

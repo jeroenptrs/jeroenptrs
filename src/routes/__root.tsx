@@ -11,6 +11,48 @@ const stylesheetHref = import.meta.env.DEV
   ? `${appCss}${appCss.includes("?") ? "&" : "?"}direct`
   : appCss;
 
+// Because the dev stylesheet is loaded via a static `<link rel="stylesheet" href="...?direct">`
+// rather than an HMR CSS module, swap the link cleanly whenever Vite notifies us of CSS updates
+// so newly added Tailwind utilities apply immediately in already-open tabs with zero FOUC.
+if (import.meta.env.DEV && typeof document !== "undefined" && import.meta.hot) {
+  let pendingSwap: HTMLLinkElement | null = null;
+  const refreshStylesheetLink = (ts?: number) => {
+    const current = document.querySelector<HTMLLinkElement>(
+      'link[rel="stylesheet"][href^="/src/styles.css"]',
+    );
+    if (!current) return;
+    if (pendingSwap) {
+      pendingSwap.remove();
+      pendingSwap = null;
+    }
+    const next = document.createElement("link");
+    next.rel = "stylesheet";
+    next.href = `/src/styles.css?direct&t=${ts ?? Date.now()}`;
+    pendingSwap = next;
+    next.addEventListener(
+      "load",
+      () => {
+        if (pendingSwap === next) pendingSwap = null;
+        current.remove();
+      },
+      { once: true },
+    );
+    next.addEventListener(
+      "error",
+      () => {
+        if (pendingSwap === next) pendingSwap = null;
+        next.remove();
+      },
+      { once: true },
+    );
+    current.insertAdjacentElement("afterend", next);
+  };
+
+  import.meta.hot.on("app:css-refresh", (payload?: { ts?: number }) => {
+    refreshStylesheetLink(payload?.ts);
+  });
+}
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [

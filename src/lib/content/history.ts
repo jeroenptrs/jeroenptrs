@@ -215,7 +215,32 @@ export function compareHistoryEntries(a: HistoryEntry, b: HistoryEntry): number 
   return a.slug.localeCompare(b.slug);
 }
 
+const monthYearFormatter = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatHistoryDatePart(value: string): string {
+  const trimmed = value.trim();
+  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(trimmed);
+  if (!match) return trimmed;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const parsed = new Date(Date.UTC(year, month, 1));
+  if (Number.isNaN(parsed.getTime())) return trimmed;
+  return monthYearFormatter.format(parsed);
+}
+
 export function formatHistoryDateRange(startDate: string, endDate: string): string {
   if (!startDate) return "";
   return endDate ? `${startDate} – ${endDate}` : `${startDate} – Present`;
+}
+
+/** Formats a history date range for public display (e.g. "Jan 2025 – Present"). */
+export function formatHistoryDisplayRange(startDate: string, endDate: string): string {
+  if (!startDate) return "";
+  const start = formatHistoryDatePart(startDate);
+  const end = endDate ? formatHistoryDatePart(endDate) : "Present";
+  return `${start} – ${end}`;
 }

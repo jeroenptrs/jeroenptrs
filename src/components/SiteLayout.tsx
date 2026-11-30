@@ -23,7 +23,7 @@ export function SiteLayout({
       {fullBleedMain ? (
         <>
           <div className="mx-gutter max-w-content md:mx-auto md:w-full">
-            <header className="flex items-center justify-between gap-6 pt-6 pb-3 sm:pt-8 sm:pb-4">
+            <header className="flex items-center justify-between gap-6 pt-4 pb-2 sm:pt-5 sm:pb-3">
               <ActivityGrid />
               <nav aria-label="Primary" className="flex items-baseline gap-6">
                 {showHomeLink ? (
