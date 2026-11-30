@@ -15,6 +15,7 @@ import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CmsIndexRouteImport } from './routes/cms/index'
+import { Route as CmsDialogueIndexRouteImport } from './routes/cms/dialogue/index'
 import { Route as CmsHistoryIndexRouteImport } from './routes/cms/history/index'
 import { Route as CmsHistorySlugRouteImport } from './routes/cms/history/$slug'
 import { Route as CmsMapsIndexRouteImport } from './routes/cms/maps/index'
@@ -51,6 +52,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 const CmsIndexRoute = CmsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => CmsRoute,
+} as any)
+const CmsDialogueIndexRoute = CmsDialogueIndexRouteImport.update({
+  id: '/dialogue/',
+  path: '/dialogue/',
   getParentRoute: () => CmsRoute,
 } as any)
 const CmsHistoryIndexRoute = CmsHistoryIndexRouteImport.update({
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/cms/': typeof CmsIndexRoute
   '/cms/history/$slug': typeof CmsHistorySlugRoute
+  '/cms/dialogue/': typeof CmsDialogueIndexRoute
   '/cms/history/': typeof CmsHistoryIndexRoute
   '/cms/maps/': typeof CmsMapsIndexRoute
   '/cms/sprites/': typeof CmsSpritesIndexRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/cms': typeof CmsIndexRoute
   '/cms/history/$slug': typeof CmsHistorySlugRoute
+  '/cms/dialogue': typeof CmsDialogueIndexRoute
   '/cms/history': typeof CmsHistoryIndexRoute
   '/cms/maps': typeof CmsMapsIndexRoute
   '/cms/sprites': typeof CmsSpritesIndexRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/cms/': typeof CmsIndexRoute
   '/cms/history/$slug': typeof CmsHistorySlugRoute
+  '/cms/dialogue/': typeof CmsDialogueIndexRoute
   '/cms/history/': typeof CmsHistoryIndexRoute
   '/cms/maps/': typeof CmsMapsIndexRoute
   '/cms/sprites/': typeof CmsSpritesIndexRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/cms/'
     | '/cms/history/$slug'
+    | '/cms/dialogue/'
     | '/cms/history/'
     | '/cms/maps/'
     | '/cms/sprites/'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/cms'
     | '/cms/history/$slug'
+    | '/cms/dialogue'
     | '/cms/history'
     | '/cms/maps'
     | '/cms/sprites'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/cms/'
     | '/cms/history/$slug'
+    | '/cms/dialogue/'
     | '/cms/history/'
     | '/cms/maps/'
     | '/cms/sprites/'
@@ -233,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsIndexRouteImport
       parentRoute: typeof CmsRoute
     }
+    '/cms/dialogue/': {
+      id: '/cms/dialogue/'
+      path: '/dialogue'
+      fullPath: '/cms/dialogue/'
+      preLoaderRoute: typeof CmsDialogueIndexRouteImport
+      parentRoute: typeof CmsRoute
+    }
     '/cms/history/': {
       id: '/cms/history/'
       path: '/history'
@@ -288,6 +307,7 @@ declare module '@tanstack/react-router' {
 interface CmsRouteChildren {
   CmsIndexRoute: typeof CmsIndexRoute
   CmsHistorySlugRoute: typeof CmsHistorySlugRoute
+  CmsDialogueIndexRoute: typeof CmsDialogueIndexRoute
   CmsHistoryIndexRoute: typeof CmsHistoryIndexRoute
   CmsMapsIndexRoute: typeof CmsMapsIndexRoute
   CmsSpritesIndexRoute: typeof CmsSpritesIndexRoute
@@ -299,6 +319,7 @@ interface CmsRouteChildren {
 const CmsRouteChildren: CmsRouteChildren = {
   CmsIndexRoute: CmsIndexRoute,
   CmsHistorySlugRoute: CmsHistorySlugRoute,
+  CmsDialogueIndexRoute: CmsDialogueIndexRoute,
   CmsHistoryIndexRoute: CmsHistoryIndexRoute,
   CmsMapsIndexRoute: CmsMapsIndexRoute,
   CmsSpritesIndexRoute: CmsSpritesIndexRoute,

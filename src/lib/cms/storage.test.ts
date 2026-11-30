@@ -18,6 +18,7 @@ import {
   listMaps,
   listSprites,
   listTilesets,
+  readDialogueConfig,
   readHistoryEntry,
   readMap,
   readPrivateImage,
@@ -30,6 +31,7 @@ import {
   updateMap,
   updateSprite,
   updateTileset,
+  writeDialogueConfig,
 } from "./storage";
 
 const tempDirs: string[] = [];
@@ -235,5 +237,31 @@ describe("CMS filesystem storage helpers", () => {
 
     await deleteHistoryEntry(root, "studio-senior-engineer");
     expect(await readHistoryEntry(root, "studio-senior-engineer")).toBeNull();
+  });
+
+  it("reads default dialogue config when missing and persists validated updates to content/ui/dialogue.json", async () => {
+    const root = await makeTempRoot();
+    const initial = await readDialogueConfig(root);
+    expect(initial.filePath).toBe("content/ui/dialogue.json");
+    expect(initial.config.boxHeight).toBe(48);
+    expect(initial.config.linesPerPage).toBe(3);
+
+    const saved = await writeDialogueConfig(root, {
+      ...initial.config,
+      boxHeight: 56,
+      linesPerPage: 4,
+      charsPerSecond: 60,
+    });
+    expect(saved.config.boxHeight).toBe(56);
+    expect(saved.config.linesPerPage).toBe(4);
+    expect(saved.config.charsPerSecond).toBe(60);
+
+    const reloaded = await readDialogueConfig(root);
+    expect(reloaded.config.boxHeight).toBe(56);
+    expect(reloaded.config.charsPerSecond).toBe(60);
+
+    await expect(writeDialogueConfig(root, { version: 99 })).rejects.toBeInstanceOf(
+      CmsStorageError,
+    );
   });
 });

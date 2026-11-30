@@ -21,6 +21,7 @@ import {
   listPrivateImages,
   listSprites,
   listTilesets,
+  readDialogueConfig,
   readHistoryEntry,
   readMap,
   readPrivateImage,
@@ -31,6 +32,7 @@ import {
   updateMap,
   updateSprite,
   updateTileset,
+  writeDialogueConfig,
   type CreateMapPayload,
   type SaveImagePayload,
 } from "./storage";
@@ -393,6 +395,23 @@ export function localCmsPlugin(): Plugin {
             if (method === "DELETE" && segments.length === 2) {
               const result = await deleteMap(rootDir, segments[1]);
               sendJson(res, 200, result);
+              return;
+            }
+            sendJson(res, 405, { error: "Method not allowed" });
+            return;
+          }
+
+          // /__cms/api/dialogue
+          if (segments[0] === "dialogue" && segments.length === 1) {
+            if (method === "GET") {
+              const loaded = await readDialogueConfig(rootDir);
+              sendJson(res, 200, loaded);
+              return;
+            }
+            if (method === "PUT") {
+              const payload = await readJsonBody<unknown>(req);
+              const saved = await writeDialogueConfig(rootDir, payload);
+              sendJson(res, 200, saved);
               return;
             }
             sendJson(res, 405, { error: "Method not allowed" });

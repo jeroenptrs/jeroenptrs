@@ -150,8 +150,26 @@
   transition: opacity var(--diagram-fade) ease-out;
 }
 
+@keyframes dialogue-arrow-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--dialogue-bob-px, 1px), 0);
+  }
+}
+
+.dialogue-arrow-bob {
+  animation: dialogue-arrow-bob var(--dialogue-bob-period, 520ms) steps(2, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .diagram-reveal {
     transition: none;
+  }
+
+  .dialogue-arrow-bob {
+    animation: none;
   }
 }

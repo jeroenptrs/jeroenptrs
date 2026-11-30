@@ -73,6 +73,13 @@ function CmsLayout() {
                 Sprites
               </Link>
               <Link
+                to="/cms/dialogue"
+                activeProps={{ className: "text-small font-semibold text-headline" }}
+                inactiveProps={{ className: "link text-small" }}
+              >
+                Dialogue
+              </Link>
+              <Link
                 to="/cms/history"
                 activeProps={{ className: "text-small font-semibold text-headline" }}
                 inactiveProps={{ className: "link text-small" }}

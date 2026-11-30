@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "tileset": "../tilesets/gb-dialogue-ui.tsj",
+  "slots": {
+    "topLeft": 0,
+    "top": 1,
+    "topRight": 2,
+    "left": 3,
+    "fill": 4,
+    "right": 5,
+    "bottomLeft": 6,
+    "bottom": 7,
+    "bottomRight": 8
+  },
+  "arrow": {
+    "tileId": 10,
+    "endTileId": 11,
+    "spriteId": null,
+    "spriteFrame": 0,
+    "offsetX": 6,
+    "offsetY": 5,
+    "bobPx": 1,
+    "bobPeriodMs": 520
+  },
+  "font": {
+    "mode": "bitmap",
+    "bitmapImage": "../game/images/gbs-mono.png",
+    "glyphWidth": 8,
+    "glyphHeight": 8,
+    "columns": 16,
+    "firstCharCode": 32,
+    "cssFamily": "monospace",
+    "cssSize": 8,
+    "lineHeight": 10
+  },
+  "textColor": "#071821",
+  "backgroundColor": "#e0f8cf",
+  "padding": {
+    "top": 8,
+    "right": 8,
+    "bottom": 8,
+    "left": 8
+  },
+  "position": "bottom",
+  "marginX": 0,
+  "marginY": 0,
+  "boxHeight": 48,
+  "linesPerPage": 3,
+  "charsPerSecond": 45
+}

@@ -10,6 +10,14 @@ import {
   type HistoryWriteInput,
 } from "../content/history";
 import { SLUG_PATTERN, slugify } from "../content/registry";
+import {
+  DIALOGUE_CONFIG_PATH,
+  createDefaultDialogueStyleConfig,
+  resolveDialogueBitmapFontUrl,
+  validateDialogueStyleConfig,
+  type DialogueStyleConfig,
+  type LoadedDialogueConfig,
+} from "../game/dialogue-schema";
 import { preprocessPngChromaKey } from "../game/png-chroma";
 import {
   DEFAULT_PLAYER_SPRITE_ID,
@@ -820,4 +828,62 @@ export async function deleteHistoryEntry(
   }
 
   return { deleted: true, slug };
+}
+
+// ---------------------------------------------------------------------------
+// Dialogue Overlay UI Config (content/ui/dialogue.json)
+// ---------------------------------------------------------------------------
+
+async function hydrateDialogueConfig(
+  rootDir: string,
+  config: DialogueStyleConfig,
+): Promise<LoadedDialogueConfig> {
+  const tilesetId = tilesetIdFromSource(config.tileset);
+  const tileset = await readTileset(rootDir, tilesetId);
+  const arrowSprite = config.arrow.spriteId
+    ? await readSprite(rootDir, config.arrow.spriteId)
+    : null;
+  return {
+    filePath: DIALOGUE_CONFIG_PATH,
+    config,
+    tileset,
+    bitmapFontUrl: resolveDialogueBitmapFontUrl(config),
+    arrowSprite,
+  };
+}
+
+export async function readDialogueConfig(rootDir: string): Promise<LoadedDialogueConfig> {
+  const absFile = path.resolve(rootDir, DIALOGUE_CONFIG_PATH);
+  let config: DialogueStyleConfig;
+  try {
+    const raw = await readFile(absFile, "utf-8");
+    config = validateDialogueStyleConfig(JSON.parse(raw));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      config = createDefaultDialogueStyleConfig();
+    } else {
+      throw error;
+    }
+  }
+  return hydrateDialogueConfig(rootDir, config);
+}
+
+export async function writeDialogueConfig(
+  rootDir: string,
+  payload: unknown,
+): Promise<LoadedDialogueConfig> {
+  let validated: DialogueStyleConfig;
+  try {
+    validated = validateDialogueStyleConfig(payload);
+  } catch (error) {
+    throw new CmsStorageError(
+      400,
+      error instanceof Error ? error.message : "Invalid dialogue config.",
+    );
+  }
+
+  const absFile = path.resolve(rootDir, DIALOGUE_CONFIG_PATH);
+  await mkdir(path.dirname(absFile), { recursive: true });
+  await writeFile(absFile, `${JSON.stringify(validated, null, 2)}\n`, "utf-8");
+  return hydrateDialogueConfig(rootDir, validated);
 }

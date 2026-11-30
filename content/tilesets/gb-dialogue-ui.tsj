@@ -1,0 +1,15 @@
+{
+  "name": "GB Dialogue UI",
+  "image": "../game/images/gb-dialogue-ui.png",
+  "imagewidth": 24,
+  "imageheight": 32,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "columns": 3,
+  "tilecount": 12,
+  "margin": 0,
+  "spacing": 0,
+  "type": "tileset",
+  "tiledversion": "1.11.0",
+  "version": "1.10"
+}

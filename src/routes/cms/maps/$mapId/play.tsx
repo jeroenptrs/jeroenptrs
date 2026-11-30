@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  DialogueOverlay,
+  type DialogueOverlayHandle,
+} from "../../../../components/game/DialogueOverlay";
+import {
   Camera,
   Layer,
   Sprite,
@@ -12,6 +16,10 @@ import {
   type Direction,
   type Input,
 } from "../../../../engine";
+import {
+  createDefaultDialogueStyleConfig,
+  type LoadedDialogueConfig,
+} from "../../../../lib/game/dialogue-schema";
 import {
   collectSceneImageUrls,
   evaluateStepWarps,
@@ -29,7 +37,6 @@ import {
   moveWithCollision,
   playerHitboxForTileSize,
   rectanglesOverlap,
-  splitDialoguePages,
   type LoadedMapBundle,
   type SpriteRecord,
 } from "../../../../lib/game/tiled-schema";
@@ -54,6 +61,7 @@ const VIEWPORT_WIDTH = 160;
 const VIEWPORT_HEIGHT = 144;
 const PLAYER_SPEED = 56; // native pixels per second
 const WALK_STEP_SECONDS = 0.16;
+const FALLBACK_DIALOGUE_CONFIG = createDefaultDialogueStyleConfig();
 
 type TransitionPhase = "idle" | "fading-out" | "fading-in" | "cutting";
 
@@ -66,8 +74,7 @@ interface ActivePlayScene {
 
 interface DialogueState {
   speaker: string;
-  pages: string[];
-  index: number;
+  text: string;
 }
 
 function directionVector(dir: Direction): { x: number; y: number } {
@@ -99,6 +106,7 @@ function MapPlayPage() {
 
   const [activeScene, setActiveScene] = useState<ActivePlayScene | null>(null);
   const [sprites, setSprites] = useState<Record<string, SpriteRecord>>({});
+  const [dialogueUi, setDialogueUi] = useState<LoadedDialogueConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pixelSnap, setPixelSnap] = useState<"device" | "native">("device");
@@ -109,6 +117,8 @@ function MapPlayPage() {
   const bundleCacheRef = useRef<Map<string, LoadedMapBundle>>(new Map());
   const spritesRef = useRef<Record<string, SpriteRecord>>({});
   spritesRef.current = sprites;
+  const dialogueUiRef = useRef<LoadedDialogueConfig | null>(null);
+  dialogueUiRef.current = dialogueUi;
 
   const activeSceneRef = useRef<ActivePlayScene | null>(null);
   activeSceneRef.current = activeScene;
@@ -116,6 +126,7 @@ function MapPlayPage() {
   const nonceRef = useRef(0);
   const warpInProgressRef = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const dialogueControlRef = useRef<DialogueOverlayHandle | null>(null);
 
   const fetchMapBundle = useCallback(async (id: string): Promise<LoadedMapBundle> => {
     const cached = bundleCacheRef.current.get(id);
@@ -140,6 +151,21 @@ function MapPlayPage() {
     spritesRef.current = spMap;
     setSprites(spMap);
     return spMap;
+  }, []);
+
+  const ensureDialogueUiLoaded = useCallback(async (): Promise<LoadedDialogueConfig | null> => {
+    if (dialogueUiRef.current) return dialogueUiRef.current;
+    try {
+      const res = await fetch("/__cms/api/dialogue");
+      if (!res.ok) return null;
+      const data = (await res.json()) as LoadedDialogueConfig;
+      if (!data.config) return null;
+      dialogueUiRef.current = data;
+      setDialogueUi(data);
+      return data;
+    } catch {
+      return null;
+    }
   }, []);
 
   // Preload destination maps + their images quietly in the background whenever a scene becomes active.
@@ -197,11 +223,17 @@ function MapPlayPage() {
 
     void (async () => {
       try {
-        const [loadedBundle, loadedSprites] = await Promise.all([
+        const [loadedBundle, loadedSprites, loadedDialogueUi] = await Promise.all([
           fetchMapBundle(mapId),
           ensureSpritesLoaded(),
+          ensureDialogueUiLoaded(),
         ]);
-        await preloadAndDecodeImages(collectSceneImageUrls(loadedBundle, loadedSprites));
+        const urls = collectSceneImageUrls(loadedBundle, loadedSprites);
+        if (loadedDialogueUi?.tileset?.imageUrl) urls.push(loadedDialogueUi.tileset.imageUrl);
+        if (loadedDialogueUi?.bitmapFontUrl) urls.push(loadedDialogueUi.bitmapFontUrl);
+        if (loadedDialogueUi?.arrowSprite?.imageUrl)
+          urls.push(loadedDialogueUi.arrowSprite.imageUrl);
+        await preloadAndDecodeImages(urls);
         if (cancelled) return;
 
         nonceRef.current += 1;
@@ -224,7 +256,7 @@ function MapPlayPage() {
     return () => {
       cancelled = true;
     };
-  }, [ensureSpritesLoaded, fetchMapBundle, mapId, routeFacing, routeSpawn]);
+  }, [ensureDialogueUiLoaded, ensureSpritesLoaded, fetchMapBundle, mapId, routeFacing, routeSpawn]);
 
   const input = useInput({ enabled: true });
 
@@ -420,6 +452,9 @@ function MapPlayPage() {
           <button type="button" onClick={handleResetToSpawn} className="link cursor-pointer">
             Reset to spawn
           </button>
+          <Link to="/cms/dialogue" className="link">
+            Dialogue style
+          </Link>
           <Link
             to="/cms/maps/$mapId"
             params={{ mapId: bundle.id }}
@@ -463,8 +498,21 @@ function MapPlayPage() {
                 dialogueOpen={dialogueState !== null}
                 stageRef={stageRef}
                 onDialogueChange={setDialogueState}
+                onDialogueAdvance={() => dialogueControlRef.current?.advance()}
                 onWarp={handleWarp}
               />
+              {dialogueState ? (
+                <DialogueOverlay
+                  text={dialogueState.text}
+                  speaker={dialogueState.speaker}
+                  config={dialogueUi?.config ?? FALLBACK_DIALOGUE_CONFIG}
+                  tileset={dialogueUi?.tileset ?? null}
+                  bitmapFontUrl={dialogueUi?.bitmapFontUrl ?? null}
+                  arrowSprite={dialogueUi?.arrowSprite ?? null}
+                  controlRef={dialogueControlRef}
+                  onClose={() => setDialogueState(null)}
+                />
+              ) : null}
               {/* Game Boy-style blackout transition curtain inside the stage */}
               <div
                 aria-hidden="true"
@@ -482,48 +530,6 @@ function MapPlayPage() {
               />
             </Viewport>
           </div>
-
-          {dialogueState ? (
-            <div
-              role="dialog"
-              aria-label={`Dialogue: ${dialogueState.speaker}`}
-              className="flex w-full max-w-[640px] flex-col gap-2 border-2 border-ink bg-page p-4"
-            >
-              <div className="flex items-baseline justify-between gap-2 text-xs">
-                <span className="font-semibold">{dialogueState.speaker}</span>
-                <span className="font-mono tabular-nums">
-                  {dialogueState.index + 1} / {dialogueState.pages.length}
-                </span>
-              </div>
-              <p className="whitespace-pre-line font-mono text-small leading-relaxed">
-                {dialogueState.pages[dialogueState.index]}
-              </p>
-              <div className="flex items-baseline justify-end gap-4 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setDialogueState(null)}
-                  className="link cursor-pointer"
-                >
-                  Close (Esc)
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDialogueState((prev) =>
-                      prev && prev.index + 1 < prev.pages.length
-                        ? { ...prev, index: prev.index + 1 }
-                        : null,
-                    )
-                  }
-                  className="cursor-pointer border border-ink bg-ink px-3 py-1 font-medium text-page"
-                >
-                  {dialogueState.index + 1 < dialogueState.pages.length
-                    ? "Next (A / Space)"
-                    : "Done"}
-                </button>
-              </div>
-            </div>
-          ) : null}
         </div>
 
         <aside className="flex flex-col gap-5 border border-rule p-5">
@@ -531,8 +537,8 @@ function MapPlayPage() {
             <h2 className="text-small font-semibold">Controls</h2>
             <p className="text-xs">
               <span className="font-mono">Arrows / WASD</span> walk (collision enforced, step warps
-              active). <span className="font-mono">Z / Space / A</span> interact &amp; advance
-              dialogue.
+              active). <span className="font-mono">Z / Space / Enter / A</span> interact, skip
+              reveal &amp; advance dialogue. <span className="font-mono">X / Esc</span> close.
             </p>
           </div>
 
@@ -632,6 +638,7 @@ function PlayWorld({
   dialogueOpen,
   stageRef,
   onDialogueChange,
+  onDialogueAdvance,
   onWarp,
 }: {
   scene: ActivePlayScene;
@@ -643,6 +650,7 @@ function PlayWorld({
   dialogueOpen: boolean;
   stageRef: React.RefObject<HTMLDivElement | null>;
   onDialogueChange: React.Dispatch<React.SetStateAction<DialogueState | null>>;
+  onDialogueAdvance: () => void;
   onWarp: (warp: WarpTarget) => void;
 }) {
   const { bundle, spawnName, facing: requestedFacing } = scene;
@@ -752,21 +760,15 @@ function PlayWorld({
     const state = playerRef.current;
 
     if (dialogueOpenRef.current) {
-      if (input.consume("a")) {
-        onDialogueChange((prev) => {
-          if (!prev) return null;
-          if (prev.index + 1 < prev.pages.length) {
-            return { ...prev, index: prev.index + 1 };
-          }
-          return null;
-        });
+      if (input.consume("a") || input.consume("start")) {
+        onDialogueAdvance();
       } else if (input.consume("b")) {
         onDialogueChange(null);
       }
       return;
     }
 
-    if (input.consume("a")) {
+    if (input.consume("a") || input.consume("start")) {
       const fv = directionVector(state.facing);
       const probe = {
         x: state.x + hitbox.offsetX + fv.x * 8 - 2,
@@ -784,15 +786,11 @@ function PlayWorld({
           height: Math.max(8, obj.height || 16),
         };
         if (rectanglesOverlap(probe, box)) {
-          const pages = splitDialoguePages(text);
-          if (pages.length > 0) {
-            onDialogueChange({
-              speaker: obj.name || (obj.type === "sign" ? "Sign" : "NPC"),
-              pages,
-              index: 0,
-            });
-            return;
-          }
+          onDialogueChange({
+            speaker: obj.name || (obj.type === "sign" ? "Sign" : "NPC"),
+            text,
+          });
+          return;
         }
       }
     }
