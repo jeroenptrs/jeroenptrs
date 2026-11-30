@@ -10,7 +10,17 @@ import {
   useGameLoop,
   useInput,
   type Direction,
+  type Input,
 } from "../../../../engine";
+import {
+  collectSceneImageUrls,
+  evaluateStepWarps,
+  getWarpFadeTimings,
+  initialSuppressedWarpIds,
+  prefersReducedMotionNow,
+  preloadAndDecodeImages,
+  type WarpTarget,
+} from "../../../../lib/game/play-transition";
 import {
   bundleToEngineTileMap,
   getMapDisplayName,
@@ -45,6 +55,21 @@ const VIEWPORT_HEIGHT = 144;
 const PLAYER_SPEED = 56; // native pixels per second
 const WALK_STEP_SECONDS = 0.16;
 
+type TransitionPhase = "idle" | "fading-out" | "fading-in" | "cutting";
+
+interface ActivePlayScene {
+  bundle: LoadedMapBundle;
+  spawnName?: string;
+  facing?: Direction;
+  nonce: number;
+}
+
+interface DialogueState {
+  speaker: string;
+  pages: string[];
+  index: number;
+}
+
 function directionVector(dir: Direction): { x: number; y: number } {
   if (dir === "up") return { x: 0, y: -1 };
   if (dir === "down") return { x: 0, y: 1 };
@@ -52,42 +77,141 @@ function directionVector(dir: Direction): { x: number; y: number } {
   return { x: 1, y: 0 };
 }
 
+function sleep(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function nextAnimationFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => resolve());
+    } else {
+      resolve();
+    }
+  });
+}
+
 function MapPlayPage() {
   const { mapId } = Route.useParams();
-  const { spawn: requestedSpawn, facing: requestedFacing } = Route.useSearch();
+  const { spawn: routeSpawn, facing: routeFacing } = Route.useSearch();
   const navigate = useNavigate();
 
-  const [bundle, setBundle] = useState<LoadedMapBundle | null>(null);
+  const [activeScene, setActiveScene] = useState<ActivePlayScene | null>(null);
   const [sprites, setSprites] = useState<Record<string, SpriteRecord>>({});
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pixelSnap, setPixelSnap] = useState<"device" | "native">("device");
-  const [resetTick, setResetTick] = useState(0);
+  const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>("idle");
+  const [fadeDurationMs, setFadeDurationMs] = useState(0);
+  const [dialogueState, setDialogueState] = useState<DialogueState | null>(null);
 
+  const bundleCacheRef = useRef<Map<string, LoadedMapBundle>>(new Map());
+  const spritesRef = useRef<Record<string, SpriteRecord>>({});
+  spritesRef.current = sprites;
+
+  const activeSceneRef = useRef<ActivePlayScene | null>(null);
+  activeSceneRef.current = activeScene;
+
+  const nonceRef = useRef(0);
+  const warpInProgressRef = useRef(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const fetchMapBundle = useCallback(async (id: string): Promise<LoadedMapBundle> => {
+    const cached = bundleCacheRef.current.get(id);
+    if (cached) return cached;
+    const res = await fetch(`/__cms/api/maps/${encodeURIComponent(id)}`);
+    const data = (await res.json()) as LoadedMapBundle & { error?: string };
+    if (!res.ok || !data.map) {
+      throw new Error(data.error ?? `Failed to load map "${id}".`);
+    }
+    bundleCacheRef.current.set(id, data);
+    return data;
+  }, []);
+
+  const ensureSpritesLoaded = useCallback(async (): Promise<Record<string, SpriteRecord>> => {
+    if (Object.keys(spritesRef.current).length > 0) return spritesRef.current;
+    const spRes = await fetch("/__cms/api/sprites");
+    const spData = spRes.ok ? ((await spRes.json()) as { sprites?: SpriteRecord[] }) : {};
+    const spMap: Record<string, SpriteRecord> = {};
+    for (const sp of spData.sprites ?? []) {
+      spMap[sp.id] = sp;
+    }
+    spritesRef.current = spMap;
+    setSprites(spMap);
+    return spMap;
+  }, []);
+
+  // Preload destination maps + their images quietly in the background whenever a scene becomes active.
   useEffect(() => {
+    if (!activeScene) return;
+    const targetIds = new Set<string>();
+    for (const layer of activeScene.bundle.map.layers) {
+      if (layer.type !== "objectgroup") continue;
+      for (const obj of layer.objects) {
+        if (obj.type !== "warp") continue;
+        const target = obj.properties?.find((p) => p.name === "targetMap")?.value;
+        if (typeof target === "string" && target && target !== activeScene.bundle.id) {
+          targetIds.add(target);
+        }
+      }
+    }
+    if (targetIds.size === 0) return;
+
     let cancelled = false;
-    setLoading(true);
+    void (async () => {
+      for (const id of targetIds) {
+        if (cancelled) return;
+        try {
+          const targetBundle = await fetchMapBundle(id);
+          if (cancelled) return;
+          await preloadAndDecodeImages(collectSceneImageUrls(targetBundle, spritesRef.current));
+        } catch {
+          // Best-effort background preload; live warp handles errors cleanly.
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeScene, fetchMapBundle]);
+
+  // Initial load or external URL change (back/forward or direct deep link).
+  // Never runs a reset when an in-component warp already swapped `activeScene` to match the URL.
+  useEffect(() => {
+    if (warpInProgressRef.current) return;
+    if (
+      activeSceneRef.current?.bundle.id === mapId &&
+      activeSceneRef.current.spawnName === routeSpawn &&
+      activeSceneRef.current.facing === routeFacing
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    if (!activeSceneRef.current) {
+      setLoading(true);
+    }
     setErrorMessage(null);
 
     void (async () => {
       try {
-        const [mapRes, spRes] = await Promise.all([
-          fetch(`/__cms/api/maps/${encodeURIComponent(mapId)}`),
-          fetch("/__cms/api/sprites"),
+        const [loadedBundle, loadedSprites] = await Promise.all([
+          fetchMapBundle(mapId),
+          ensureSpritesLoaded(),
         ]);
-        const data = (await mapRes.json()) as LoadedMapBundle & { error?: string };
-        if (!mapRes.ok || !data.map) {
-          throw new Error(data.error ?? "Failed to load map.");
-        }
-        const spData = spRes.ok ? ((await spRes.json()) as { sprites?: SpriteRecord[] }) : {};
+        await preloadAndDecodeImages(collectSceneImageUrls(loadedBundle, loadedSprites));
         if (cancelled) return;
 
-        const spMap: Record<string, SpriteRecord> = {};
-        for (const sp of spData.sprites ?? []) {
-          spMap[sp.id] = sp;
-        }
-        setSprites(spMap);
-        setBundle(data);
+        nonceRef.current += 1;
+        setDialogueState(null);
+        setActiveScene({
+          bundle: loadedBundle,
+          spawnName: routeSpawn,
+          facing: routeFacing,
+          nonce: nonceRef.current,
+        });
       } catch (error) {
         if (!cancelled) {
           setErrorMessage(error instanceof Error ? error.message : "Failed to load map.");
@@ -100,20 +224,121 @@ function MapPlayPage() {
     return () => {
       cancelled = true;
     };
-  }, [mapId]);
+  }, [ensureSpritesLoaded, fetchMapBundle, mapId, routeFacing, routeSpawn]);
 
+  const input = useInput({ enabled: true });
+
+  // Handle warps entirely in-component: freeze input & current frame -> fade out ->
+  // preload & decode destination -> atomic scene swap -> replace URL -> fade in.
   const handleWarp = useCallback(
-    (targetMap: string, targetSpawn: string, facing?: Direction) => {
-      void navigate({
-        to: "/cms/maps/$mapId/play",
-        params: { mapId: targetMap },
-        search: { spawn: targetSpawn, facing },
-      });
+    (warp: WarpTarget) => {
+      if (warpInProgressRef.current) return;
+      warpInProgressRef.current = true;
+
+      // Freeze input immediately while keeping the current rendered scene intact.
+      input.reset();
+      setDialogueState(null);
+
+      const { fadeOutMs, fadeInMs } = getWarpFadeTimings(prefersReducedMotionNow());
+      if (fadeOutMs > 0) {
+        setFadeDurationMs(fadeOutMs);
+        setTransitionPhase("fading-out");
+      } else {
+        setFadeDurationMs(0);
+        setTransitionPhase("cutting");
+      }
+
+      void (async () => {
+        try {
+          const loadDestination = (async () => {
+            const [targetBundle, loadedSprites] = await Promise.all([
+              fetchMapBundle(warp.targetMap),
+              ensureSpritesLoaded(),
+            ]);
+            await preloadAndDecodeImages(collectSceneImageUrls(targetBundle, loadedSprites));
+            return targetBundle;
+          })();
+
+          // Wait for both fade-out (if motion allowed) and decoded destination assets.
+          // Wait one animation frame before sleeping so the CSS opacity transition has
+          // started and finishes completely (opacity === 1) before swapping scenes.
+          const waitFadeOut =
+            fadeOutMs > 0
+              ? nextAnimationFrame().then(() => sleep(fadeOutMs + 20))
+              : Promise.resolve();
+          const [targetBundle] = await Promise.all([loadDestination, waitFadeOut]);
+
+          // Atomic scene swap while fully faded out (or instant cut under reduced motion).
+          nonceRef.current += 1;
+          const nextScene: ActivePlayScene = {
+            bundle: targetBundle,
+            spawnName: warp.targetSpawn,
+            facing: warp.facing,
+            nonce: nonceRef.current,
+          };
+          activeSceneRef.current = nextScene;
+          setActiveScene(nextScene);
+
+          // Sync URL in place without remounting or re-triggering spawn init.
+          void navigate({
+            to: "/cms/maps/$mapId/play",
+            params: { mapId: warp.targetMap },
+            search: { spawn: warp.targetSpawn, facing: warp.facing },
+            replace: true,
+          });
+
+          // Let the new map + player at targetSpawn paint cleanly before fading in.
+          await nextAnimationFrame();
+          if (fadeInMs > 0) {
+            await nextAnimationFrame();
+            setFadeDurationMs(fadeInMs);
+            setTransitionPhase("fading-in");
+            await nextAnimationFrame();
+            await sleep(fadeInMs + 20);
+          }
+        } catch (error) {
+          setErrorMessage(error instanceof Error ? error.message : "Failed to load target map.");
+        } finally {
+          input.reset();
+          setFadeDurationMs(0);
+          setTransitionPhase("idle");
+          warpInProgressRef.current = false;
+        }
+      })();
     },
-    [navigate],
+    [ensureSpritesLoaded, fetchMapBundle, input, navigate],
   );
 
-  if (loading && !bundle) {
+  const handleResetToSpawn = useCallback(() => {
+    if (warpInProgressRef.current || !activeSceneRef.current) return;
+    input.reset();
+    setDialogueState(null);
+    nonceRef.current += 1;
+    setActiveScene({
+      ...activeSceneRef.current,
+      nonce: nonceRef.current,
+    });
+  }, [input]);
+
+  const sceneMeta = useMemo(() => {
+    if (!activeScene) return null;
+    const engineMap = bundleToEngineTileMap(activeScene.bundle);
+    const spawns = getObjects(engineMap, "spawn");
+    const activeSpawn = (activeScene.spawnName
+      ? spawns.find((s) => s.name === activeScene.spawnName)
+      : undefined) ??
+      spawns.find((s) => s.name === "default") ??
+      spawns[0] ?? { x: 0, y: 0, properties: {} };
+    const warps = getObjects(engineMap, "warp");
+    const interactables = [...getObjects(engineMap, "npc"), ...getObjects(engineMap, "sign")];
+    const bounds = {
+      width: engineMap.width * engineMap.tileWidth,
+      height: engineMap.height * engineMap.tileHeight,
+    };
+    return { activeSpawn, warps, interactables, bounds };
+  }, [activeScene]);
+
+  if (loading && !activeScene) {
     return (
       <div className="mx-auto w-full max-w-5xl px-gutter py-10">
         <p className="text-small">Loading play mode...</p>
@@ -121,7 +346,7 @@ function MapPlayPage() {
     );
   }
 
-  if (!bundle) {
+  if (!activeScene || !sceneMeta) {
     return (
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-gutter py-10">
         <p role="alert" className="text-small">
@@ -134,8 +359,31 @@ function MapPlayPage() {
     );
   }
 
+  const { bundle } = activeScene;
   const displayName = getMapDisplayName(bundle.map, bundle.id);
   const mapNote = getMapNote(bundle.map);
+  const frozen = transitionPhase !== "idle";
+
+  const buttonProps = (action: Direction | "a") => ({
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      if (warpInProgressRef.current) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      input.press(action);
+    },
+    onPointerUp: () => {
+      input.release(action);
+    },
+    onPointerCancel: () => {
+      input.release(action);
+    },
+    onLostPointerCapture: () => {
+      input.release(action);
+    },
+  });
+
+  const { activeSpawn, warps, interactables, bounds } = sceneMeta;
+  const veilOpacity = transitionPhase === "fading-out" ? 1 : 0;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-gutter py-10">
@@ -169,11 +417,7 @@ function MapPlayPage() {
           >
             Snap: {pixelSnap}
           </button>
-          <button
-            type="button"
-            onClick={() => setResetTick((prev) => prev + 1)}
-            className="link cursor-pointer"
-          >
+          <button type="button" onClick={handleResetToSpawn} className="link cursor-pointer">
             Reset to spawn
           </button>
           <Link
@@ -192,34 +436,216 @@ function MapPlayPage() {
         </p>
       ) : null}
 
-      <PlayStage
-        key={`${bundle.id}-${requestedSpawn ?? "default"}-${resetTick}`}
-        bundle={bundle}
-        sprites={sprites}
-        requestedSpawn={requestedSpawn}
-        requestedFacing={requestedFacing}
-        pixelSnap={pixelSnap}
-        onWarp={handleWarp}
-      />
+      {errorMessage ? (
+        <p role="alert" className="border border-rule px-4 py-2 text-small">
+          {errorMessage}
+        </p>
+      ) : null}
+
+      <div
+        ref={stageRef}
+        data-map-id={bundle.id}
+        data-transition={transitionPhase}
+        data-dialogue-open={dialogueState ? "true" : "false"}
+        className="grid grid-cols-1 items-start gap-8 md:grid-cols-[1fr_16rem]"
+      >
+        <div className="flex flex-col items-center gap-4 border border-rule p-6">
+          <div className="relative w-full">
+            <Viewport width={VIEWPORT_WIDTH} height={VIEWPORT_HEIGHT} maxScale={4}>
+              <PlayWorld
+                key={activeScene.nonce}
+                scene={activeScene}
+                sprites={sprites}
+                input={input}
+                pixelSnap={pixelSnap}
+                frozen={frozen}
+                freezeRef={warpInProgressRef}
+                dialogueOpen={dialogueState !== null}
+                stageRef={stageRef}
+                onDialogueChange={setDialogueState}
+                onWarp={handleWarp}
+              />
+              {/* Game Boy-style blackout transition curtain inside the stage */}
+              <div
+                aria-hidden="true"
+                data-engine="warp-veil"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 1000,
+                  backgroundColor: "#111210",
+                  opacity: veilOpacity,
+                  pointerEvents: "none",
+                  transition:
+                    fadeDurationMs > 0 ? `opacity ${fadeDurationMs}ms ease-in-out` : "none",
+                }}
+              />
+            </Viewport>
+          </div>
+
+          {dialogueState ? (
+            <div
+              role="dialog"
+              aria-label={`Dialogue: ${dialogueState.speaker}`}
+              className="flex w-full max-w-[640px] flex-col gap-2 border-2 border-ink bg-page p-4"
+            >
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="font-semibold">{dialogueState.speaker}</span>
+                <span className="font-mono tabular-nums">
+                  {dialogueState.index + 1} / {dialogueState.pages.length}
+                </span>
+              </div>
+              <p className="whitespace-pre-line font-mono text-small leading-relaxed">
+                {dialogueState.pages[dialogueState.index]}
+              </p>
+              <div className="flex items-baseline justify-end gap-4 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setDialogueState(null)}
+                  className="link cursor-pointer"
+                >
+                  Close (Esc)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDialogueState((prev) =>
+                      prev && prev.index + 1 < prev.pages.length
+                        ? { ...prev, index: prev.index + 1 }
+                        : null,
+                    )
+                  }
+                  className="cursor-pointer border border-ink bg-ink px-3 py-1 font-medium text-page"
+                >
+                  {dialogueState.index + 1 < dialogueState.pages.length
+                    ? "Next (A / Space)"
+                    : "Done"}
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <aside className="flex flex-col gap-5 border border-rule p-5">
+          <div className="flex flex-col gap-1.5">
+            <h2 className="text-small font-semibold">Controls</h2>
+            <p className="text-xs">
+              <span className="font-mono">Arrows / WASD</span> walk (collision enforced, step warps
+              active). <span className="font-mono">Z / Space / A</span> interact &amp; advance
+              dialogue.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <div
+              role="group"
+              aria-label="On-screen directional pad"
+              className="grid grid-cols-3 gap-1.5 select-none"
+              style={{ touchAction: "none" }}
+            >
+              <span />
+              <button
+                type="button"
+                aria-label="Move up"
+                {...buttonProps("up")}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
+              >
+                ↑
+              </button>
+              <span />
+              <button
+                type="button"
+                aria-label="Move left"
+                {...buttonProps("left")}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
+              >
+                ←
+              </button>
+              <span className="flex h-9 w-9 items-center justify-center border border-rule/50 text-xs">
+                ·
+              </span>
+              <button
+                type="button"
+                aria-label="Move right"
+                {...buttonProps("right")}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
+              >
+                →
+              </button>
+              <span />
+              <button
+                type="button"
+                aria-label="Move down"
+                {...buttonProps("down")}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
+              >
+                ↓
+              </button>
+              <span />
+            </div>
+
+            <button
+              type="button"
+              aria-label="Interact (A)"
+              {...buttonProps("a")}
+              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center border border-ink bg-page font-mono text-small font-semibold text-ink hover:border-link-hover hover:text-link-hover active:bg-ink active:text-page"
+            >
+              A
+            </button>
+          </div>
+
+          <dl className="flex flex-col gap-1 border-t border-rule pt-4 font-mono text-xs tabular-nums">
+            <div className="flex justify-between">
+              <dt>Spawn</dt>
+              <dd>
+                ({activeSpawn.x}, {activeSpawn.y}) px
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Bounds</dt>
+              <dd>
+                {bounds.width}×{bounds.height} px
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Warps</dt>
+              <dd>{warps.length}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>NPCs / signs</dt>
+              <dd>{interactables.length}</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
     </div>
   );
 }
 
-function PlayStage({
-  bundle,
+function PlayWorld({
+  scene,
   sprites,
-  requestedSpawn,
-  requestedFacing,
+  input,
   pixelSnap,
+  frozen,
+  freezeRef,
+  dialogueOpen,
+  stageRef,
+  onDialogueChange,
   onWarp,
 }: {
-  bundle: LoadedMapBundle;
+  scene: ActivePlayScene;
   sprites: Record<string, SpriteRecord>;
-  requestedSpawn?: string;
-  requestedFacing?: Direction;
+  input: Input;
   pixelSnap: "device" | "native";
-  onWarp: (targetMap: string, targetSpawn: string, facing?: Direction) => void;
+  frozen: boolean;
+  freezeRef: React.RefObject<boolean>;
+  dialogueOpen: boolean;
+  stageRef: React.RefObject<HTMLDivElement | null>;
+  onDialogueChange: React.Dispatch<React.SetStateAction<DialogueState | null>>;
+  onWarp: (warp: WarpTarget) => void;
 }) {
+  const { bundle, spawnName, facing: requestedFacing } = scene;
   const engineMap = useMemo(() => bundleToEngineTileMap(bundle), [bundle]);
   const visualLayers = useMemo(
     () => engineMap.tileLayers.filter((layer) => layer.visible && layer.name !== "collision"),
@@ -233,12 +659,12 @@ function PlayStage({
 
   const spawn = useMemo(() => {
     const spawns = getObjects(engineMap, "spawn");
-    if (requestedSpawn) {
-      const exact = spawns.find((s) => s.name === requestedSpawn);
+    if (spawnName) {
+      const exact = spawns.find((s) => s.name === spawnName);
       if (exact) return exact;
     }
     return spawns.find((s) => s.name === "default") ?? spawns[0] ?? { x: 0, y: 0, properties: {} };
-  }, [engineMap, requestedSpawn]);
+  }, [engineMap, spawnName]);
 
   const warps = useMemo(() => getObjects(engineMap, "warp"), [engineMap]);
   const interactables = useMemo(
@@ -276,20 +702,6 @@ function PlayStage({
       ? spawn.properties.facing
       : "down");
 
-  const input = useInput({ enabled: true });
-
-  const [dialogueState, setDialogueState] = useState<{
-    speaker: string;
-    pages: string[];
-    index: number;
-  } | null>(null);
-  const dialogueOpenRef = useRef(false);
-  dialogueOpenRef.current = dialogueState !== null;
-
-  const warpingRef = useRef(false);
-  // Prevent immediate re-warp if a spawn sits touching a warp edge.
-  const warpCooldownRef = useRef(0.25);
-
   const getSpriteFrame = useCallback(
     (facing: Direction, moving: boolean, walkIndex: number) => {
       const dirCfg = playerSpriteRec?.sprite.directions[facing];
@@ -315,19 +727,33 @@ function PlayStage({
     walkStep: 0,
   });
 
-  const stageRef = useRef<HTMLDivElement>(null);
+  // Any warp overlapped on arrival stays suppressed until the player steps off it.
+  const suppressedWarpsRef = useRef<Set<number>>(
+    initialSuppressedWarpIds({ x: spawn.x, y: spawn.y }, hitbox, warps),
+  );
+
+  const frozenRef = useRef(frozen);
+  frozenRef.current = frozen;
+
+  const dialogueOpenRef = useRef(dialogueOpen);
+  dialogueOpenRef.current = dialogueOpen;
+
+  useEffect(() => {
+    if (stageRef.current) {
+      stageRef.current.dataset.playerX = String(Math.round(playerRef.current.x));
+      stageRef.current.dataset.playerY = String(Math.round(playerRef.current.y));
+    }
+  }, [stageRef]);
 
   useGameLoop((dt) => {
+    // Freeze the player on their exact last walking frame while fading/warping.
+    if (frozenRef.current || freezeRef.current) return;
+
     const state = playerRef.current;
 
-    if (warpCooldownRef.current > 0) {
-      warpCooldownRef.current = Math.max(0, warpCooldownRef.current - dt);
-    }
-
-    // Dialogue advance / close
     if (dialogueOpenRef.current) {
       if (input.consume("a")) {
-        setDialogueState((prev) => {
+        onDialogueChange((prev) => {
           if (!prev) return null;
           if (prev.index + 1 < prev.pages.length) {
             return { ...prev, index: prev.index + 1 };
@@ -335,12 +761,11 @@ function PlayStage({
           return null;
         });
       } else if (input.consume("b")) {
-        setDialogueState(null);
+        onDialogueChange(null);
       }
       return;
     }
 
-    // Interact with facing / nearby NPC or sign
     if (input.consume("a")) {
       const fv = directionVector(state.facing);
       const probe = {
@@ -361,7 +786,7 @@ function PlayStage({
         if (rectanglesOverlap(probe, box)) {
           const pages = splitDialoguePages(text);
           if (pages.length > 0) {
-            setDialogueState({
+            onDialogueChange({
               speaker: obj.name || (obj.type === "sign" ? "Sign" : "NPC"),
               pages,
               index: 0,
@@ -404,44 +829,15 @@ function PlayStage({
         stageRef.current.dataset.playerY = String(Math.round(state.y));
       }
 
-      // Check step warps
-      if (!warpingRef.current && warpCooldownRef.current <= 0) {
-        const feet = {
-          x: state.x + hitbox.offsetX,
-          y: state.y + hitbox.offsetY,
-          width: hitbox.width,
-          height: hitbox.height,
-        };
-        for (const warp of warps) {
-          const trigger =
-            typeof warp.properties.trigger === "string" ? warp.properties.trigger : "step";
-          if (trigger !== "step") continue;
-          const targetMap =
-            typeof warp.properties.targetMap === "string" ? warp.properties.targetMap : "";
-          const targetSpawn =
-            typeof warp.properties.targetSpawn === "string"
-              ? warp.properties.targetSpawn
-              : "default";
-          if (!targetMap) continue;
-          const warpRect = {
-            x: warp.x,
-            y: warp.y,
-            width: Math.max(8, warp.width),
-            height: Math.max(8, warp.height),
-          };
-          if (rectanglesOverlap(feet, warpRect)) {
-            warpingRef.current = true;
-            const facing =
-              warp.properties.facing === "up" ||
-              warp.properties.facing === "down" ||
-              warp.properties.facing === "left" ||
-              warp.properties.facing === "right"
-                ? warp.properties.facing
-                : undefined;
-            onWarp(targetMap, targetSpawn, facing);
-            return;
-          }
-        }
+      const { triggered, nextSuppressed } = evaluateStepWarps(
+        { x: state.x, y: state.y },
+        hitbox,
+        warps,
+        suppressedWarpsRef.current,
+      );
+      suppressedWarpsRef.current = nextSuppressed;
+      if (triggered) {
+        onWarp(triggered);
       }
     } else {
       state.walkTimer = 0;
@@ -469,218 +865,55 @@ function PlayStage({
     [],
   );
 
-  const buttonProps = (action: Direction | "a") => ({
-    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
-      event.preventDefault();
-      event.currentTarget.setPointerCapture(event.pointerId);
-      input.press(action);
-    },
-    onPointerUp: () => {
-      input.release(action);
-    },
-    onPointerCancel: () => {
-      input.release(action);
-    },
-    onLostPointerCapture: () => {
-      input.release(action);
-    },
-  });
-
   return (
-    <div
-      ref={stageRef}
-      data-map-id={bundle.id}
-      data-player-x={Math.round(spawn.x)}
-      data-player-y={Math.round(spawn.y)}
-      data-dialogue-open={dialogueState ? "true" : "false"}
-      className="grid grid-cols-1 items-start gap-8 md:grid-cols-[1fr_16rem]"
-    >
-      <div className="flex flex-col items-center gap-4 border border-rule p-6">
-        <Viewport width={VIEWPORT_WIDTH} height={VIEWPORT_HEIGHT} maxScale={4}>
-          <Camera follow={followPlayer} bounds={bounds} pixelSnap={pixelSnap}>
-            {visualLayers.map((layer, index) => (
-              <TileLayer key={layer.name} map={engineMap} layer={layer} z={index} />
-            ))}
-            <Layer z={visualLayers.length + 1}>
-              {interactables.map((obj) => {
-                const spId =
-                  typeof obj.properties.spriteId === "string" ? obj.properties.spriteId : "";
-                if (!spId) return null;
-                const sp = sprites[spId];
-                if (!sp) return null;
-                const facing: Direction =
-                  obj.properties.facing === "up" ||
-                  obj.properties.facing === "down" ||
-                  obj.properties.facing === "left" ||
-                  obj.properties.facing === "right"
-                    ? obj.properties.facing
-                    : "down";
-                const dirCfg = sp.sprite.directions[facing];
-                return (
-                  <Sprite
-                    key={obj.id}
-                    sheet={sp.imageUrl}
-                    width={sp.sprite.frameWidth}
-                    height={sp.sprite.frameHeight}
-                    columns={sp.sprite.columns}
-                    margin={sp.sprite.margin}
-                    spacing={sp.sprite.spacing}
-                    x={obj.x}
-                    y={obj.y}
-                    frame={dirCfg?.idle ?? 0}
-                    flipX={Boolean(dirCfg?.flipX)}
-                    label={obj.name || obj.type}
-                  />
-                );
-              })}
-              {playerSpriteRec ? (
-                <Sprite
-                  sheet={playerSpriteRec.imageUrl}
-                  width={playerSpriteRec.sprite.frameWidth}
-                  height={playerSpriteRec.sprite.frameHeight}
-                  columns={playerSpriteRec.sprite.columns}
-                  margin={playerSpriteRec.sprite.margin}
-                  spacing={playerSpriteRec.sprite.spacing}
-                  track={trackPlayer}
-                  label="Player"
-                />
-              ) : null}
-            </Layer>
-          </Camera>
-        </Viewport>
-
-        {dialogueState ? (
-          <div
-            role="dialog"
-            aria-label={`Dialogue: ${dialogueState.speaker}`}
-            className="flex w-full max-w-[640px] flex-col gap-2 border-2 border-ink bg-page p-4"
-          >
-            <div className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="font-semibold">{dialogueState.speaker}</span>
-              <span className="font-mono tabular-nums">
-                {dialogueState.index + 1} / {dialogueState.pages.length}
-              </span>
-            </div>
-            <p className="whitespace-pre-line font-mono text-small leading-relaxed">
-              {dialogueState.pages[dialogueState.index]}
-            </p>
-            <div className="flex items-baseline justify-end gap-4 text-xs">
-              <button
-                type="button"
-                onClick={() => setDialogueState(null)}
-                className="link cursor-pointer"
-              >
-                Close (Esc)
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setDialogueState((prev) =>
-                    prev && prev.index + 1 < prev.pages.length
-                      ? { ...prev, index: prev.index + 1 }
-                      : null,
-                  )
-                }
-                className="cursor-pointer border border-ink bg-ink px-3 py-1 font-medium text-page"
-              >
-                {dialogueState.index + 1 < dialogueState.pages.length ? "Next (A / Space)" : "Done"}
-              </button>
-            </div>
-          </div>
+    <Camera follow={followPlayer} bounds={bounds} pixelSnap={pixelSnap}>
+      {visualLayers.map((layer, index) => (
+        <TileLayer key={layer.name} map={engineMap} layer={layer} z={index} />
+      ))}
+      <Layer z={visualLayers.length + 1}>
+        {interactables.map((obj) => {
+          const spId = typeof obj.properties.spriteId === "string" ? obj.properties.spriteId : "";
+          if (!spId) return null;
+          const sp = sprites[spId];
+          if (!sp) return null;
+          const facing: Direction =
+            obj.properties.facing === "up" ||
+            obj.properties.facing === "down" ||
+            obj.properties.facing === "left" ||
+            obj.properties.facing === "right"
+              ? obj.properties.facing
+              : "down";
+          const dirCfg = sp.sprite.directions[facing];
+          return (
+            <Sprite
+              key={obj.id}
+              sheet={sp.imageUrl}
+              width={sp.sprite.frameWidth}
+              height={sp.sprite.frameHeight}
+              columns={sp.sprite.columns}
+              margin={sp.sprite.margin}
+              spacing={sp.sprite.spacing}
+              x={obj.x}
+              y={obj.y}
+              frame={dirCfg?.idle ?? 0}
+              flipX={Boolean(dirCfg?.flipX)}
+              label={obj.name || obj.type}
+            />
+          );
+        })}
+        {playerSpriteRec ? (
+          <Sprite
+            sheet={playerSpriteRec.imageUrl}
+            width={playerSpriteRec.sprite.frameWidth}
+            height={playerSpriteRec.sprite.frameHeight}
+            columns={playerSpriteRec.sprite.columns}
+            margin={playerSpriteRec.sprite.margin}
+            spacing={playerSpriteRec.sprite.spacing}
+            track={trackPlayer}
+            label="Player"
+          />
         ) : null}
-      </div>
-
-      <aside className="flex flex-col gap-5 border border-rule p-5">
-        <div className="flex flex-col gap-1.5">
-          <h2 className="text-small font-semibold">Controls</h2>
-          <p className="text-xs">
-            <span className="font-mono">Arrows / WASD</span> walk (collision enforced, step warps
-            active). <span className="font-mono">Z / Space / A</span> interact &amp; advance
-            dialogue.
-          </p>
-        </div>
-
-        <div className="flex items-center justify-between gap-4">
-          <div
-            role="group"
-            aria-label="On-screen directional pad"
-            className="grid grid-cols-3 gap-1.5 select-none"
-            style={{ touchAction: "none" }}
-          >
-            <span />
-            <button
-              type="button"
-              aria-label="Move up"
-              {...buttonProps("up")}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
-            >
-              ↑
-            </button>
-            <span />
-            <button
-              type="button"
-              aria-label="Move left"
-              {...buttonProps("left")}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
-            >
-              ←
-            </button>
-            <span className="flex h-9 w-9 items-center justify-center border border-rule/50 text-xs">
-              ·
-            </span>
-            <button
-              type="button"
-              aria-label="Move right"
-              {...buttonProps("right")}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
-            >
-              →
-            </button>
-            <span />
-            <button
-              type="button"
-              aria-label="Move down"
-              {...buttonProps("down")}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center border border-rule bg-page font-mono text-small text-ink hover:border-link-hover active:bg-ink active:text-page"
-            >
-              ↓
-            </button>
-            <span />
-          </div>
-
-          <button
-            type="button"
-            aria-label="Interact (A)"
-            {...buttonProps("a")}
-            className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center border border-ink bg-page font-mono text-small font-semibold text-ink hover:border-link-hover hover:text-link-hover active:bg-ink active:text-page"
-          >
-            A
-          </button>
-        </div>
-
-        <dl className="flex flex-col gap-1 border-t border-rule pt-4 font-mono text-xs tabular-nums">
-          <div className="flex justify-between">
-            <dt>Spawn</dt>
-            <dd>
-              ({spawn.x}, {spawn.y}) px
-            </dd>
-          </div>
-          <div className="flex justify-between">
-            <dt>Bounds</dt>
-            <dd>
-              {bounds.width}×{bounds.height} px
-            </dd>
-          </div>
-          <div className="flex justify-between">
-            <dt>Warps</dt>
-            <dd>{warps.length}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt>NPCs / signs</dt>
-            <dd>{interactables.length}</dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
+      </Layer>
+    </Camera>
   );
 }
