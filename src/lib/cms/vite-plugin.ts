@@ -3,8 +3,23 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import type { Plugin } from "vite-plus";
 import { parseMarkdownDocument, serializeMarkdownDocument } from "../content/frontmatter";
+import type { HistoryWriteInput } from "../content/history";
 import { CONTENT_TYPES, SLUG_PATTERN, getContentType, slugify } from "../content/registry";
 import type { ContentEntry, ContentTypeDefinition, FrontmatterRecord } from "../content/types";
+import {
+  CmsStorageError,
+  createHistoryEntry,
+  createMap,
+  deleteHistoryEntry,
+  deleteMap,
+  listHistoryEntries,
+  listMaps,
+  readHistoryEntry,
+  readMap,
+  updateHistoryEntry,
+  updateMap,
+  type CreateMapPayload,
+} from "./storage";
 
 const API_PREFIX = "/__cms/api";
 
@@ -20,14 +35,14 @@ function sendJson(res: ServerResponse, statusCode: number, data: unknown): void 
   res.end(JSON.stringify(data));
 }
 
-async function readJsonBody(req: IncomingMessage): Promise<WritePayload> {
+async function readJsonBody<T = Record<string, unknown>>(req: IncomingMessage): Promise<T> {
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
     chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
   }
   const raw = Buffer.concat(chunks).toString("utf-8");
-  if (!raw.trim()) return {};
-  return JSON.parse(raw) as WritePayload;
+  if (!raw.trim()) return {} as T;
+  return JSON.parse(raw) as T;
 }
 
 function resolveSafeFilePath(
@@ -171,6 +186,80 @@ export function localCmsPlugin(): Plugin {
             return;
           }
 
+          // /__cms/api/maps[/:id]
+          if (segments[0] === "maps" && (segments.length === 1 || segments.length === 2)) {
+            if (method === "GET" && segments.length === 1) {
+              const maps = await listMaps(rootDir);
+              sendJson(res, 200, { maps });
+              return;
+            }
+            if (method === "GET" && segments.length === 2) {
+              const found = await readMap(rootDir, segments[1]);
+              if (!found) {
+                sendJson(res, 404, { error: "Map not found." });
+                return;
+              }
+              sendJson(res, 200, found);
+              return;
+            }
+            if (method === "POST" && segments.length === 1) {
+              const payload = await readJsonBody<CreateMapPayload>(req);
+              const created = await createMap(rootDir, payload);
+              sendJson(res, 201, created);
+              return;
+            }
+            if (method === "PUT" && segments.length === 2) {
+              const payload = await readJsonBody<unknown>(req);
+              const updated = await updateMap(rootDir, segments[1], payload);
+              sendJson(res, 200, updated);
+              return;
+            }
+            if (method === "DELETE" && segments.length === 2) {
+              const result = await deleteMap(rootDir, segments[1]);
+              sendJson(res, 200, result);
+              return;
+            }
+            sendJson(res, 405, { error: "Method not allowed" });
+            return;
+          }
+
+          // /__cms/api/history[/:slug]
+          if (segments[0] === "history" && (segments.length === 1 || segments.length === 2)) {
+            if (method === "GET" && segments.length === 1) {
+              const entries = await listHistoryEntries(rootDir);
+              sendJson(res, 200, { entries });
+              return;
+            }
+            if (method === "GET" && segments.length === 2) {
+              const entry = await readHistoryEntry(rootDir, segments[1]);
+              if (!entry) {
+                sendJson(res, 404, { error: "History entry not found." });
+                return;
+              }
+              sendJson(res, 200, { entry });
+              return;
+            }
+            if (method === "POST" && segments.length === 1) {
+              const payload = await readJsonBody<HistoryWriteInput>(req);
+              const entry = await createHistoryEntry(rootDir, payload);
+              sendJson(res, 201, { entry });
+              return;
+            }
+            if (method === "PUT" && segments.length === 2) {
+              const payload = await readJsonBody<HistoryWriteInput>(req);
+              const entry = await updateHistoryEntry(rootDir, segments[1], payload);
+              sendJson(res, 200, { entry });
+              return;
+            }
+            if (method === "DELETE" && segments.length === 2) {
+              const result = await deleteHistoryEntry(rootDir, segments[1]);
+              sendJson(res, 200, result);
+              return;
+            }
+            sendJson(res, 405, { error: "Method not allowed" });
+            return;
+          }
+
           // /__cms/api/entries/:type[/:slug]
           if (segments[0] !== "entries" || segments.length < 2 || segments.length > 3) {
             sendJson(res, 404, { error: "Not found" });
@@ -205,7 +294,7 @@ export function localCmsPlugin(): Plugin {
 
           // POST /__cms/api/entries/:type
           if (method === "POST" && segments.length === 2) {
-            const payload = await readJsonBody(req);
+            const payload = await readJsonBody<WritePayload>(req);
             const rawTitle =
               typeof payload.frontmatter?.title === "string" ? payload.frontmatter.title : "";
             const rawSlug =
@@ -266,7 +355,7 @@ export function localCmsPlugin(): Plugin {
               return;
             }
 
-            const payload = await readJsonBody(req);
+            const payload = await readJsonBody<WritePayload>(req);
             const nextSlugRaw =
               typeof payload.frontmatter?.slug === "string"
                 ? payload.frontmatter.slug
@@ -341,6 +430,10 @@ export function localCmsPlugin(): Plugin {
 
           sendJson(res, 405, { error: "Method not allowed" });
         })().catch((error: unknown) => {
+          if (error instanceof CmsStorageError) {
+            sendJson(res, error.statusCode, { error: error.message });
+            return;
+          }
           const message = error instanceof Error ? error.message : "Internal server error";
           sendJson(res, 500, { error: message });
         });

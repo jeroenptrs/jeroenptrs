@@ -14,6 +14,12 @@ import { Route as CmsRouteImport } from './routes/cms'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as CmsIndexRouteImport } from './routes/cms/index'
+import { Route as CmsHistoryIndexRouteImport } from './routes/cms/history/index'
+import { Route as CmsHistorySlugRouteImport } from './routes/cms/history/$slug'
+import { Route as CmsMapsIndexRouteImport } from './routes/cms/maps/index'
+import { Route as CmsMapsMapIdIndexRouteImport } from './routes/cms/maps/$mapId/index'
+import { Route as CmsMapsMapIdPlayRouteImport } from './routes/cms/maps/$mapId/play'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,40 +46,120 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CmsIndexRoute = CmsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CmsRoute,
+} as any)
+const CmsHistoryIndexRoute = CmsHistoryIndexRouteImport.update({
+  id: '/history/',
+  path: '/history/',
+  getParentRoute: () => CmsRoute,
+} as any)
+const CmsHistorySlugRoute = CmsHistorySlugRouteImport.update({
+  id: '/history/$slug',
+  path: '/history/$slug',
+  getParentRoute: () => CmsRoute,
+} as any)
+const CmsMapsIndexRoute = CmsMapsIndexRouteImport.update({
+  id: '/maps/',
+  path: '/maps/',
+  getParentRoute: () => CmsRoute,
+} as any)
+const CmsMapsMapIdIndexRoute = CmsMapsMapIdIndexRouteImport.update({
+  id: '/maps/$mapId/',
+  path: '/maps/$mapId/',
+  getParentRoute: () => CmsRoute,
+} as any)
+const CmsMapsMapIdPlayRoute = CmsMapsMapIdPlayRouteImport.update({
+  id: '/maps/$mapId/play',
+  path: '/maps/$mapId/play',
+  getParentRoute: () => CmsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/cms': typeof CmsRoute
+  '/cms': typeof CmsRouteWithChildren
   '/rss.xml': typeof RssDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/cms/': typeof CmsIndexRoute
+  '/cms/history/$slug': typeof CmsHistorySlugRoute
+  '/cms/history/': typeof CmsHistoryIndexRoute
+  '/cms/maps/': typeof CmsMapsIndexRoute
+  '/cms/maps/$mapId/play': typeof CmsMapsMapIdPlayRoute
+  '/cms/maps/$mapId/': typeof CmsMapsMapIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/cms': typeof CmsRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/cms': typeof CmsIndexRoute
+  '/cms/history/$slug': typeof CmsHistorySlugRoute
+  '/cms/history': typeof CmsHistoryIndexRoute
+  '/cms/maps': typeof CmsMapsIndexRoute
+  '/cms/maps/$mapId/play': typeof CmsMapsMapIdPlayRoute
+  '/cms/maps/$mapId': typeof CmsMapsMapIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/cms': typeof CmsRoute
+  '/cms': typeof CmsRouteWithChildren
   '/rss.xml': typeof RssDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/cms/': typeof CmsIndexRoute
+  '/cms/history/$slug': typeof CmsHistorySlugRoute
+  '/cms/history/': typeof CmsHistoryIndexRoute
+  '/cms/maps/': typeof CmsMapsIndexRoute
+  '/cms/maps/$mapId/play': typeof CmsMapsMapIdPlayRoute
+  '/cms/maps/$mapId/': typeof CmsMapsMapIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cms' | '/rss.xml' | '/blog/$slug' | '/blog/'
+  fullPaths:
+    | '/'
+    | '/cms'
+    | '/rss.xml'
+    | '/blog/$slug'
+    | '/blog/'
+    | '/cms/'
+    | '/cms/history/$slug'
+    | '/cms/history/'
+    | '/cms/maps/'
+    | '/cms/maps/$mapId/play'
+    | '/cms/maps/$mapId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cms' | '/rss.xml' | '/blog/$slug' | '/blog'
-  id: '__root__' | '/' | '/cms' | '/rss.xml' | '/blog/$slug' | '/blog/'
+  to:
+    | '/'
+    | '/rss.xml'
+    | '/blog/$slug'
+    | '/blog'
+    | '/cms'
+    | '/cms/history/$slug'
+    | '/cms/history'
+    | '/cms/maps'
+    | '/cms/maps/$mapId/play'
+    | '/cms/maps/$mapId'
+  id:
+    | '__root__'
+    | '/'
+    | '/cms'
+    | '/rss.xml'
+    | '/blog/$slug'
+    | '/blog/'
+    | '/cms/'
+    | '/cms/history/$slug'
+    | '/cms/history/'
+    | '/cms/maps/'
+    | '/cms/maps/$mapId/play'
+    | '/cms/maps/$mapId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CmsRoute: typeof CmsRoute
+  CmsRoute: typeof CmsRouteWithChildren
   RssDotxmlRoute: typeof RssDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -116,12 +202,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cms/': {
+      id: '/cms/'
+      path: '/'
+      fullPath: '/cms/'
+      preLoaderRoute: typeof CmsIndexRouteImport
+      parentRoute: typeof CmsRoute
+    }
+    '/cms/history/': {
+      id: '/cms/history/'
+      path: '/history'
+      fullPath: '/cms/history/'
+      preLoaderRoute: typeof CmsHistoryIndexRouteImport
+      parentRoute: typeof CmsRoute
+    }
+    '/cms/history/$slug': {
+      id: '/cms/history/$slug'
+      path: '/history/$slug'
+      fullPath: '/cms/history/$slug'
+      preLoaderRoute: typeof CmsHistorySlugRouteImport
+      parentRoute: typeof CmsRoute
+    }
+    '/cms/maps/': {
+      id: '/cms/maps/'
+      path: '/maps'
+      fullPath: '/cms/maps/'
+      preLoaderRoute: typeof CmsMapsIndexRouteImport
+      parentRoute: typeof CmsRoute
+    }
+    '/cms/maps/$mapId/': {
+      id: '/cms/maps/$mapId/'
+      path: '/maps/$mapId'
+      fullPath: '/cms/maps/$mapId/'
+      preLoaderRoute: typeof CmsMapsMapIdIndexRouteImport
+      parentRoute: typeof CmsRoute
+    }
+    '/cms/maps/$mapId/play': {
+      id: '/cms/maps/$mapId/play'
+      path: '/maps/$mapId/play'
+      fullPath: '/cms/maps/$mapId/play'
+      preLoaderRoute: typeof CmsMapsMapIdPlayRouteImport
+      parentRoute: typeof CmsRoute
+    }
   }
 }
 
+interface CmsRouteChildren {
+  CmsIndexRoute: typeof CmsIndexRoute
+  CmsHistorySlugRoute: typeof CmsHistorySlugRoute
+  CmsHistoryIndexRoute: typeof CmsHistoryIndexRoute
+  CmsMapsIndexRoute: typeof CmsMapsIndexRoute
+  CmsMapsMapIdPlayRoute: typeof CmsMapsMapIdPlayRoute
+  CmsMapsMapIdIndexRoute: typeof CmsMapsMapIdIndexRoute
+}
+
+const CmsRouteChildren: CmsRouteChildren = {
+  CmsIndexRoute: CmsIndexRoute,
+  CmsHistorySlugRoute: CmsHistorySlugRoute,
+  CmsHistoryIndexRoute: CmsHistoryIndexRoute,
+  CmsMapsIndexRoute: CmsMapsIndexRoute,
+  CmsMapsMapIdPlayRoute: CmsMapsMapIdPlayRoute,
+  CmsMapsMapIdIndexRoute: CmsMapsMapIdIndexRoute,
+}
+
+const CmsRouteWithChildren = CmsRoute._addFileChildren(CmsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CmsRoute: CmsRoute,
+  CmsRoute: CmsRouteWithChildren,
   RssDotxmlRoute: RssDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
