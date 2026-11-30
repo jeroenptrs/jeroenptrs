@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { Action, Input } from "../../engine";
 import {
   GAMEBOY_BASE_HEIGHT,
@@ -12,8 +12,10 @@ export interface GameBoyShellProps {
   input: Input;
   /** The 160x144 `<Viewport>` / `<PlayStage>` rendered inside the screen bezel. */
   children: ReactNode | ((layout: GameBoyLayout) => ReactNode);
-  /** Computed single-scale DMG geometry. Defaults to canonical 1.0x (376x618). */
+  /** Computed single-scale shell geometry. Defaults to canonical 1.0x (376x618). */
   layout?: GameBoyLayout;
+  /** Preferred side for the BATT LED controls popover ("left" on wide screens, "below" on narrow). */
+  popoverPlacement?: "left" | "below";
   /** Optional accessible label for the handheld region. */
   label?: string;
 }
@@ -22,6 +24,12 @@ const DEFAULT_LAYOUT = computeGameBoyLayout({
   availableWidth: GAMEBOY_BASE_WIDTH,
   availableHeight: GAMEBOY_BASE_HEIGHT,
 });
+
+const CONTROL_HINTS = [
+  { keys: "Arrows / WASD", action: "Walk" },
+  { keys: "Z / Space / Enter", action: "Talk & advance" },
+  { keys: "X / Esc", action: "Close dialogue" },
+] as const;
 
 const COLORS = {
   body: "#c4c1bc",
@@ -37,7 +45,6 @@ const COLORS = {
   buttonPurplePressed: "#7a1b45",
   labelBlue: "#36386c",
   trayTint: "rgba(135, 132, 139, 0.24)",
-  dpadWell: "rgba(46, 47, 53, 0.08)",
   groove: "rgba(0, 0, 0, 0.13)",
 } as const;
 
@@ -90,17 +97,18 @@ function useShellButton(input: Input, action: Action) {
 }
 
 /**
- * Pure HTML/CSS/React DMG-01 Game Boy handheld shell.
+ * Pure HTML/CSS/React Game Boy handheld shell.
  *
  * Uses one continuous ~90:148 geometry driven by a single uniform `layout.scale`
  * (no separate mobile/desktop DOM fork, no `overflow: hidden` clipping), with
- * the 160x144 `<Viewport>` rendered untransformed and centered inside the dark
- * screen cavity at an exact integer device-pixel scale.
+ * the 160x144 `<Viewport>` filling its exact integer-sized bezel cavity cleanly
+ * and an interactive BATT LED popover exposing keyboard controls.
  */
 export function GameBoyShell({
   input,
   children,
   layout = DEFAULT_LAYOUT,
+  popoverPlacement = "left",
   label = "Playable Game Boy resume",
 }: GameBoyShellProps) {
   const up = useShellButton(input, "up");
@@ -112,18 +120,125 @@ export function GameBoyShell({
   const btnSelect = useShellButton(input, "select");
   const btnStart = useShellButton(input, "start");
 
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpTriggerRef = useRef<HTMLButtonElement>(null);
+  const helpPopoverRef = useRef<HTMLDivElement>(null);
+  const pointerInteractingRef = useRef(false);
+  const popoverId = useId();
+
+  useEffect(() => {
+    if (!helpOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (helpTriggerRef.current?.contains(target)) return;
+      if (helpPopoverRef.current?.contains(target)) return;
+      setHelpOpen(false);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setHelpOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [helpOpen]);
+
   const s = layout.scale;
   const px = (base: number) => Math.round(base * s * 100) / 100;
 
-  const topBarHeight = px(18);
-  const dpadSize = px(102);
+  const topBarHeight = px(17);
+  const dpadSize = px(100);
   const abBtnSize = px(44);
   const abGap = px(18);
   const abTrayPadX = px(9);
   const abTrayPadY = px(7);
   const selectWidth = px(42);
   const selectHeight = px(11);
-  const showSideBattery = layout.bezelPadX >= 14;
+  const showSideBattery = layout.bezelPadX >= 16;
+
+  const batteryButtonHandlers = {
+    ref: helpTriggerRef,
+    type: "button" as const,
+    "aria-label": "Show controls",
+    "aria-expanded": helpOpen,
+    "aria-controls": popoverId,
+    "data-gameboy-battery-btn": "true",
+    onPointerDown: () => {
+      pointerInteractingRef.current = true;
+    },
+    onClick: () => {
+      pointerInteractingRef.current = false;
+      setHelpOpen((prev) => !prev);
+    },
+    onFocus: () => {
+      if (!pointerInteractingRef.current) {
+        setHelpOpen(true);
+      }
+    },
+  };
+
+  const renderControlsPopover = (anchorMode: "side" | "inline") => {
+    if (!helpOpen) return null;
+
+    const positionStyle: React.CSSProperties =
+      popoverPlacement === "left" && anchorMode === "side"
+        ? {
+            right: "calc(100% + 14px)",
+            top: "50%",
+            transform: "translateY(-50%)",
+          }
+        : {
+            left: 8,
+            top:
+              anchorMode === "side"
+                ? Math.round(layout.screenSlotHeight * 0.62)
+                : layout.screenSlotHeight + 18,
+          };
+
+    return (
+      <div
+        ref={helpPopoverRef}
+        id={popoverId}
+        role="dialog"
+        aria-label="Controls"
+        data-gameboy-controls-popover="true"
+        className="border border-rule bg-page text-ink"
+        style={{
+          position: "absolute",
+          zIndex: 60,
+          width: 224,
+          maxWidth: "calc(100vw - 24px)",
+          borderRadius: 6,
+          padding: "10px 12px",
+          boxShadow: "0 10px 28px rgba(0, 0, 0, 0.35)",
+          textAlign: "left",
+          userSelect: "text",
+          WebkitUserSelect: "text",
+          ...positionStyle,
+        }}
+      >
+        <p className="mb-2 font-mono text-[11px] font-semibold tracking-wider uppercase text-headline">
+          Controls
+        </p>
+        <dl className="flex flex-col gap-1.5 text-xs">
+          {CONTROL_HINTS.map((item) => (
+            <div key={item.keys} className="flex flex-col gap-0.5">
+              <dt className="font-mono font-medium text-ink">{item.keys}</dt>
+              <dd className="text-ink/80">{item.action}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  };
 
   return (
     <section
@@ -148,7 +263,7 @@ export function GameBoyShell({
         flexShrink: 0,
       }}
     >
-      {/* Top DMG chassis mold groove + inset OFF·ON indicator */}
+      {/* Top chassis mold groove + inset OFF / ON indicator */}
       <div
         aria-hidden="true"
         data-gameboy-topbar="true"
@@ -205,19 +320,19 @@ export function GameBoyShell({
         </span>
       </div>
 
-      {/* Grey DMG screen bezel / lens shield */}
+      {/* Grey screen bezel / lens shield */}
       <div
         data-gameboy-bezel="true"
         style={{
           width: layout.bezelWidth,
-          marginTop: px(6),
+          marginTop: px(5),
           marginInline: "auto",
           boxSizing: "border-box",
           borderRadius: `${px(9)}px ${px(9)}px ${px(30)}px ${px(9)}px`,
           backgroundColor: COLORS.bezel,
           boxShadow: "inset 0 1px 3px rgba(0,0,0,0.36)",
-          paddingTop: px(7),
-          paddingBottom: px(14),
+          paddingTop: px(6),
+          paddingBottom: px(12),
           paddingLeft: layout.bezelPadX,
           paddingRight: layout.bezelPadX,
           display: "flex",
@@ -225,28 +340,53 @@ export function GameBoyShell({
           flexShrink: 0,
         }}
       >
-        {/* Classic DMG magenta + navy stripes & DOT MATRIX header */}
+        {/* Classic magenta + navy stripes & bezel header */}
         <div
           style={{
+            position: "relative",
             display: "flex",
             alignItems: "center",
             gap: px(7),
-            marginBottom: px(6),
+            marginBottom: px(5),
             minHeight: px(12),
           }}
         >
           {!showSideBattery ? (
-            <span
-              aria-hidden="true"
-              style={{
-                width: px(6),
-                height: px(6),
-                borderRadius: "50%",
-                backgroundColor: COLORS.batteryLed,
-                boxShadow: "0 0 6px rgba(214, 54, 46, 0.85)",
-                flexShrink: 0,
-              }}
-            />
+            <div
+              style={{ position: "relative", zIndex: 50, display: "flex", alignItems: "center" }}
+            >
+              <button
+                {...batteryButtonHandlers}
+                data-gameboy-battery="true"
+                className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 18,
+                  height: 18,
+                  padding: 0,
+                  margin: "-3px 0 -3px -4px",
+                  border: 0,
+                  borderRadius: "50%",
+                  background: "transparent",
+                  flexShrink: 0,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: px(7),
+                    height: px(7),
+                    borderRadius: "50%",
+                    backgroundColor: COLORS.batteryLed,
+                    boxShadow:
+                      "inset 1px 1px 1px rgba(255,255,255,0.35), 0 0 6px rgba(214, 54, 46, 0.85)",
+                  }}
+                />
+              </button>
+              {renderControlsPopover("inline")}
+            </div>
           ) : null}
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: px(2.5) }}>
             <div style={{ height: Math.max(1.5, px(2)), backgroundColor: COLORS.stripePurple }} />
@@ -254,6 +394,7 @@ export function GameBoyShell({
           </div>
           <span
             aria-hidden="true"
+            data-gameboy-bezel-title="true"
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: px(6.4),
@@ -265,15 +406,15 @@ export function GameBoyShell({
               flexShrink: 0,
             }}
           >
-            DOT MATRIX WITH STEREO SOUND
+            MADE WITH HTML, CSS AND REACT
           </span>
-          <div style={{ width: px(24), display: "flex", flexDirection: "column", gap: px(2.5) }}>
+          <div style={{ width: px(22), display: "flex", flexDirection: "column", gap: px(2.5) }}>
             <div style={{ height: Math.max(1.5, px(2)), backgroundColor: COLORS.stripePurple }} />
             <div style={{ height: Math.max(1.5, px(2)), backgroundColor: COLORS.stripeBlue }} />
           </div>
         </div>
 
-        {/* Screen cavity + left BATT LED */}
+        {/* Screen cavity + interactive left BATT LED */}
         <div
           style={{
             position: "relative",
@@ -285,7 +426,6 @@ export function GameBoyShell({
         >
           {showSideBattery ? (
             <div
-              aria-hidden="true"
               data-gameboy-battery="true"
               style={{
                 position: "absolute",
@@ -293,46 +433,64 @@ export function GameBoyShell({
                 width: layout.bezelPadX,
                 top: "40%",
                 transform: "translateY(-50%)",
+                zIndex: 50,
                 display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: px(3),
-                pointerEvents: "none",
+                justifyContent: "center",
               }}
             >
-              <span
+              <button
+                {...batteryButtonHandlers}
+                className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link-hover"
                 style={{
-                  width: px(7),
-                  height: px(7),
-                  borderRadius: "50%",
-                  backgroundColor: COLORS.batteryLed,
-                  boxShadow:
-                    "inset 1px 1px 1px rgba(255,255,255,0.35), 0 0 6px rgba(214, 54, 46, 0.85)",
-                }}
-              />
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: px(5.2),
-                  letterSpacing: "0.04em",
-                  textTransform: "uppercase",
-                  color: "rgba(255,255,255,0.75)",
-                  lineHeight: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: px(3),
+                  padding: "4px 2px",
+                  border: 0,
+                  background: "transparent",
                 }}
               >
-                BATT
-              </span>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: px(7),
+                    height: px(7),
+                    borderRadius: "50%",
+                    backgroundColor: COLORS.batteryLed,
+                    boxShadow:
+                      "inset 1px 1px 1px rgba(255,255,255,0.35), 0 0 6px rgba(214, 54, 46, 0.85)",
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: px(5.2),
+                    letterSpacing: "0.04em",
+                    textTransform: "uppercase",
+                    color: "rgba(255,255,255,0.78)",
+                    lineHeight: 1,
+                  }}
+                >
+                  BATT
+                </span>
+              </button>
+              {renderControlsPopover("side")}
             </div>
           ) : null}
 
           <div
             data-gameboy-screen-cavity="true"
             style={{
+              position: "relative",
+              isolation: "isolate",
               width: layout.screenSlotWidth,
               height: layout.screenSlotHeight,
               borderRadius: px(2),
               backgroundColor: COLORS.screenCavity,
-              boxShadow: "inset 0 2px 5px rgba(0,0,0,0.65)",
+              boxShadow: "inset 0 1px 3px rgba(0,0,0,0.55)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -344,14 +502,14 @@ export function GameBoyShell({
         </div>
       </div>
 
-      {/* Engraved DMG wordmark directly beneath bezel */}
+      {/* Engraved wordmark directly beneath bezel (all uppercase, no suffix) */}
       <div
         data-gameboy-wordmark="true"
         style={{
           display: "flex",
           alignItems: "baseline",
           gap: px(6),
-          marginTop: px(7),
+          marginTop: px(6),
           paddingLeft: layout.outerPadX + px(4),
           paddingRight: layout.outerPadX + px(4),
           lineHeight: 1.1,
@@ -361,7 +519,7 @@ export function GameBoyShell({
         <span
           style={{
             fontFamily: "var(--font-sans)",
-            fontSize: px(10),
+            fontSize: px(10.5),
             fontWeight: 700,
             letterSpacing: "0.06em",
             textTransform: "uppercase",
@@ -374,29 +532,18 @@ export function GameBoyShell({
           style={{
             fontFamily: "var(--font-serif)",
             fontSize: px(13.5),
-            fontWeight: 600,
+            fontWeight: 700,
             fontStyle: "italic",
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
             color: COLORS.labelBlue,
           }}
         >
           RESUME BOY
         </span>
-        <span
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: px(7.5),
-            fontWeight: 600,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            color: COLORS.labelBlue,
-            opacity: 0.72,
-          }}
-        >
-          DMG-01
-        </span>
       </div>
 
-      {/* Controls deck: D-Pad + Angled B/A + Select/Start + Bottom-Right Speaker */}
+      {/* Controls deck: Cross D-Pad + Angled B/A + Select/Start + Bottom-Right Speaker */}
       <div
         style={{
           position: "relative",
@@ -404,15 +551,15 @@ export function GameBoyShell({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          paddingTop: px(18),
-          paddingBottom: px(18),
+          paddingTop: px(14),
+          paddingBottom: px(16),
           paddingLeft: px(18),
           paddingRight: px(16),
           boxSizing: "border-box",
           touchAction: "none",
         }}
       >
-        {/* Row 1: Cross D-Pad (left) and angled B/A action buttons (right) */}
+        {/* Row 1: Cross D-Pad (left, no circular backdrop) and angled B/A action buttons (right) */}
         <div
           style={{
             display: "flex",
@@ -421,169 +568,155 @@ export function GameBoyShell({
             justifyContent: "space-between",
           }}
         >
-          {/* Classic DMG Cross D-Pad inside subtle recessed well */}
+          {/* Cross D-Pad directly on the chassis */}
           <div
             role="group"
             aria-label="Directional pad"
             data-gameboy-dpad="true"
             style={{
-              position: "relative",
-              width: dpadSize + px(10),
-              height: dpadSize + px(10),
-              borderRadius: "50%",
-              backgroundColor: COLORS.dpadWell,
-              boxShadow: "inset 0 1px 2px rgba(0,0,0,0.12)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              display: "grid",
+              width: dpadSize,
+              height: dpadSize,
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gridTemplateRows: "repeat(3, 1fr)",
               flexShrink: 0,
               touchAction: "none",
             }}
           >
-            <div
+            <span />
+            <button
+              type="button"
+              aria-label="Up"
+              {...up.props}
               style={{
-                display: "grid",
-                width: dpadSize,
-                height: dpadSize,
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gridTemplateRows: "repeat(3, 1fr)",
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "center",
+                paddingTop: px(5),
+                border: 0,
+                borderRadius: `${px(4)}px ${px(4)}px 0 0`,
+                cursor: "pointer",
+                backgroundColor: up.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                boxShadow: up.pressed
+                  ? "inset 0 2px 3px rgba(0,0,0,0.45)"
+                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                transform: up.pressed ? "translateY(1px)" : undefined,
               }}
             >
-              <span />
-              <button
-                type="button"
-                aria-label="Up"
-                {...up.props}
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  justifyContent: "center",
-                  paddingTop: px(5),
-                  border: 0,
-                  borderRadius: `${px(4)}px ${px(4)}px 0 0`,
-                  cursor: "pointer",
-                  backgroundColor: up.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                  boxShadow: up.pressed
-                    ? "inset 0 2px 3px rgba(0,0,0,0.45)"
-                    : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
-                  transform: up.pressed ? "translateY(1px)" : undefined,
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
-                >
-                  ▲
-                </span>
-              </button>
-              <span />
-
-              <button
-                type="button"
-                aria-label="Left"
-                {...left.props}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
-                  paddingLeft: px(5),
-                  border: 0,
-                  borderRadius: `${px(4)}px 0 0 ${px(4)}px`,
-                  cursor: "pointer",
-                  backgroundColor: left.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                  boxShadow: left.pressed
-                    ? "inset 2px 0 3px rgba(0,0,0,0.45)"
-                    : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
-                  transform: left.pressed ? "translateX(1px)" : undefined,
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
-                >
-                  ◀
-                </span>
-              </button>
-
-              <div
+              <span
                 aria-hidden="true"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: COLORS.buttonDark,
-                }}
+                style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
               >
-                <span
-                  style={{
-                    width: px(18),
-                    height: px(18),
-                    borderRadius: "50%",
-                    background: "radial-gradient(circle at 35% 35%, #2b2c33, #45464f)",
-                    boxShadow: "inset 0 1px 3px rgba(0,0,0,0.45)",
-                  }}
-                />
-              </div>
+                ▲
+              </span>
+            </button>
+            <span />
 
-              <button
-                type="button"
-                aria-label="Right"
-                {...right.props}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-end",
-                  paddingRight: px(5),
-                  border: 0,
-                  borderRadius: `0 ${px(4)}px ${px(4)}px 0`,
-                  cursor: "pointer",
-                  backgroundColor: right.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                  boxShadow: right.pressed
-                    ? "inset -2px 0 3px rgba(0,0,0,0.45)"
-                    : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
-                  transform: right.pressed ? "translateX(-1px)" : undefined,
-                }}
+            <button
+              type="button"
+              aria-label="Left"
+              {...left.props}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-start",
+                paddingLeft: px(5),
+                border: 0,
+                borderRadius: `${px(4)}px 0 0 ${px(4)}px`,
+                cursor: "pointer",
+                backgroundColor: left.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                boxShadow: left.pressed
+                  ? "inset 2px 0 3px rgba(0,0,0,0.45)"
+                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                transform: left.pressed ? "translateX(1px)" : undefined,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
               >
-                <span
-                  aria-hidden="true"
-                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
-                >
-                  ▶
-                </span>
-              </button>
+                ◀
+              </span>
+            </button>
 
-              <span />
-              <button
-                type="button"
-                aria-label="Down"
-                {...down.props}
+            <div
+              aria-hidden="true"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: COLORS.buttonDark,
+              }}
+            >
+              <span
                 style={{
-                  display: "flex",
-                  alignItems: "flex-end",
-                  justifyContent: "center",
-                  paddingBottom: px(5),
-                  border: 0,
-                  borderRadius: `0 0 ${px(4)}px ${px(4)}px`,
-                  cursor: "pointer",
-                  backgroundColor: down.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
-                  boxShadow: down.pressed
-                    ? "inset 0 -2px 3px rgba(0,0,0,0.45)"
-                    : "0 3px 4px rgba(0,0,0,0.28)",
-                  transform: down.pressed ? "translateY(-1px)" : undefined,
+                  width: px(18),
+                  height: px(18),
+                  borderRadius: "50%",
+                  background: "radial-gradient(circle at 35% 35%, #2b2c33, #45464f)",
+                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.45)",
                 }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
-                >
-                  ▼
-                </span>
-              </button>
-              <span />
+              />
             </div>
+
+            <button
+              type="button"
+              aria-label="Right"
+              {...right.props}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                paddingRight: px(5),
+                border: 0,
+                borderRadius: `0 ${px(4)}px ${px(4)}px 0`,
+                cursor: "pointer",
+                backgroundColor: right.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                boxShadow: right.pressed
+                  ? "inset -2px 0 3px rgba(0,0,0,0.45)"
+                  : "inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 4px rgba(0,0,0,0.28)",
+                transform: right.pressed ? "translateX(-1px)" : undefined,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
+              >
+                ▶
+              </span>
+            </button>
+
+            <span />
+            <button
+              type="button"
+              aria-label="Down"
+              {...down.props}
+              style={{
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "center",
+                paddingBottom: px(5),
+                border: 0,
+                borderRadius: `0 0 ${px(4)}px ${px(4)}px`,
+                cursor: "pointer",
+                backgroundColor: down.pressed ? COLORS.buttonDarkPressed : COLORS.buttonDark,
+                boxShadow: down.pressed
+                  ? "inset 0 -2px 3px rgba(0,0,0,0.45)"
+                  : "0 3px 4px rgba(0,0,0,0.28)",
+                transform: down.pressed ? "translateY(-1px)" : undefined,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{ fontSize: px(8.5), lineHeight: 1, color: "rgba(255,255,255,0.28)" }}
+              >
+                ▼
+              </span>
+            </button>
+            <span />
           </div>
 
-          {/* Angled B / A Action Buttons (authentic DMG -21deg, B left / A right) */}
+          {/* Angled B / A Action Buttons (authentic -21deg, B left / A right) */}
           <div
             role="group"
             aria-label="Action buttons"
@@ -651,7 +784,6 @@ export function GameBoyShell({
               />
             </div>
 
-            {/* Labels aligned with exact button widths & gap so B sits dead-center under B and A under A */}
             <div
               aria-hidden="true"
               style={{
@@ -684,7 +816,7 @@ export function GameBoyShell({
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "center",
-            paddingTop: px(12),
+            paddingTop: px(8),
             paddingBottom: px(4),
           }}
         >
@@ -763,7 +895,7 @@ export function GameBoyShell({
             ))}
           </div>
 
-          {/* Classic DMG 6-slot diagonal speaker grille, fully inside bottom-right body */}
+          {/* 6-slot diagonal speaker grille, fully inside bottom-right body */}
           <div
             aria-hidden="true"
             data-gameboy-speaker="true"

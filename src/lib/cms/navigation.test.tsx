@@ -206,7 +206,7 @@ describe("/resume Game Boy shell & gating", () => {
     expect(RESUME_ROUTE_META).toContainEqual({ name: "robots", content: "noindex, nofollow" });
   });
 
-  it("renders a clean stub when isDev is false and the Game Boy shell when isDev is true", async () => {
+  it("renders a clean stub when isDev is false and the Game Boy shell without under-shell hint when isDev is true", async () => {
     const prodHtml = await renderInRouter(<ResumePageView isDev={false} />, "/resume");
     expect(prodHtml).toContain('data-resume-stub="true"');
     expect(prodHtml).toContain("Interactive Resume");
@@ -216,9 +216,12 @@ describe("/resume Game Boy shell & gating", () => {
     expect(devHtml).toContain('data-gameboy-shell="true"');
     expect(devHtml).toContain('data-resume-shell-page="true"');
     expect(devHtml).not.toContain('data-resume-stub="true"');
+    // Under-shell hint text was moved to the interactive BATT LED popover
+    expect(devHtml).not.toContain("Arrows / WASD to walk");
+    expect(devHtml).not.toContain("DMG-01");
   });
 
-  it("renders all 8 DMG controls, labels, power indicator, and speaker grille without overflow clipping", () => {
+  it("renders updated branding, accessible BATT LED button, and all 8 controls without D-pad backdrop or overflow clipping", () => {
     const input = createInput();
     const html = renderToString(
       <GameBoyShell input={input}>
@@ -229,6 +232,13 @@ describe("/resume Game Boy shell & gating", () => {
     for (const btn of ["up", "down", "left", "right", "a", "b", "start", "select"]) {
       expect(html).toContain(`data-gb-button="${btn}"`);
     }
+    expect(html).toContain("MADE WITH HTML, CSS AND REACT");
+    expect(html).not.toContain("DOT MATRIX WITH STEREO SOUND");
+    expect(html).toContain("JEROEN");
+    expect(html).toContain("RESUME BOY");
+    expect(html).not.toContain("DMG-01");
+    expect(html).toContain('data-gameboy-battery-btn="true"');
+    expect(html).toContain('aria-label="Show controls"');
     expect(html).toContain('data-gameboy-power-label="true"');
     expect(html).toContain('data-gameboy-speaker="true"');
     expect(html).toContain('data-gb-label="b"');

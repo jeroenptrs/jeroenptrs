@@ -32,6 +32,7 @@ function PlayableResumeView() {
   const input = useInput({ enabled: true });
   const stageRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<GameBoyLayout>(INITIAL_LAYOUT);
+  const [popoverPlacement, setPopoverPlacement] = useState<"left" | "below">("left");
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -40,26 +41,38 @@ function PlayableResumeView() {
     const measure = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const rect = stage.getBoundingClientRect();
-      // Measure actual space between the site header (top of stage) and bottom
-      // of the viewport, reserving room for the compact keyboard hint below.
-      const horizontalMargin = vw < 420 ? 14 : 32;
-      const availableWidth = Math.max(220, Math.min(rect.width || vw, vw) - horizontalMargin);
-      const hintAndVerticalPad = vw < 640 ? 20 : 42;
-      const belowHeaderHeight = Math.max(300, vh - rect.top - hintAndVerticalPad);
-      // On tall narrow screens, cap shell height near ~80% of viewport so the
-      // header and proportions stay balanced without stretching awkwardly.
-      const heightCap = vw < 640 ? Math.min(belowHeaderHeight, vh * 0.8) : belowHeaderHeight;
+      const dpr = window.devicePixelRatio || 1;
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 62;
+      const footerHeight = document.querySelector("footer")?.getBoundingClientRect().height ?? 55;
+      const stageWidth = stage.getBoundingClientRect().width || vw;
+
+      const horizontalMargin = vw < 400 ? 8 : vw < 460 ? 16 : 32;
+      const availableWidth = Math.max(220, Math.min(stageWidth, vw) - horizontalMargin);
+      const verticalPad = 16;
+
+      // On desktop/tablet (>= 640px), size inside viewport minus header & footer
+      // so the full shell + header + footer fit cleanly with zero scrolling.
+      // On narrow phones (< 640px), keep ~80% viewport height with header visible.
+      const desktopHeight = Math.max(300, vh - headerHeight - footerHeight - verticalPad);
+      const narrowHeight = Math.min(Math.max(300, vh - headerHeight - verticalPad), vh * 0.8);
+      const availableHeight = vw < 640 ? narrowHeight : desktopHeight;
+
       const next = computeGameBoyLayout({
         availableWidth,
-        availableHeight: heightCap,
+        availableHeight,
+        devicePixelRatio: dpr,
+        maxScreenScale: 3,
       });
+
+      const sideRoom = (vw - next.shellWidth) / 2;
+      setPopoverPlacement(sideRoom >= 245 ? "left" : "below");
 
       setLayout((prev) =>
         prev.shellWidth === next.shellWidth &&
         prev.shellHeight === next.shellHeight &&
         prev.screenSlotWidth === next.screenSlotWidth &&
-        prev.screenSlotHeight === next.screenSlotHeight
+        prev.screenSlotHeight === next.screenSlotHeight &&
+        prev.bezelPadX === next.bezelPadX
           ? prev
           : next,
       );
@@ -86,13 +99,12 @@ function PlayableResumeView() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          minHeight: "calc(100dvh - 64px)",
           paddingTop: 8,
-          paddingBottom: 14,
+          paddingBottom: 8,
           boxSizing: "border-box",
         }}
       >
-        <GameBoyShell input={input} layout={layout}>
+        <GameBoyShell input={input} layout={layout} popoverPlacement={popoverPlacement}>
           {(gb) => (
             <PlayStage
               mapId="overworld"
@@ -102,11 +114,6 @@ function PlayableResumeView() {
             />
           )}
         </GameBoyShell>
-        <p className="mt-2.5 hidden flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center font-mono text-xs opacity-75 sm:flex">
-          <span>Arrows / WASD to walk</span>
-          <span>Z / Space / Enter to talk</span>
-          <span>X / Esc to close</span>
-        </p>
       </div>
     </SiteLayout>
   );

@@ -23,7 +23,7 @@ export function SiteLayout({
       {fullBleedMain ? (
         <>
           <div className="mx-gutter max-w-content md:mx-auto md:w-full">
-            <header className="flex items-center justify-between gap-6 pt-4 pb-2 sm:pt-5 sm:pb-3">
+            <header className="flex items-center justify-between gap-6 pt-3 pb-2 sm:pt-4 sm:pb-2">
               <ActivityGrid />
               <nav aria-label="Primary" className="flex items-baseline gap-6">
                 {showHomeLink ? (
@@ -60,7 +60,11 @@ export function SiteLayout({
       )}
 
       <footer className="w-full border-t border-rule">
-        <div className="mx-gutter flex max-w-content items-baseline justify-between gap-6 py-8 md:mx-auto md:w-full">
+        <div
+          className={`mx-gutter flex max-w-content items-baseline justify-between gap-6 md:mx-auto md:w-full ${
+            fullBleedMain ? "py-4" : "py-8"
+          }`}
+        >
           <a href="mailto:contact@jeroenpeeters.be" className="link text-small">
             contact@jeroenpeeters.be
           </a>

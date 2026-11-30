@@ -8,39 +8,26 @@ import {
 } from "./gameboy-layout";
 
 describe("computeGameBoyLayout", () => {
-  it("fits the full DMG shell above the fold at 900x730 desktop with exact 2x screen", () => {
-    const layout = computeGameBoyLayout({
-      availableWidth: 868,
-      availableHeight: 624,
-    });
+  it("sizes the screen cavity to exact integer Viewport dimensions (0px gap) across 360..1440px widths", () => {
+    const cases = [
+      // [label, availW, availH, expectedScale]
+      ["360x800", 352, 640, 2],
+      ["390x844", 382, 675, 2],
+      ["420x900", 404, 720, 2],
+      ["700x1024", 668, 891, 2],
+      ["900x730", 868, 597, 2],
+      ["1280x800", 1248, 667, 2],
+      ["1440x900", 1408, 767, 2],
+    ] as const;
 
-    expect(layout.shellWidth).toBeLessThanOrEqual(868);
-    expect(layout.shellHeight).toBeLessThanOrEqual(624);
-    expect(layout.shellWidth / layout.shellHeight).toBeCloseTo(GAMEBOY_BASE_ASPECT, 2);
-
-    const ratio = pickPixelRatio({
-      availableWidth: layout.screenSlotWidth,
-      availableHeight: layout.screenSlotHeight,
-      nativeWidth: GAMEBOY_NATIVE_WIDTH,
-      nativeHeight: GAMEBOY_NATIVE_HEIGHT,
-      devicePixelRatio: 1,
-      maxScale: 3,
-    });
-    expect(ratio.scale).toBe(2);
-    expect(layout.screenSlotWidth).toBeGreaterThanOrEqual(320);
-    expect(layout.screenSlotHeight).toBeGreaterThanOrEqual(288);
-  });
-
-  it("scales smoothly at 1024x768 and 1440x900 without oversized empty screen margins", () => {
-    for (const [availW, availH] of [
-      [992, 662],
-      [1408, 794],
-    ] as const) {
+    for (const [, availW, availH, expectedScale] of cases) {
       const layout = computeGameBoyLayout({
         availableWidth: availW,
         availableHeight: availH,
+        devicePixelRatio: 1,
       });
 
+      expect(layout.shellWidth).toBeLessThanOrEqual(availW);
       expect(layout.shellHeight).toBeLessThanOrEqual(availH);
       expect(layout.shellWidth / layout.shellHeight).toBeCloseTo(GAMEBOY_BASE_ASPECT, 2);
 
@@ -52,58 +39,55 @@ describe("computeGameBoyLayout", () => {
         devicePixelRatio: 1,
         maxScale: 3,
       });
-      expect(ratio.scale).toBe(2);
-      expect(layout.screenSlotWidth - 320).toBeLessThanOrEqual(42);
+      expect(ratio.scale).toBe(expectedScale);
+      expect(layout.screenScale).toBe(expectedScale);
+      // Cavity matches exact integer Viewport size with 0px dark gap
+      expect(layout.screenSlotWidth).toBe(GAMEBOY_NATIVE_WIDTH * ratio.scale);
+      expect(layout.screenSlotHeight).toBe(GAMEBOY_NATIVE_HEIGHT * ratio.scale);
+      expect(layout.bezelWidth).toBeGreaterThanOrEqual(layout.screenSlotWidth + 8);
     }
   });
 
-  it("scales up to 3x screen on tall desktop displays", () => {
+  it("matches pickPixelRatio with 0px gap on high-DPI (dpr=2) screens too", () => {
+    const layout = computeGameBoyLayout({
+      availableWidth: 1408,
+      availableHeight: 767,
+      devicePixelRatio: 2,
+    });
+
+    const ratio = pickPixelRatio({
+      availableWidth: layout.screenSlotWidth,
+      availableHeight: layout.screenSlotHeight,
+      nativeWidth: GAMEBOY_NATIVE_WIDTH,
+      nativeHeight: GAMEBOY_NATIVE_HEIGHT,
+      devicePixelRatio: 2,
+      maxScale: 3,
+    });
+    expect(layout.screenSlotWidth).toBe(Math.round(GAMEBOY_NATIVE_WIDTH * ratio.scale));
+    expect(layout.screenSlotHeight).toBe(Math.round(GAMEBOY_NATIVE_HEIGHT * ratio.scale));
+  });
+
+  it("scales up to 3x screen on tall desktop displays with 0px gap", () => {
     const layout = computeGameBoyLayout({
       availableWidth: 1888,
       availableHeight: 970,
+      devicePixelRatio: 1,
     });
 
-    const ratio = pickPixelRatio({
-      availableWidth: layout.screenSlotWidth,
-      availableHeight: layout.screenSlotHeight,
-      nativeWidth: GAMEBOY_NATIVE_WIDTH,
-      nativeHeight: GAMEBOY_NATIVE_HEIGHT,
-      devicePixelRatio: 1,
-      maxScale: 3,
-    });
-    expect(ratio.scale).toBe(3);
+    expect(layout.screenScale).toBe(3);
+    expect(layout.screenSlotWidth).toBe(480);
+    expect(layout.screenSlotHeight).toBe(432);
     expect(layout.shellHeight).toBeLessThanOrEqual(970);
   });
 
-  it("fits 390x844 mobile cleanly (~95% width, <=80% height) while keeping 2x screen", () => {
-    const layout = computeGameBoyLayout({
-      availableWidth: 376,
-      availableHeight: 675,
-    });
-
-    expect(layout.shellWidth).toBeGreaterThanOrEqual(370);
-    expect(layout.shellWidth).toBeLessThanOrEqual(376);
-    expect(layout.shellHeight).toBeLessThanOrEqual(675);
-    expect(layout.shellWidth / layout.shellHeight).toBeCloseTo(GAMEBOY_BASE_ASPECT, 2);
-
-    const ratio = pickPixelRatio({
-      availableWidth: layout.screenSlotWidth,
-      availableHeight: layout.screenSlotHeight,
-      nativeWidth: GAMEBOY_NATIVE_WIDTH,
-      nativeHeight: GAMEBOY_NATIVE_HEIGHT,
-      devicePixelRatio: 1,
-      maxScale: 3,
-    });
-    expect(ratio.scale).toBe(2);
-  });
-
-  it("gracefully fits short viewports and narrow 320px phones without clipping", () => {
+  it("gracefully fits short viewports and narrow 320px phones without clipping or gap", () => {
     const shortDesktop = computeGameBoyLayout({
       availableWidth: 768,
       availableHeight: 460,
     });
     expect(shortDesktop.shellHeight).toBeLessThanOrEqual(460);
-    expect(shortDesktop.shellWidth / shortDesktop.shellHeight).toBeCloseTo(GAMEBOY_BASE_ASPECT, 2);
+    expect(shortDesktop.screenSlotWidth).toBe(GAMEBOY_NATIVE_WIDTH * shortDesktop.screenScale);
+    expect(shortDesktop.screenSlotHeight).toBe(GAMEBOY_NATIVE_HEIGHT * shortDesktop.screenScale);
 
     const tinyPhone = computeGameBoyLayout({
       availableWidth: 308,
@@ -111,6 +95,7 @@ describe("computeGameBoyLayout", () => {
     });
     expect(tinyPhone.shellWidth).toBeLessThanOrEqual(308);
     expect(tinyPhone.shellHeight).toBeLessThanOrEqual(454);
-    expect(tinyPhone.screenSlotWidth).toBeGreaterThanOrEqual(GAMEBOY_NATIVE_WIDTH);
+    expect(tinyPhone.screenSlotWidth).toBe(GAMEBOY_NATIVE_WIDTH * tinyPhone.screenScale);
+    expect(tinyPhone.screenSlotHeight).toBe(GAMEBOY_NATIVE_HEIGHT * tinyPhone.screenScale);
   });
 });
